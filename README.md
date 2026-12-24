@@ -10,6 +10,10 @@ Swipe as the ball reaches you:
 
 Tap to block. A block rarely scores but is the safest way to keep your wicket.
 
+## Matches
+
+Play a T20, a 50 over match or a two-innings Test. You bat every ball of your innings. The other team's innings are simulated ball by ball. Matches save after each ball.
+
 Fielders move to the areas where you keep scoring.
 
 ## Files
