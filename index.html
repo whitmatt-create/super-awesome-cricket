@@ -41,7 +41,7 @@ p{margin:0}
 <p id="blurb">Swipe as the ball reaches you. Up is straight, right is the off side, left is the leg side and down is behind you. A quick flick goes in the air. A slower swipe stays on the ground. Hit short balls left, right or behind you, and drive full balls straight.</p>
 <button id="resume" hidden>Resume innings</button>
 <div id="levels"></div>
-<div id="row"><button id="nets" class="quiet">Nets practice</button><button id="snd" class="quiet">Sound on</button><button id="full" class="quiet">Full screen on</button></div>
+<div id="row"><button id="nets" class="quiet">Nets practice</button><button id="snd" class="quiet">Sound on</button><button id="full" >Go full screen</button></div>
 <p id="fnote" role="status" hidden></p>
 </div></div></div>
 </main>
@@ -239,9 +239,11 @@ const asApp=matchMedia('(display-mode:fullscreen)').matches; /* opened from the 
 if(asApp)$('full').hidden=true;
 async function goFull(tell){if(asApp||isFull())return;const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;
  try{if(!f)throw Error('not supported here');try{await f.call(d,{navigationUI:'hide'})}catch(e){await f.call(d)}$('fnote').hidden=true}
- catch(e){if(tell){save.full=false;flab();keep();$('fnote').textContent='Full screen was refused. Reason: '+(document.fullscreenEnabled===false?'blocked by the page around the game':(e&&e.message)||'unknown')+'.';$('fnote').hidden=false}}}
-const flab=()=>$('full').textContent=save.full?'Full screen on':'Full screen off';flab();
-$('full').onclick=()=>{save.full=!(save.full&&isFull());flab();keep();if(save.full)goFull(true);else{$('fnote').hidden=true;if(isFull())(document.exitFullscreen||document.webkitExitFullscreen).call(document)}};
+ catch(e){if(tell){$('fnote').textContent='This browser refused full screen. If you opened the game from inside another app, open it in Chrome instead. Reason: '+(document.fullscreenEnabled===false?'not allowed in this view':(e&&e.message)||'unknown')+'.';$('fnote').hidden=false}}}
+/* the button always shows what a tap will do, from the real state of the screen */
+const flab=()=>{$('full').textContent=isFull()?'Exit full screen':'Go full screen'};flab();
+for(const x of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(x,flab);
+$('full').onclick=()=>{save.full=!isFull();keep();if(save.full)goFull(true);else{$('fnote').hidden=true;(document.exitFullscreen||document.webkitExitFullscreen).call(document)}};
 function go(){wake();if(save.full)goFull();paused=false;$('menu').hidden=true;$('title').textContent='Paused';$('blurb').textContent='Swipe as the ball reaches you: quick for the air, slower for the ground. Hit short balls left, right or behind you, and drive full balls straight.';bits=[];next();hud();keep()}
 $('levels').addEventListener('click',e=>{const x=e.target.closest('button');if(x&&!x.disabled)start(+x.id.slice(2))});
 $('nets').onclick=()=>start(-1);$('resume').onclick=go;
