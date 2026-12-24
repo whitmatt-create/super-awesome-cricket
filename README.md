@@ -22,3 +22,5 @@ Fielders move to the areas where you keep scoring.
 
 - `index.html`: the whole game
 - `manifest.webmanifest` and the icons: let the game open full screen from the home screen
+
+In Test matches both sides wear whites. Caps and helmets keep a team colour.
