@@ -10,7 +10,7 @@ Swipe as the ball reaches you:
 
 Tap to block. A block rarely scores but is the safest way to keep your wicket.
 
-Each batter gets their eye in by facing balls and stringing good shots together. The bar at the top left shows how set they are. A full bar makes the timing window 30% wider and the perfect timing window 50% wider. Poor shots and misses set it back, and a new batter starts from nothing. The numbers are in `EYE` in index.html.
+Each batter gets their eye in by spending time at the crease. Every ball survived counts, including blocks, leaves and singles, and well timed shots, fours and sixes add extra. The bar at the top left shows how set they are. A full bar makes the timing window 30% wider and the perfect timing window 50% wider. A scrappy shot or a miss sets it back slightly, by less than one safe ball earns. A new batter starts from nothing. The numbers are in `EYE` in index.html.
 
 ## Challenges
 

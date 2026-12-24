@@ -263,13 +263,15 @@ try{save={...save,...JSON.parse(localStorage.getItem('swipe-cricket')||'{}')}}ca
 let who=[],side=1,mate=1,rx=.5,bw={i:5,arm:'R',type:'fast',R:1,L:1};
 let M=null,G=null,ph='idle',t=0,b=null,shot=null,res=null,note='',sub='',field=FIELDS[0],base=FIELDS[0],fkey='',wait=2.2,down=null,paused=true,bowled=false,bits=[];
 const keep=()=>{save.m=M;try{localStorage.setItem('swipe-cricket',JSON.stringify(save))}catch(e){}};
-/* getting your eye in: each batter has a level from 0 to 1. It grows with every ball faced, faster with good shots in a row, slips with a poor one and starts again with a new batter.
+/* getting your eye in: each batter has a level from 0 to 1. Time at the crease is what counts: every ball survived adds EYE.ball, whether it was blocked, left or nudged for one.
+ Well timed shots, runs of them, fours and sixes add more on top. A scrappy shot takes off EYE.poor and a play and miss EYE.miss, each less than one safe ball earns. It starts again with a new batter.
  A full level widens the timing window by EYE.ease and the window for perfect timing by EYE.fire */
-const EYE={ease:.3,fire:.5,ball:.012,good:.03,streak:.015,poor:.05,miss:.08};
+const EYE={ease:.3,fire:.5,ball:.035,good:.02,streak:.006,four:.03,six:.05,poor:.015,miss:.025};
 const eye=()=>G&&G.eye&&G.at&&G.eye[G.at[0]]||0;
 const perfect=()=>.035*(1+EYE.fire*(shot&&shot.eye||0));
-function settleIn(){const k=G.at[0],o=shot&&shot.r,was=eye();let v=was+EYE.ball,run=G.run&&G.run[0]==k?G.run[1]:0;
- if(shot&&o.miss){v=was-EYE.miss;run=0}else if(shot&&!shot.block&&o.q<.5){v=was-EYE.poor;run=0}else if(shot&&!shot.block&&o.q>=.7){v+=EYE.good+EYE.streak*Math.min(4,run);run++}
+function settleIn(runs){const k=G.at[0],o=shot&&shot.r,was=eye();let v=was+EYE.ball,run=G.run&&G.run[0]==k?G.run[1]:0;
+ if(shot&&o.miss){v=was-EYE.miss;run=0}else if(shot&&!shot.block){if(o.q<.5){v=was-EYE.poor;run=0}else if(o.q>=.7){v+=EYE.good+EYE.streak*Math.min(4,run);run++}}
+ v+=runs==6?EYE.six:runs==4?EYE.four:0;
  G.eye=G.eye||{};G.eye[k]=clamp(v);G.run=[k,run];if(was<1&&v>=1)G.saw=k}
 const stg=()=>{const k=1+EYE.ease*eye();if(!M||G&&G.nets)return {...NETS,ease:NETS.ease*k};const d=DIFFS[M.d];return {...d,ease:d.ease*FMT[M.f].ease*k}};
 let ac;const snd=(f,len,vol,noise)=>{if(!save.sound||!ac)return;const n=ac.currentTime,a=ac.createGain();a.gain.setValueAtTime(vol,n);a.gain.exponentialRampToValueAtTime(.001,n+len);a.connect(ac.destination);let s;
@@ -656,7 +658,7 @@ function next(){$('board').hidden=true;if(G.b%6==0)G.log=[];ph='set';t=0;wait=G.
 /* each batter's [runs, balls], and the milestone to celebrate when they pass 50, 100, 150 and so on */
 function credit(runs){const k=G.at[0],a=(G.bat=G.bat||{})[k]||[0,0],m=Math.floor((a[0]+runs)/50)*50;if(m>a[0])G.mile={k,m,r:a[0]+runs,b:a[1]+1,h:side};G.bat[k]=[a[0]+runs,a[1]+1]}
 const bats=k=>{const a=G.bat&&G.bat[k]||[0,0];return a[0]+' ('+a[1]+')'};
-function done(n,s,runs,out){credit(runs);if(!out)settleIn();else if(G.eye)delete G.eye[G.at[0]];ph='over';frozen=t;t=0;note=n;sub=s;G.log=[...(G.log||[]),out?'W':''+runs].slice(-6);if(inCh())G.l=(G.l||'')+(out?'W':runs);G.r+=runs;G.b++;if(runs>0&&res?.path&&!res.block){const e=res.path[res.end];G.h=[...(G.h||[]),[Math.round(e[0]*side),Math.round(e[1]),runs]].slice(-8)}if(out){G.w++;G.at[0]=Math.max(...G.at)+1;G.fresh=1}else if(runs%2)G.at.reverse();if(G.b%6==0)G.at.reverse();
+function done(n,s,runs,out){credit(runs);if(!out)settleIn(runs);else if(G.eye)delete G.eye[G.at[0]];ph='over';frozen=t;t=0;note=n;sub=s;G.log=[...(G.log||[]),out?'W':''+runs].slice(-6);if(inCh())G.l=(G.l||'')+(out?'W':runs);G.r+=runs;G.b++;if(runs>0&&res?.path&&!res.block){const e=res.path[res.end];G.h=[...(G.h||[]),[Math.round(e[0]*side),Math.round(e[1]),runs]].slice(-8)}if(out){G.w++;G.at[0]=Math.max(...G.at)+1;G.fresh=1}else if(runs%2)G.at.reverse();if(G.b%6==0)G.at.reverse();
  const heard=out?cry('cheer',.95,.2):runs==4?res.roar||cry('four',1,.3):runs==6?res.roar||cry('cheer',1,.3):0;
  if(runs>=4){if(!heard){snd(900,1.3,.25,1);snd(runs==6?660:520,.4,.15)}if(!still)for(let i=0;i<46;i++)bits.push({x:W/2,y:H*.35,vx:rnd(-240,240),vy:rnd(-380,-60),c:pick(['#ff6b4a','#ffd84d','#fff','#7fd3e6'])})}else if(out&&!heard)snd(150,.5,.3);
  hud();keep()}
@@ -700,7 +702,7 @@ cv.addEventListener('pointercancel',()=>{down=null});
 addEventListener('keydown',e=>{if(e.key==' '&&!paused){e.preventDefault();if(ph=='card')next();else if(ph=='mile')onward();else if(ph=='set')t=Math.max(t,wait-.35);else if(!e.repeat)block(t);return}
  const a={ArrowUp:0,ArrowRight:1.3,ArrowLeft:-1.3,ArrowDown:2.6}[e.key];if(a!=null&&!paused){e.preventDefault();if(ph=='set')t=Math.max(t,wait-.35);else play(a,e.shiftKey?.3:.9)}});
 
-const HELP='Swipe as the ball reaches you. Up is straight, down is behind you, and left or right is square. Right is the off side for a right-hander and the leg side for a left-hander. A quick flick goes in the air. A slower swipe stays on the ground. Tap to block. Hit short balls left, right or behind you, and drive full balls straight. Face more balls and string good shots together to get your eye in, which makes timing easier.';
+const HELP='Swipe as the ball reaches you. Up is straight, down is behind you, and left or right is square. Right is the off side for a right-hander and the leg side for a left-hander. A quick flick goes in the air. A slower swipe stays on the ground. Tap to block. Hit short balls left, right or behind you, and drive full balls straight. Spend time at the crease to get your eye in, which makes timing easier. Blocks and singles count, and well timed shots speed it up.';
 /* one card, two uses: the home menu, or a match screen with its own buttons */
 function panel(h,m,acts,rows){paused=true;$('board').hidden=true;$('menu').hidden=false;$('menu').scrollTop=0;$('title').textContent=h;$('blurb').textContent=m;$('blurb').hidden=!m;$('home').hidden=!!acts;$('me').hidden=true;$('fnote').hidden=true;$('acts').hidden=!acts;$('sim').hidden=true;$('acts').replaceChildren(...(acts||[]).map(([t,fn,quiet],i)=>{const x=document.createElement('button');x.id='act'+i;x.textContent=t;if(quiet)x.className='quiet';x.onclick=fn;return x}));
  $('lines').hidden=!(rows&&rows.length);$('lines').replaceChildren(...(rows||[]).map(q=>{const d=document.createElement('div');for(const v of q){const e=document.createElement('span');e.textContent=v;d.append(e)}return d}));hud()}
