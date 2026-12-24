@@ -22,7 +22,7 @@ A batter reaching 50, 100 and every 50 after that gets a short celebration.
 
 Play a T20, a 50 over match or a two-innings Test. You bat every ball of your innings. The other team's innings are simulated ball by ball. Matches save after each ball.
 
-Both teams have named, made-up players, with left and right-handers. The bowler changes every six balls, and a scoreboard shows after each over.
+Both teams have named, made-up players, with left and right-handers. The bowler changes every six balls, and a full scorecard shows after each over and at the end of the innings. It waits for a tap.
 
 Fielders dive for balls up to 2 metres out of reach. The longer the dive, the less likely they are to catch or stop it.
 
@@ -32,7 +32,9 @@ The bowler is still following through when the ball is hit, so for the first par
 
 A dropped catch is announced the moment it happens.
 
-A six flies its full distance into the crowd. The distance comes from the timing and power of the hit, and is measured from the bat to where the ball lands (`sail`).
+A ramp can go straight up for a catch if it is mistimed, or the ball isn't short. The numbers are in `SKY`.
+
+A six needs a hard swing and close to perfect timing. A six flies its full distance into the crowd. The distance comes from the timing and power of the hit, and is measured from the bat to where the ball lands (`sail`).
 
 Fielders move to the areas where you keep scoring.
 

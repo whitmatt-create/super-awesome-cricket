@@ -37,9 +37,12 @@ h1{font:800 42px/1.05 'Barlow Condensed',Impact,sans-serif;margin:0}
 p{margin:0}
 #home,#acts{display:grid;gap:12px}
 #me{display:grid;gap:4px;font-weight:700}#me input{font:500 17px Barlow,system-ui,sans-serif;min-height:46px;border:2px solid #24594a;border-radius:8px;padding:8px 12px;background:#fff;color:#12382c;-webkit-user-select:text;user-select:text;width:100%}#me input:focus{outline:3px solid var(--sun)}
-#board{position:absolute;left:16px;right:16px;top:50%;transform:translateY(-50%);max-width:420px;margin:auto;background:rgba(18,56,44,.95);border-radius:14px;padding:18px 20px;display:grid;gap:10px;pointer-events:none}
-#bo{font-weight:700;font-size:18px;color:var(--sun)}#bs{font:800 64px/1 'Barlow Condensed',Impact,sans-serif;font-variant-numeric:tabular-nums}
-#bl{display:flex;gap:8px}#bl i{font:700 18px/38px Barlow,sans-serif;width:38px;height:38px;border-radius:50%;text-align:center;background:#24594a}#bl i.b{background:var(--sun);color:#12382c}#bl i.w{background:var(--hot);color:#2a0d05}
+#board{position:absolute;left:8px;right:8px;top:50%;transform:translateY(-50%);max-width:460px;max-height:calc(100% - 16px);overflow:auto;overscroll-behavior:contain;margin:auto;background:rgba(18,56,44,.97);border-radius:14px;padding:10px 12px 0;display:grid;gap:8px;cursor:pointer}
+#bo{font-weight:700;font-size:18px;color:var(--sun)}#bs{font:800 44px/1 'Barlow Condensed',Impact,sans-serif;font-variant-numeric:tabular-nums}
+#bl{display:flex;gap:8px}#bl i{font:700 16px/30px Barlow,sans-serif;width:30px;height:30px;border-radius:50%;text-align:center;background:#24594a}#bl i.b{background:var(--sun);color:#12382c}#bl i.w{background:var(--hot);color:#2a0d05}
+#bh{display:flex;justify-content:space-between;align-items:center;gap:12px}#bh p{font-size:15px;line-height:1.3}
+#board table{width:100%;border-collapse:collapse;font:600 17px/1.15 'Barlow Condensed','Roboto Condensed','Arial Narrow',sans-serif;font-variant-numeric:tabular-nums}#board td,#board th{text-align:right;padding:3px 0 3px 6px;border-top:1px solid #24594a;white-space:nowrap}#board thead th{border:0;color:#b9d3c9;font-size:15px}#board tr>:first-child{text-align:left;padding-left:0}#bat tbody td:nth-child(2),#bat thead th:nth-child(2){text-align:left;white-space:normal;width:99%;color:#b9d3c9;font-size:15px}#bat .in>*,#bat .in>td:nth-child(2){color:var(--sun)}#bat .tot>*{border-top:2px solid #b9d3c9;font-size:18px}
+#bf{font-size:14px;line-height:1.35;color:#b9d3c9}#bk{position:sticky;bottom:0;background:#12382c;padding:8px 0 12px}#bk button{width:100%}
 #board dl{margin:0;display:grid;gap:2px;border-top:2px solid #24594a;padding-top:10px}#board dt{font-size:14px;color:#b9d3c9}#board dd{margin:0 0 6px;font-weight:700}#board small{font-size:14px;color:#b9d3c9}
 #levels{display:grid;gap:6px}
 #levels button{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;background:#24594a;color:#fff}
@@ -57,7 +60,7 @@ p{margin:0}
 <main>
 <header><div id="score">0/0</div><div id="need" aria-live="polite">Pick a match to start</div><button id="pause" class="quiet">Menu</button><div id="pair"></div></header>
 <div id="stage"><canvas id="c" aria-label="Cricket ground. Swipe, or use the arrow keys, to play a shot. Tap, or press space, to block."></canvas>
-<div id="board" role="status" hidden><p id="bo"></p><b id="bs"></b><div id="bl"></div><p id="br"></p><dl><dt>Batting</dt><dd id="bb"></dd><dt>Next bowler</dt><dd id="bn"></dd></dl><small>Tap to continue</small></div>
+<div id="board" role="status" hidden><div id="bh"><div><p id="bo"></p><b id="bs"></b></div><p id="br"></p></div><div id="bl"></div><table id="bat"></table><p id="bf"></p><table id="bowls"></table><p id="bn"></p><div id="bk"><button id="on">Tap to continue</button></div></div>
 <div id="menu"><div id="card"><h1 id="title">Super Awesome Cricket</h1>
 <p id="blurb">Swipe as the ball reaches you. Up is straight, down is behind you, and left or right is square. Right is the off side for a right-hander and the leg side for a left-hander. A quick flick goes in the air. A slower swipe stays on the ground. Tap to block. Hit short balls left, right or behind you, and drive full balls straight.</p>
 <div id="lines" hidden></div>
@@ -113,9 +116,12 @@ function shotFit(ang,b){const a=Math.abs(ang),l=len(b),c=v=>Math.max(0,Math.min(
  if(a>BEHIND)return l=='full'?-.6:.1;
  if(l=='full')return c(1-(a-.45)/.7)*(b.k=='yorker'?.7:1);
  return .5}
+/* a ramp (any shot behind the batter) can go straight up. good and full: the chance when the ball isn't short. late: how much bad timing adds, from a quarter of the way out to window seconds */
+const SKY={short:.03,good:.2,full:.45,late:.7,window:.12};
+const skied=(ang,err,b,st)=>Math.abs(ang)>BEHIND&&Math.random()<Math.min(.9,SKY[len(b)]+SKY.late*Math.max(0,Math.min(1,Math.abs(err)/(SKY.window*st.ease))-.25));
 /* err: seconds, negative = early. returns the whole outcome of the ball */
 function strike(ang,pow,err,b,st,field){
- const fit=shotFit(ang,b),wide=len(b)=='short'?.08:.22;
+ const sky=skied(ang,err,b,st),fit=shotFit(ang,b),wide=len(b)=='short'?.08:.22;
  let q=1-Math.abs(err)/(.17*st.ease*(.78+.44*fit));
  if(q<=0)return {miss:1};
  q=Math.min(1,q*1.2);
@@ -123,9 +129,10 @@ function strike(ang,pow,err,b,st,field){
  q=Math.min(1,q+(fit>.5?(fit-.5)*.2:(fit-.5)*.5));
  if(q<.12){ if(Math.random()<.4)return {edge:1,out:'Caught behind'}; ang=pick([-1,1])*rnd(2.3,2.9);pow=.2;q=.25 }
  if(Math.random()<.008+CHIP*(1-q)**1.5)return {edge:1,out:'Caught behind'}; /* any mistimed shot can find the edge */
- ang+=err*4+rnd(-.08,.08);
- const loft=pow>.55, sx=Math.sin(ang), sz=Math.cos(ang), path=[]; let d=0,v,land=0,i=0,dt=.04;
- if(loft){const c=20+58*q*(.62+.38*pow),ft=1.1+c/42;for(let t=0;t<ft;t+=dt){const u=t/ft;path.push([sx*c*u,sz*c*u,1+c*1.1*u*(1-u)])}d=c;land=path.length;v=6+14*q}
+ ang+=err*4+rnd(-.08,.08);if(sky)ang+=rnd(-.8,.8);
+ /* how far it carries in the air. Even a little early or late costs up to 10 m, so a six needs power and close to perfect timing */
+ const carry=sky?rnd(4,19):20+58*q*(.62+.38*pow)-10*Math.min(1,Math.abs(err)/(.06*st.ease)),loft=sky||pow>.55, sx=Math.sin(ang), sz=Math.cos(ang), path=[]; let d=0,v,land=0,i=0,dt=.04;
+ if(loft){const c=carry,ft=sky?rnd(2.2,2.8):1.1+c/42,up=sky?ft*ft*7:c*1.1;for(let t=0;t<ft;t+=dt){const u=t/ft;path.push([sx*c*u,sz*c*u,1+up*u*(1-u)])}d=c;land=path.length;v=sky?3:6+14*q}
  else v=10+21*q;
  while(v>.5&&d<R+18){path.push([sx*d,sz*d,loft?Math.max(0,1.2*Math.exp(-(path.length-land)*dt*3)):.1]);d+=v*dt;v-=5*dt}
  let end=path.length-1,rope=0;
@@ -137,17 +144,17 @@ function strike(ang,pow,err,b,st,field){
   if(c.f==all.length-1&&c.i*dt<BOWLER.ready&&Math.random()>=(c.air?BOWLER.catch:BOWLER.stop))continue; /* off balance: it beats him */
   if(c.gap)dives.push(c);
   if(c.air){
-   if(Math.random()<(c.gap?DIVE.catch(c.gap):.85))return {q,loft,path,end:c.i,who:c.f,all,dives,dive:c.gap?1:0,out:'Caught',tf:c.i*dt};
+   if(Math.random()<(c.gap?DIVE.catch(c.gap):.85))return {q,sky,loft,path,end:c.i,who:c.f,all,dives,dive:c.gap?1:0,out:'Caught',tf:c.i*dt};
    if(c.gap&&Math.random()<.6){past=1;c.miss=1;continue}
    dropped=1}
   else if(c.gap&&Math.random()>DIVE.stop(c.gap)){past=1;c.miss=1;continue}
   who=c.f;at=c.i;dive=c.gap?1:0;break}
- if(who<0&&rope){const o={q,loft,path,end,who,all,dives,past,runs:rope,tf:end*dt};return rope==6?sail(o,20+58*q*(.62+.38*pow)):o}
- return gather({q,loft,path,end:at,who,all,dropped,dives,dive,past});
+ if(who<0&&rope){const o={q,loft,path,end,who,all,dives,past,runs:rope,tf:end*dt};return rope==6?sail(o,carry):o}
+ return gather({q,sky,loft,path,end:at,who,all,dropped,dives,dive,past});
 }
-/* a six flies on past the rope and lands in the crowd, or beyond it. How far depends only on the timing and power of the hit (carry): one that just clears the rope lands there, and the best hit possible goes 36 m further.
+/* a six flies on past the rope and lands in the crowd, or beyond it. How far depends only on the timing and power of the hit (carry): one that just clears the rope lands there, and the best hit possible goes 31 m further.
  The path is redrawn to that landing point, so the distance shown is measured from the bat to where the ball comes down */
-function sail(r,carry){const e=r.path[r.end],D=Math.hypot(e[0],e[1]),c=D+1+35*Math.min(1,Math.max(0,(carry-D)/Math.max(1,78-D)))**1.2,n=Math.ceil((1.1+c/42)/.04);
+function sail(r,carry){const e=r.path[r.end],D=Math.hypot(e[0],e[1]),c=D+1+30*Math.min(1,Math.max(0,(carry-D)/Math.max(1,78-D)))**1.6,n=Math.ceil((1.1+c/42)/.04);
  r.path=Array.from({length:n+1},(_,i)=>{const u=i/n;return [e[0]/D*c*u,e[1]/D*c*u,1+c*1.1*u*(1-u)]});r.end=n;r.tf=n*.04;r.dives=[];r.past=0;return r}
 const sixDist=r=>{const e=r.path[r.end];return Math.round(Math.hypot(e[0],e[1]))};
 /* diving: reach is how far beyond his running range a fielder can stretch, in metres. The longer the dive, the less likely he holds or stops it (a catch on his feet is .85, a stop on his feet is certain). down: seconds on the ground afterwards */
@@ -341,7 +348,7 @@ return async()=>{if(made)return;made=1;try{for(const [k,[len,vol,n,f]] of Object
 let hit0='';
 function batSound(k){hit0=k;if(!save.sound||!ac)return;const l=HITS[k];if(!l||!l.length)return snd(1500,.09,.7,1);const s=ac.createBufferSource();s.buffer=pick(l);s.connect(ac.destination);s.start()}
 /* which sound a shot makes */
-const hitKind=(shot,res)=>res.edge?'nick':shot.block?'tap':res.fire?(res.loft?'shotgun':'pistol'):res.q<.7?'dull':pick(['crack','rifle']);
+const hitKind=(shot,res)=>res.edge?'nick':shot.block?'tap':res.fire?(res.loft?'shotgun':'pistol'):res.q<.7||res.sky?'dull':pick(['crack','rifle']);
 /* ---------- crowd: made by tools/make-crowd.py. The murmur loops, the rest play over it ---------- */
 const CROWD={murmur:2,claps:2,roar:2,lift:4,four:4,cheer:5},stands={};let asked2=0,hum=null,humTo=-1,shouts=[],lastCry={};
 function loadCrowd(){if(asked2||!save.crowd)return;asked2=1;for(const [k,n] of Object.entries(CROWD))for(let i=1;i<=n;i++)fetch('crowd/'+k+'-'+i+'.mp3').then(x=>{if(!x.ok)throw 0;return x.arrayBuffer()}).then(d=>new Promise((ok,no)=>ac.decodeAudioData(d,ok,no))).then(d=>(stands[k]=stands[k]||[]).push(d)).catch(()=>{asked2=0})}
@@ -663,11 +670,24 @@ const inCh=()=>!!(M&&M.ch&&!(G&&G.nets)),fair=(k,fn)=>inCh()?seeded(M.ch.s+k*791
 const foe=()=>M.ch&&M.ch.a?M.ch.a.n||'Your friend':OPPS[M.opp];
 function crew(){if(!G.at)G.at=[Math.min(9,G.w||0),Math.min(9,G.w||0)+1];if(G.opp==null)G.opp=G.nets?Math.random()*OPPS.length|0:M.opp;G.done=G.done||{};
  const o=Math.floor(G.b/6);if(!G.bw||G.bw.i==null||G.bw.o!=o){const cap=G.nets||!FMT[M.f].o?0:FMT[M.f].o/5;G.bw={...fair(200+o,()=>nextBowler(squad(G.opp),G.done,G.bw?G.bw.i:-1,cap,o)),o};G.done[G.bw.i]=(G.done[G.bw.i]||0)+1}}
-/* scoreboard between overs */
-function overCard(){ph='card';t=0;shot=res=null;note=sub='';bowled=false;crew();pair();const us=ours(),y=squad(G.opp)[G.bw.i],n=G.log||[],put=(i,v)=>$(i).textContent=v,sum=n.reduce((a,v)=>a+(+v||0),0),i=M&&!G.nets?M.inn.length-1:0,tg=M&&!G.nets?target(M,i):0,left=M&&!G.nets?limit(M,i)-G.b:0;
- put('bo','End of over '+G.b/6);put('bs',G.r+'/'+G.w);put('br',sum+(sum==1?' run':' runs')+' from the over. Run rate '+(G.r/(G.b/6)).toFixed(1)+(tg&&FMT[M.f].o?`. Need ${tg-G.r} from ${left}`:tg?`. Need ${tg-G.r} to win`:''));
+/* how a batter got out, the way a scorecard says it. Fielders keep the same name through an innings: number 5 keeps wicket, the bowler is whoever is on, and the others fill the nine places in the field */
+/* a surname from the other side, with an initial if one of your players has the same one */
+const opp=i=>{const x=squad(G.opp)[i];return (ours().some(z=>z.s==x.s)?x.n[0]+' ':'')+x.s};
+function howOut(n){const B=G.bw.i,b=opp(B);if(n=='Bowled!'||!res)return 'b '+b;if(res.k||res.who==9)return 'c \u2020'+opp(4)+' b '+b;if(res.who==10)return 'c & b '+b;return 'c '+opp([0,1,2,3,5,6,7,8,9,10].filter(i=>i!=B)[res.who])+' b '+b}
+/* the scorecard after every over, and once more when the innings ends. It waits for a tap */
+const isOver=()=>{if(G.nets)return false;const i=M.inn.length-1,tg=target(M,i);return !(G.w<10&&G.b<limit(M,i)&&!(tg&&G.r>=tg))};
+function overCard(){const last=isOver();ph='card';t=0;shot=res=null;note=sub='';bowled=false;if(!last){crew();pair()}
+ const us=ours(),y=squad(G.opp),n=G.log||[],put=(i,v)=>$(i).textContent=v,sum=n.reduce((a,v)=>a+(+v||0),0),match=M&&!G.nets,i=match?M.inn.length-1:0,tg=match?target(M,i):0,left=match?limit(M,i)-G.b:0,nm=k=>us[k%11].s;
+ put('bo',last?'End of innings':'End of over '+G.b/6);put('bs',G.r+'/'+G.w);put('br',(last?'':plural(sum,'run')+' from the over. ')+'Run rate '+(G.r/(G.b/6)).toFixed(1)+(last?tg&&G.r>=tg?'. Target reached':'':tg&&FMT[M.f].o?`. Need ${tg-G.r} from ${left}`:tg?`. Need ${tg-G.r} to win`:''));
  $('bl').replaceChildren(...n.map(v=>{const e=document.createElement('i');e.textContent=v;e.className=v=='W'?'w':v=='4'||v=='6'?'b':'';return e}));
- const nm=k=>us[G.at[k]%11].n+' '+us[G.at[k]%11].s+' '+bats(G.at[k]);put('bb',nm(0)+' on strike, '+nm(1));put('bn',y.n+' '+y.s+', '+(G.bw.arm=='R'?'right':'left')+' arm '+G.bw.type);G.log=[];$('board').hidden=false}
+ const row=(q,c,th)=>{const l=document.createElement('tr');if(c)l.className=c;q.forEach((v,i)=>{const e=document.createElement(th?'th':'td');e.textContent=v;l.append(e)});return l},fill=(id,head,rows)=>{const h=document.createElement('thead'),b=document.createElement('tbody');h.append(row(head,'',1));b.append(...rows);$(id).replaceChildren(h,b)};
+ const top=Math.min(G.nets?1e9:10,Math.max(...G.at)),from=Math.max(0,top-10),B=[];for(let k=from;k<=top;k++){const a=G.bat&&G.bat[k]||[0,0],inn=G.at.includes(k);B.push(row([nm(k),inn?'not out':G.how&&G.how[k]||'out',a[0],a[1],a[2]||0,a[3]||0],inn?'in':''))}
+ B.push(row(['Total',`${plural(G.w,'wicket')}, ${overs(G.b)} overs`,G.r,'','',''],'tot'));fill('bat',['Batter','','R','B','4s','6s'],B);
+ const rest=G.nets?[]:us.slice(top+1).map(x=>x.s),f=G.fow||[];put('bf',(rest.length?(last?'Did not bat: ':'Yet to bat: ')+rest.join(', ')+'. ':'')+(f.length&&f.length==G.w?'Fall of wickets: '+f.map(([r,k],i)=>`${i+1}-${r} (${nm(k)})`).join(', ')+'.':''));$('bf').hidden=!$('bf').textContent;
+ /* an innings begun before scorecards has no figures for its early overs, so leave the bowling out */
+ const F=Object.entries(G.fig||{}),ok=F.reduce((a,[,v])=>a+v[0],0)==G.b;$('bowls').hidden=!ok;if(ok)fill('bowls',['Bowler','O','R','W','Econ'],F.map(([k,v])=>row([opp(k),overs(v[0]),v[1],v[2],(v[1]*6/v[0]).toFixed(1)])));
+ const w=y[G.bw.i];put('bn',last?'':'Next over: '+w.n+' '+w.s+', '+(G.bw.arm=='R'?'right':'left')+' arm '+G.bw.type);$('bn').hidden=last;G.log=[];$('board').hidden=false;$('board').scrollTop=0}
+function proceed(){if(ph!='card'||paused||t<.4)return;$('board').hidden=true;if(!end())next()}
 function next(){$('board').hidden=true;if(G.b%6==0)G.log=[];ph='set';t=0;wait=G.b%6==0?2.8:2.2;shot=res=null;note=sub='';bowled=false;if(G.b%6==0||inCh())base=fair(100+Math.floor(G.b/6),()=>pick(FIELDS));
  crew();const us=ours(),hd=i=>save.hand=='M'||inCh()?(us[G.at[i]%11].h=='L'?-1:1):save.hand=='L'?-1:1;side=hd(0);mate=hd(1);bw=G.bw;const way=side>0?bw.R:bw.L,x=us[G.at[0]%11],y=squad(G.opp)[bw.i];rx=release(bw.arm,way);
  pair();who=[(G.fresh?'New batter: ':'')+x.n+' '+x.s+' ('+(side>0?'right':'left')+'-hander)',y.n+' '+y.s+', '+(bw.arm=='R'?'right':'left')+' arm '+bw.type,(way>0?'Over':'Around')+' the wicket'];G.fresh=0;b=fair(300+G.b,()=>makeBall(stg(),side,rx,bw.type));
@@ -675,7 +695,7 @@ function next(){$('board').hidden=true;if(G.b%6==0)G.log=[];ph='set';t=0;wait=G.
 /* each batter's [runs, balls, fours, sixes], and the milestone to celebrate when they pass 50, 100, 150 and so on */
 function credit(runs){const k=G.at[0],a=(G.bat=G.bat||{})[k]||[0,0,0,0],m=Math.floor((a[0]+runs)/50)*50;if(m>a[0])G.mile={k,m,r:a[0]+runs,b:a[1]+1,h:side};G.bat[k]=[a[0]+runs,a[1]+1,(a[2]||0)+(runs==4),(a[3]||0)+(runs==6)]}
 const bats=k=>{const a=G.bat&&G.bat[k]||[0,0];return a[0]+' ('+a[1]+')'};
-function done(n,s,runs,out){credit(runs);pair();if(!out)settleIn(runs);else if(G.eye)delete G.eye[G.at[0]];ph='over';frozen=t;t=0;note=n;sub=s;G.log=[...(G.log||[]),out?'W':''+runs].slice(-6);if(inCh())G.l=(G.l||'')+(out?'W':runs);G.r+=runs;G.b++;if(runs>0&&res?.path&&!res.block){const e=res.path[res.end];G.h=[...(G.h||[]),[Math.round(e[0]*side),Math.round(e[1]),runs]].slice(-8)}if(out){G.w++;G.at[0]=Math.max(...G.at)+1;G.fresh=1}else if(runs%2)G.at.reverse();if(G.b%6==0)G.at.reverse();
+function done(n,s,runs,out){credit(runs);pair();{const F=G.fig=G.fig||{},a=F[G.bw.i]=F[G.bw.i]||[0,0,0];a[0]++;a[1]+=runs;if(out){a[2]++;(G.how=G.how||{})[G.at[0]]=howOut(n);(G.fow=G.fow||[]).push([G.r,G.at[0]])}}if(!out)settleIn(runs);else if(G.eye)delete G.eye[G.at[0]];ph='over';frozen=t;t=0;note=n;sub=s;G.log=[...(G.log||[]),out?'W':''+runs].slice(-6);if(inCh())G.l=(G.l||'')+(out?'W':runs);G.r+=runs;G.b++;if(runs>0&&res?.path&&!res.block){const e=res.path[res.end];G.h=[...(G.h||[]),[Math.round(e[0]*side),Math.round(e[1]),runs]].slice(-8)}if(out){G.w++;G.at[0]=Math.max(...G.at)+1;G.fresh=1}else if(runs%2)G.at.reverse();if(G.b%6==0)G.at.reverse();
  const heard=out?cry('cheer',.95,.2):runs==4?res.roar||cry('four',1,.3):runs==6?res.roar||cry('cheer',1,.3):0;
  if(runs>=4){if(!heard){snd(900,1.3,.25,1);snd(runs==6?660:520,.4,.15)}if(!still)for(let i=0;i<46;i++)bits.push({x:W/2,y:H*.35,vx:rnd(-240,240),vy:rnd(-380,-60),c:pick(['#ff6b4a','#ffd84d','#fff','#7fd3e6'])})}else if(out&&!heard)snd(150,.5,.3);
  hud();keep()}
@@ -688,7 +708,7 @@ const kind=()=>shot.fit>=.3?NAMES[shot.sh]:Math.abs(shot.ang)>BEHIND?(shot.len==
 const tim=()=>{const e=shot.err,a=Math.abs(e),o=shot.r;if(shot.block)return o.miss?(e<0?'Blocked too early':'Blocked too late'):o.edge?'Edged the block':o.runs?'Worked away for one':'Solid defence';return kind()+(a<perfect()?'Perfect timing':a>.25?(e<0?'Far too early':'Far too late'):e<0?(a<.09?'A touch early':'Too early'):(a<.09?'A touch late':'Too late'))};
 /* what the fielder did, then the shot if there is room for both */
 const say=f=>{const w=f+tim();return f&&w.length>44?f.trim():w};
-function end(){if(G.nets)return false;const i=M.inn.length-1,tg=target(M,i);if(G.w<10&&G.b<limit(M,i)&&!(tg&&G.r>=tg))return false;finish();return true}
+function end(){if(!isOver())return false;finish();return true}
 /* career numbers for your eleven, kept by format in save.stats. Nets and challenges don't count. They are added when an innings ends.
  bat: [innings, not outs, runs, balls, highest, highest was not out, fifties, hundreds, fours, sixes]. bowl: [innings, balls, runs, wickets, best wickets, best runs] */
 const book=f=>{const s=save.stats=save.stats||{},q=s[f]=s[f]||{};q.bat=q.bat||{};q.bowl=q.bowl||{};return q};
@@ -710,34 +730,33 @@ function statsPage(f='all'){panel('Player stats','',[['Back',()=>menu()]]);const
  if(!B.length&&!W.length)out.push(el('p',f=='all'?'Finish an innings and your players will show up here.':'No finished innings in this format yet.'));
  else out.push(el('p',(B.length?plural(B.reduce((s,x)=>s+x[1][8],0),'four')+' and '+B.reduce((s,x)=>s+x[1][9],0)+(B.reduce((s,x)=>s+x[1][9],0)==1?' six':' sixes')+'. ':'')+'* means not out. Nets and challenges do not count.'));
  box.replaceChildren(...out)}
-function finish(){bookBat();const top=Object.entries(G.bat||{}).sort((a,b)=>b[1][0]-a[1][0]||a[1][1]-b[1][1])[0];if(top&&!G.nets){const x=ours()[top[0]%11];G.top=[x.n+' '+x.s,bats(top[0])]}for(const k of ['h','at','bw','opp','done','log','fresh','eye','run','saw','bat','mile','sl'])delete G[k];G=null;ph='idle';note='';res=null;M.ph=M.ch||result(M)?'done':'break';keep();flow()}
+function finish(){bookBat();const top=Object.entries(G.bat||{}).sort((a,b)=>b[1][0]-a[1][0]||a[1][1]-b[1][1])[0];if(top&&!G.nets){const x=ours()[top[0]%11];G.top=[x.n+' '+x.s,bats(top[0])]}for(const k of ['h','at','bw','opp','done','log','fresh','eye','run','saw','bat','mile','sl','how','fow','fig'])delete G[k];G=null;ph='idle';note='';res=null;M.ph=M.ch||result(M)?'done':'break';keep();flow()}
 function step(dt){for(const c of bits){c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy+=700*dt}bits=bits.filter(c=>c.y<H+20);if(paused||ph=='idle')return;t+=dt;if(shot)shot.age+=dt;if(ph=='field')follow(dt);
  if(ph=='set'){if(t>wait){ph='run';t=0}}
  else if(ph=='run'&&t>RUNUP){ph='fly';t=0;note=sub=''}
  else if(ph=='fly'){
   if(!shot&&down&&!down.used&&down.ft!=null&&down.b==b&&t>=b.T*1.055)block(down.ft); /* finger still held: counts as a block */
-  if(shot&&!shot.r.miss&&t>=shot.go){res=shot.r;if(res.edge){batSound('nick');setEdge(res);ph='edge';t=0}else{ph='hit';t=0;res.fire=!shot.block&&Math.abs(shot.err)<perfect()&&shot.fit>=.3;batSound(hitKind(shot,res));if(!shot.block)cry('lift',res.loft?.9:.55,.35)}}
+  if(shot&&!shot.r.miss&&t>=shot.go){res=shot.r;if(res.edge){batSound('nick');setEdge(res);ph='edge';t=0}else{ph='hit';t=0;res.fire=!shot.block&&!res.sky&&Math.abs(shot.err)<perfect()&&shot.fit>=.3;batSound(hitKind(shot,res));if(!shot.block)cry('lift',res.loft?.9:.55,.35)}}
   else if(t>=b.T*1.07&&!(shot&&!shot.r.miss)){const p=ballAt(b,b.T*1.07);if(Math.abs(p.x)<.17&&p.y<.78){bowled=true;done('Bowled!',shot?tim():'No shot played',0,1);comment('bowled')}else done(shot?'Missed':'Left alone',shot?tim():'',0)}}
  else if(ph=='edge'){if(t>=edgeEnd()){snd(260,.09,.55,1);done('Out!',say(res.k.dive?'Diving catch behind! ':'Caught behind. '),0,1)}}
- else if(ph=='hit'){if(t>=.42){ph='field';const q=ballPos(res,t);cam=[q[0]*.5,6+(q[1]-6)*.5];follow(dt)}}
+ else if(ph=='hit'){if(t>=.42){ph='field';if(res.sky)note='Up in the air!';const q=ballPos(res,t);cam=[q[0]*.5,6+(q[1]-6)*.5];follow(dt)}}
  else if(ph=='field'&&res.runs>=4&&!res.roar&&t>res.tf-(res.runs==6?.9:.7)&&t<playEnd(res))res.roar=cry(res.runs==6?'cheer':'four',1,.8); /* they can see where it's going */
  else if(ph=='field'&&res.dropped&&!res.groan&&t>=res.tf&&t<playEnd(res)){res.groan=1;cry('lift',.95,.08);note='Dropped!';sub=ours()[G.at[0]%11].s+' survives on '+bats(G.at[0]).split(' ')[0]}
  else if(ph=='field'&&t>=playEnd(res)){if(res.tt!=null&&!res.block)snd(700,.07,.25,1);if(res.out)done('Out!',say(res.dive?'Diving catch! ':'Caught. '),0,1);else done(res.runs==6?'Six! '+sixDist(res)+' m':res.runs==4?'Four!':res.runs?res.runs+(res.runs==1?' run':' runs'):res.block?'Blocked':'No run',say(res.dropped?'':res.dive?'Diving stop! ':res.past&&res.runs<6?'Past the dive! ':''),res.runs)}
  else if(ph=='over'&&t>(res&&res.k?2:1.25)){if(G.mile)salute();else onward()}
- else if(ph=='mile'&&t>3.4)onward()
- else if(ph=='card'&&t>4)next()}
-const onward=()=>{G.mile=null;if(!end()){if(G.b%6==0)overCard();else next()}};
+ else if(ph=='mile'&&t>3.4)onward()}
+const onward=()=>{G.mile=null;if(isOver()||G.b%6==0)overCard();else next()};
 function salute(){const m=G.mile,x=ours()[m.k%11];ph='mile';t=0;shot=res=null;bowled=false;mile=m;note=m.m==50?'Fifty!':m.m==100?'Hundred!':m.m+'!';sub=x.n+' '+x.s+', '+m.r+' from '+m.b+(m.b==1?' ball':' balls');
  if(!cry(m.m>=100?'cheer':'four',1,.35))snd(660,.5,.15);comment(m.m==50?'fifty':m.m==100?'hundred':'');if(!still)for(let i=0;i<(m.m>=100?90:46);i++)bits.push({x:rnd(0,W),y:rnd(-H*.25,H*.1),vx:rnd(-50,50),vy:rnd(-60,60),c:pick(['#ff6b4a','#ffd84d','#fff','#7fd3e6'])})}
 let last=0;function loop(n){const dt=Math.min(.04,(n-last)/1000||0);last=n;step(dt);draw();crowdTick();requestAnimationFrame(loop)}
 
 const pt=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
-cv.addEventListener('pointerdown',e=>{wake();if(ph=='card'&&!paused&&t>.4){next();return}if(ph=='mile'&&!paused){if(t>.6)onward();return}if(ph=='set'&&!paused&&t>.3)t=Math.max(t,wait-.35);down={id:e.pointerId,at:e.timeStamp,pts:[pt(e)],used:0,b,ft:ph=='fly'&&!paused?t:null};try{cv.setPointerCapture(e.pointerId)}catch(x){}});
+cv.addEventListener('pointerdown',e=>{wake();if(ph=='card'&&!paused){proceed();return}if(ph=='mile'&&!paused){if(t>.6)onward();return}if(ph=='set'&&!paused&&t>.3)t=Math.max(t,wait-.35);down={id:e.pointerId,at:e.timeStamp,pts:[pt(e)],used:0,b,ft:ph=='fly'&&!paused?t:null};try{cv.setPointerCapture(e.pointerId)}catch(x){}});
 cv.addEventListener('pointermove',e=>{if(!down||down.id!=e.pointerId)return;const p=pt(e);down.pts.push(p);if(down.pts.length>14&&!down.used){down.pts.shift()}const a=down.pts[0],dx=p[0]-a[0],dy=p[1]-a[1],L=Math.hypot(dx,dy);
  if(!down.used&&L>38){down.used=1;const v=L/Math.max(16,e.timeStamp-down.at);play(Math.atan2(dx,-dy),Math.max(0,Math.min(1,(v-.15)/1.1)))}});
 cv.addEventListener('pointerup',e=>{const d=down;down=null;if(d&&d.id==e.pointerId&&!d.used&&d.ft!=null&&d.b==b)block(d.ft)});
 cv.addEventListener('pointercancel',()=>{down=null});
-addEventListener('keydown',e=>{if(e.key==' '&&!paused){e.preventDefault();if(ph=='card')next();else if(ph=='mile')onward();else if(ph=='set')t=Math.max(t,wait-.35);else if(!e.repeat)block(t);return}
+addEventListener('keydown',e=>{if(e.key==' '&&!paused){e.preventDefault();if(ph=='card')proceed();else if(ph=='mile')onward();else if(ph=='set')t=Math.max(t,wait-.35);else if(!e.repeat)block(t);return}
  const a={ArrowUp:0,ArrowRight:1.3,ArrowLeft:-1.3,ArrowDown:2.6}[e.key];if(a!=null&&!paused){e.preventDefault();if(ph=='set')t=Math.max(t,wait-.35);else play(a,e.shiftKey?.3:.9)}});
 
 const HELP='Swipe as the ball reaches you. Up is straight, down is behind you, and left or right is square. Right is the off side for a right-hander and the leg side for a left-hander. A quick flick goes in the air. A slower swipe stays on the ground. Tap to block. Hit short balls left, right or behind you, and drive full balls straight. Spend time at the crease to get your eye in, which makes timing easier. Blocks and singles count, and well timed shots speed it up.';
@@ -820,12 +839,13 @@ $('full').onclick=()=>{save.full=!isFull();keep();if(save.full)goFull(true);else
 function go(){wake();if(save.full)goFull();paused=false;$('menu').hidden=true;bits=[];next();hud();keep()}
 $('levels').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;const f=x.id.slice(2);wake();if(save.full)goFull();if(M)sure(x,save.hold?'Tap again to drop both matches':'Tap again to drop your current match',()=>newMatch(f));else newMatch(f)});
 $('nets').onclick=()=>{G={nets:1,r:0,w:0,b:0};go()};$('resume').onclick=()=>G?go():flow();$('cont').onclick=()=>{if(M&&M.ch&&save.hold)return M.ph=='done'?leave():sure($('cont'),'Tap again to drop your challenge',leave);G=null;flow()};
+$('board').onclick=proceed;
 $('career').onclick=()=>statsPage();
 $('dec').onclick=()=>sure($('dec'),'Tap again to declare',()=>{G.dec=true;finish()});
 const HAND={M:'Mixed batters',R:'Right-handers',L:'Left-handers'};
 $('hand').onclick=()=>{save.hand={M:'R',R:'L',L:'M'}[save.hand];$('hand').textContent=HAND[save.hand];keep()};
 $('diff').onclick=()=>{save.diff=(save.diff+1)%3;$('diff').textContent=DIFFS[save.diff].n+' level';keep()};
-$('pause').onclick=()=>{if(!paused){/* a ball already hit counts, so a challenge can't be replayed by pausing */if(inCh()&&shot)for(let i=0;i<2000&&['fly','hit','field','edge'].includes(ph);i++)step(.02);if((ph=='over'||ph=='mile')&&end())return;settle();menu('Paused')}};
+$('pause').onclick=()=>{if(!paused){/* a ball already hit counts, so a challenge can't be replayed by pausing */if(inCh()&&shot)for(let i=0;i<2000&&['fly','hit','field','edge'].includes(ph);i++)step(.02);if((ph=='over'||ph=='mile'||ph=='card')&&end())return;settle();menu('Paused')}};
 const lab=()=>$('snd').textContent=save.sound?'Sound on':'Sound off';$('snd').onclick=()=>{save.sound=!save.sound;if(!save.sound){hush();settle()}wake();lab();keep()};lab();
 const crlab=()=>{$('crowd').textContent=save.crowd?'Crowd on':'Crowd off'};$('crowd').onclick=()=>{save.crowd=!save.crowd;if(!save.crowd)settle();crlab();keep();wake()};
 const clab=()=>{$('comm').textContent=COMM[save.comm]};$('comm').onclick=()=>{save.comm=(save.comm+1)%3;if(!save.comm)hush();clab();keep();wake()};
