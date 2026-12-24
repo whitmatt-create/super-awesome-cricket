@@ -18,6 +18,10 @@ One player bats 5 overs and sends a link. The link holds their score, ball by ba
 
 A batter reaching 50, 100 and every 50 after that gets a short celebration.
 
+## Players
+
+Players are lit 3D bodies built from their pose each frame and drawn with WebGL2, with no libraries (`FIG` in `index.html`). Phones without WebGL2, or where it runs too slowly, get the older flat figures (`flat`).
+
 ## Matches
 
 Play a T20, a 50 over match or a two-innings Test. You bat every ball of your innings. The other team's innings are simulated ball by ball. Matches save after each ball.
