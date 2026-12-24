@@ -26,3 +26,5 @@ Fielders move to the areas where you keep scoring.
 - `manifest.webmanifest` and the icons: let the game open full screen from the home screen
 
 In Test matches both sides wear whites. Caps and helmets keep a team colour.
+
+Commentary lines are mp3 files in `voice`, listed by trigger in `VOICE` in index.html. Each one plays about a third of the time, in one of three styles.
