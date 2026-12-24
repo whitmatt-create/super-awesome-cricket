@@ -16,6 +16,8 @@ Play a T20, a 50 over match or a two-innings Test. You bat every ball of your in
 
 Both teams have named, made-up players, with left and right-handers. The bowler changes every six balls, and a scoreboard shows after each over.
 
+Fielders dive for balls up to 2 metres out of reach. The longer the dive, the less likely they are to catch or stop it.
+
 Fielders move to the areas where you keep scoring.
 
 ## Files
