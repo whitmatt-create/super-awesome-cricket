@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Super Awesome Cricket</title>
-<meta name="description" content="A batting-only cricket game for phones. Swipe to hit each ball: direction aims the shot, flick speed sets loft and power, and timing decides the contact.">
+<meta name="description" content="A batting-only cricket game for phones. Swipe to hit each ball or tap to block: direction aims the shot, flick speed sets loft and power, and timing decides the contact.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#12382c">
 <link rel="manifest" href="manifest.webmanifest">
@@ -36,9 +36,9 @@ p{margin:0}
 </style></head><body>
 <main>
 <header><div id="score">0/0</div><div id="need" aria-live="polite">Pick a chase to start</div><button id="pause" class="quiet">Menu</button></header>
-<div id="stage"><canvas id="c" aria-label="Cricket ground. Swipe, or use the arrow keys, to play a shot."></canvas>
+<div id="stage"><canvas id="c" aria-label="Cricket ground. Swipe, or use the arrow keys, to play a shot. Tap, or press space, to block."></canvas>
 <div id="menu"><div id="card"><h1 id="title">Super Awesome Cricket</h1>
-<p id="blurb">Swipe as the ball reaches you. Up is straight, right is the off side, left is the leg side and down is behind you. A quick flick goes in the air. A slower swipe stays on the ground. Hit short balls left, right or behind you, and drive full balls straight.</p>
+<p id="blurb">Swipe as the ball reaches you. Up is straight, right is the off side, left is the leg side and down is behind you. A quick flick goes in the air. A slower swipe stays on the ground. Tap to block. Hit short balls left, right or behind you, and drive full balls straight.</p>
 <button id="resume" hidden>Resume innings</button>
 <div id="levels"></div>
 <div id="row"><button id="nets" class="quiet">Nets practice</button><button id="snd" class="quiet">Sound on</button><button id="full" >Go full screen</button></div>
@@ -104,6 +104,15 @@ function strike(ang,pow,err,b,st,field){
  const p=path[at],tt=at*dt+Math.hypot(p[0],p[1])/30+(dropped?.9:.25);
  return {q,loft,path,end:at,who,all,dropped,runs:Math.min(3,Math.floor(tt/1.55))};
 }
+/* a block: wide timing window, early taps forgiven most. Rarely scores, rarely out. A missed block can still be bowled. */
+function blockBall(err,b,st,field){
+ const late=.16*st.ease,early=.42*st.ease,bad=err>0?err/late:-err/early;
+ if(bad>=1)return {miss:1};
+ if(Math.random()<.01+.07*bad*bad+(b.k=='short'||b.k=='yorker'?.015:0))return {edge:1,out:'Caught behind'};
+ const run=Math.random()<.08,ang=rnd(-1,1),D=run?rnd(13,17):rnd(3,8),n=run?34:22,path=[];
+ for(let i=0;i<=n;i++){const d=D*(1-(1-i/n)**2);path.push([Math.sin(ang)*d,Math.cos(ang)*d,.1])}
+ return {q:.4,block:1,loft:false,path,end:n,who:-1,all:[...field,[0,-13],[1.5,21]],runs:run?1:0};
+}
 /* h: recent scoring shots as [x,z,runs]. Three of the last eight in one area bring a fielder there, taken from the quietest area. At most two moves. */
 function setField(base,h){
  const f=base.map(p=>[p[0],p[1]]),A=p=>Math.atan2(p[0],p[1]),gap=(a,b)=>{const d=Math.abs(a-b);return Math.min(d,Math.PI*2-d)},rec=h.slice(-8),held=new Set(),moves=[];let s=rec;
@@ -167,7 +176,7 @@ function bowler(){let z=20.5,arm=0,run=0;if(ph=='set')z=29.5;else if(ph=='run'){
  limb(g,[m(0,.98),m(0,1.32)],s*.4,shirt);limb(g,[m(.18,1.42),m(.4,1.15)],s*.12,shirt);const a=arm-.4;limb(g,[m(-.18,1.42),m(-.18-Math.sin(a)*.55,1.42-Math.cos(a)*.55)],s*.12,'#b9794f');
  const h=m(0,1.72);oval(g,h[0],h[1],s*.13,s*.16,'#b9794f');limb(g,[m(-.12,1.82),m(.12,1.82)],s*.09,shirt)}
 function batter(){const s=P(0,0,HIT)[2],m=(x,y)=>P(x-.5,y,HIT),w='#fffdf4',sh='#d9e2dc';let step=0,a=.25+(ph=='fly'&&!shot?Math.min(1,t/.35)*1.9:0),leg=false;
- if(shot){const u=Math.min(1,shot.age/.17),e=1-(1-u)**2;leg=shot.ang<0;a=leg?2.2-4.4*e:-1.5+3.6*e;step=(shot.len=='short'?-.14:shot.len=='full'?.26:.16)*e}
+ if(shot){const u=Math.min(1,shot.age/.17),e=1-(1-u)**2;leg=shot.ang<0;a=leg?2.2-4.4*e:-1.5+3.6*e;if(shot.block){leg=false;a=2.15-2*e}step=(shot.block?.2:shot.len=='short'?-.14:shot.len=='full'?.26:.16)*e}
  const f=m(0,0);oval(g,f[0]-s*.35,f[1]+s*.02,s*.75,s*.12,'rgba(70,50,20,.32)');
  limb(g,[m(-.12,.85),m(-.2,.45),m(-.22,.06)],s*.2,sh);limb(g,[m(.1,.85),m(.16+step,.45),m(.17+step,.06)],s*.21,w);
  for(const y of [.18,.3,.42])limb(g,[m(.09+step,y),m(.25+step,y)],s*.018,'#b9c6bd');
@@ -204,12 +213,14 @@ function hud(){if(!G){$('score').textContent='0/0';$('need').textContent='Pick a
  if(G.lv<0)$('need').textContent='Nets: '+G.b+(G.b==1?' ball faced':' balls faced');else{const s=stg(),l=s.o*6-G.b,n=Math.max(0,s.t-G.r);$('need').textContent=n?`Need ${n} from ${l} ${l==1?'ball':'balls'}, ${3-G.w} ${G.w==2?'wicket':'wickets'} left`:'Target reached'}}
 function next(){ph='set';t=0;wait=G.b%6==0?3.2:2.2;shot=res=null;note=sub='';bowled=false;b=makeBall(stg());if(G.b%6==0)base=pick(FIELDS);
  const s=setField(base,G.h=G.h||[]),k=s.moves.join(' and ');field=s.f;if(k&&k!=fkey){note='Field change';sub='Fielder '+k;wait=3.2}fkey=k}
-function done(n,s,runs,out){ph='over';frozen=t;t=0;note=n;sub=s;G.r+=runs;G.b++;if(runs>0&&res?.path){const e=res.path[res.end];G.h=[...(G.h||[]),[Math.round(e[0]),Math.round(e[1]),runs]].slice(-8)}if(out)G.w++;
+function done(n,s,runs,out){ph='over';frozen=t;t=0;note=n;sub=s;G.r+=runs;G.b++;if(runs>0&&res?.path&&!res.block){const e=res.path[res.end];G.h=[...(G.h||[]),[Math.round(e[0]),Math.round(e[1]),runs]].slice(-8)}if(out)G.w++;
  if(runs>=4){snd(900,1.3,.25,1);snd(runs==6?660:520,.4,.15);if(!still)for(let i=0;i<46;i++)bits.push({x:W/2,y:H*.35,vx:rnd(-240,240),vy:rnd(-380,-60),c:pick(['#ff6b4a','#ffd84d','#fff','#7fd3e6'])})}else if(out)snd(150,.5,.3);
  hud();keep()}
 function play(ang,pow){if(ph!='fly'||shot||paused)return;shot={ang,age:0,err:t-b.T+.05,pow,len:len(b),fit:shotFit(ang,b)};const r=strike(ang,pow,shot.err,b,stg(),field);shot.r=r;shot.go=Math.max(t+.02,b.T);}
+/* at: when the finger went down, so the length of the tap doesn't count against the player */
+function block(at){if(ph!='fly'||shot||paused)return;shot={ang:0,age:0,err:at-b.T+.05,pow:0,block:1,len:len(b),fit:.5};shot.r=blockBall(shot.err,b,stg(),field);shot.go=Math.max(t+.02,b.T)}
 const kind=()=>Math.abs(shot.ang)>BEHIND?(shot.len=='short'?'Ramp shot. ':shot.len=='full'?'Too full to hit behind. ':'Not short enough to hit behind. '):shot.len=='good'?'':shot.fit<.3?(shot.len=='short'?'Too short to drive. ':'Too full to hit square. '):shot.len=='short'?(shot.ang<0?'Pull shot. ':'Cut shot. '):shot.fit>.5?'Drive. ':'';
-const tim=()=>{const e=shot.err,a=Math.abs(e);return kind()+(a<.035?'Perfect timing':a>.25?(e<0?'Far too early':'Far too late'):e<0?(a<.09?'A touch early':'Too early'):(a<.09?'A touch late':'Too late'))};
+const tim=()=>{const e=shot.err,a=Math.abs(e),o=shot.r;if(shot.block)return o.miss?(e<0?'Blocked too early':'Blocked too late'):o.edge?'Edged the block':o.runs?'Worked away for one':'Solid defence';return kind()+(a<.035?'Perfect timing':a>.25?(e<0?'Far too early':'Far too late'):e<0?(a<.09?'A touch early':'Too early'):(a<.09?'A touch late':'Too late'))};
 function end(){const s=stg();if(G.lv<0)return false;const win=G.r>=s.t,over=G.w>=3||G.b>=s.o*6;if(!win&&!over)return false;
  const left=s.o*6-G.b;let msg;if(win){msg=`You beat ${s.n} with ${left} ${left==1?'ball':'balls'} to spare.`;if(G.lv+1<STAGES.length){save.open=Math.max(save.open,G.lv+2);msg+=` ${STAGES[G.lv+1].n} are next.`}else msg+=' That was the last chase.'}
  else msg=G.r==s.t-1?`Scores level with ${s.n}. One run short of the win.`:`${s.n} win by ${s.t-1-G.r} ${s.t-1-G.r==1?'run':'runs'}. You made ${G.r}.`;
@@ -218,18 +229,21 @@ function step(dt){for(const c of bits){c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy+=700*dt}bi
  if(ph=='set'){if(t>wait){ph='run';t=0}}
  else if(ph=='run'&&t>1.25){ph='fly';t=0;note=sub=''}
  else if(ph=='fly'){
+  if(!shot&&down&&!down.used&&down.ft!=null&&down.b==b&&t>=b.T*1.055)block(down.ft); /* finger still held: counts as a block */
   if(shot&&!shot.r.miss&&t>=shot.go){res=shot.r;snd(1500,.09,.7,1);snd(res.q>.7?320:210,.08,.3);if(res.edge)done('Out!','Caught behind. '+tim(),0,1);else{ph='field';t=0}}
   else if(t>=b.T*1.07){const p=ballAt(b,b.T*1.07);if(Math.abs(p.x)<.17&&p.y<.78){bowled=true;done('Bowled!',shot?tim():'No shot played',0,1)}else done(shot?'Missed':'Left alone',shot?tim():'',0)}}
- else if(ph=='field'&&t/.04>=res.end){if(res.out)done('Out!','Caught. '+tim(),0,1);else done(res.runs==6?'Six!':res.runs==4?'Four!':res.runs?res.runs+(res.runs==1?' run':' runs'):'No run',(res.dropped?'Dropped! ':'')+tim(),res.runs)}
+ else if(ph=='field'&&t/.04>=res.end){if(res.out)done('Out!','Caught. '+tim(),0,1);else done(res.runs==6?'Six!':res.runs==4?'Four!':res.runs?res.runs+(res.runs==1?' run':' runs'):res.block?'Blocked':'No run',(res.dropped?'Dropped! ':'')+tim(),res.runs)}
  else if(ph=='over'&&t>1.25&&!end())next()}
 let last=0;function loop(n){const dt=Math.min(.04,(n-last)/1000||0);last=n;step(dt);draw();requestAnimationFrame(loop)}
 
 const pt=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
-cv.addEventListener('pointerdown',e=>{wake();if(ph=='set'&&!paused&&t>.3)t=Math.max(t,wait-.35);down={id:e.pointerId,at:e.timeStamp,pts:[pt(e)],used:0};try{cv.setPointerCapture(e.pointerId)}catch(x){}});
+cv.addEventListener('pointerdown',e=>{wake();if(ph=='set'&&!paused&&t>.3)t=Math.max(t,wait-.35);down={id:e.pointerId,at:e.timeStamp,pts:[pt(e)],used:0,b,ft:ph=='fly'&&!paused?t:null};try{cv.setPointerCapture(e.pointerId)}catch(x){}});
 cv.addEventListener('pointermove',e=>{if(!down||down.id!=e.pointerId)return;const p=pt(e);down.pts.push(p);if(down.pts.length>14&&!down.used){down.pts.shift()}const a=down.pts[0],dx=p[0]-a[0],dy=p[1]-a[1],L=Math.hypot(dx,dy);
  if(!down.used&&L>38){down.used=1;const v=L/Math.max(16,e.timeStamp-down.at);play(Math.atan2(dx,-dy),Math.max(0,Math.min(1,(v-.15)/1.1)))}});
-for(const x of ['pointerup','pointercancel'])cv.addEventListener(x,()=>{down=null});
-addEventListener('keydown',e=>{const a={ArrowUp:0,ArrowRight:1.3,ArrowLeft:-1.3,ArrowDown:2.6}[e.key];if(a!=null&&!paused){e.preventDefault();if(ph=='set')t=Math.max(t,wait-.35);else play(a,e.shiftKey?.3:.9)}});
+cv.addEventListener('pointerup',e=>{const d=down;down=null;if(d&&d.id==e.pointerId&&!d.used&&d.ft!=null&&d.b==b)block(d.ft)});
+cv.addEventListener('pointercancel',()=>{down=null});
+addEventListener('keydown',e=>{if(e.key==' '&&!paused){e.preventDefault();if(ph=='set')t=Math.max(t,wait-.35);else if(!e.repeat)block(t);return}
+ const a={ArrowUp:0,ArrowRight:1.3,ArrowLeft:-1.3,ArrowDown:2.6}[e.key];if(a!=null&&!paused){e.preventDefault();if(ph=='set')t=Math.max(t,wait-.35);else play(a,e.shiftKey?.3:.9)}});
 
 function menu(h,m){paused=true;$('menu').hidden=false;if(h)$('title').textContent=h;if(m)$('blurb').textContent=m;$('resume').hidden=!G;
  $('levels').innerHTML=STAGES.map((s,i)=>`<button id="lv${i}" ${i<save.open?'':'disabled'}><span>${s.n}</span><small>${i<save.open?s.t+' from '+s.o+' overs':'Locked'}</small></button>`).join('');hud()}
@@ -244,7 +258,7 @@ async function goFull(tell){if(asApp||isFull())return;const d=document.documentE
 const flab=()=>{$('full').textContent=isFull()?'Exit full screen':'Go full screen'};flab();
 for(const x of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(x,flab);
 $('full').onclick=()=>{save.full=!isFull();keep();if(save.full)goFull(true);else{$('fnote').hidden=true;(document.exitFullscreen||document.webkitExitFullscreen).call(document)}};
-function go(){wake();if(save.full)goFull();paused=false;$('menu').hidden=true;$('title').textContent='Paused';$('blurb').textContent='Swipe as the ball reaches you: quick for the air, slower for the ground. Hit short balls left, right or behind you, and drive full balls straight.';bits=[];next();hud();keep()}
+function go(){wake();if(save.full)goFull();paused=false;$('menu').hidden=true;$('title').textContent='Paused';$('blurb').textContent='Swipe as the ball reaches you: quick for the air, slower for the ground. Tap to block. Hit short balls left, right or behind you, and drive full balls straight.';bits=[];next();hud();keep()}
 $('levels').addEventListener('click',e=>{const x=e.target.closest('button');if(x&&!x.disabled)start(+x.id.slice(2))});
 $('nets').onclick=()=>start(-1);$('resume').onclick=go;
 $('pause').onclick=()=>{if(!paused){if(ph=='over'&&end())return;menu('Paused')}};
