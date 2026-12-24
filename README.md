@@ -27,4 +27,6 @@ Fielders move to the areas where you keep scoring.
 
 In Test matches both sides wear whites. Caps and helmets keep a team colour.
 
-Commentary lines are mp3 files in `voice`, listed by trigger in `VOICE` in index.html. Each one plays about a third of the time, in one of three styles.
+Commentary lines are mp3 files in `voice`, listed by trigger in `VOICE` in index.html. `tools/make-voice.sh recording.m4a name` turns a plain recording into the three voices. Each line plays about a third of the time.
+
+Bat sounds are made in code: splintering cracks for normal shots, a dull knock when mistimed, a tap for blocks, a pistol for a white fireball and a shotgun for a red one.

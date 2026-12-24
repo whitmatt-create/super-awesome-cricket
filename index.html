@@ -82,7 +82,8 @@ const FIELDS=[
 [[28,20],[-12,32],[-28,10],[22,-20],[52,-34],[-60,-8],[60,16],[-34,54],[24,60]]];
 const rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.random()*a.length|0];
 /* side: 1 for a right-handed batter, -1 for a left-hander (everything mirrors). rx: where the ball leaves the hand */
-const KINDS={fast:['pace','pace','pace','yorker','short','short','full','full'],swing:['swing','swing','swing','pace','yorker','short','full','full'],spin:['spin','spin','spin','spin','short','full']};
+/* how often each type of ball turns up, out of 100. Mostly good length or full, with the odd short one */
+const KINDS=Object.fromEntries(Object.entries({fast:{pace:52,full:31,yorker:7,short:10},swing:{swing:40,pace:14,full:32,yorker:6,short:8},spin:{spin:66,full:28,short:6}}).map(([k,o])=>[k,Object.entries(o).flatMap(([n,c])=>Array(c).fill(n))]));
 function makeBall(st,side=1,rx=.5,type='fast'){const slow=type=='spin';
  const k=pick(KINDS[type]), T=slow?st.T[1]*rnd(1.06,1.18):k=='short'||k=='yorker'?rnd(st.T[0],(st.T[0]+st.T[1])/2):rnd(...st.T);
  return {side,rx,k,T,zb:k=='yorker'?1.9:k=='short'?rnd(9,11):k=='full'?rnd(2.8,4.2):rnd(4.5,7.5),hb:k=='yorker'?.12:k=='short'?rnd(1.15,1.45):k=='full'?rnd(.3,.5):rnd(.45,.8),
@@ -248,32 +249,72 @@ const stg=()=>{if(!M||G&&G.nets)return NETS;const d=DIFFS[M.d];return {...d,ease
 let ac;const snd=(f,len,vol,noise)=>{if(!save.sound||!ac)return;const n=ac.currentTime,a=ac.createGain();a.gain.setValueAtTime(vol,n);a.gain.exponentialRampToValueAtTime(.001,n+len);a.connect(ac.destination);let s;
  if(noise){const bf=ac.createBuffer(1,ac.sampleRate*len,ac.sampleRate),d=bf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;s=ac.createBufferSource();s.buffer=bf;const l=ac.createBiquadFilter();l.type='bandpass';l.frequency.value=f;s.connect(l);l.connect(a)}
  else{s=ac.createOscillator();s.type='triangle';s.frequency.value=f;s.connect(a)}s.start();s.stop(n+len)};
-const wake=()=>{try{ac=ac||new (window.AudioContext||webkitAudioContext)();ac.resume();loadVoice()}catch(e){}};
+const wake=()=>{try{ac=ac||new (window.AudioContext||webkitAudioContext)();ac.resume();makeHits();loadVoice()}catch(e){}};
+/* ---------- bat on ball: made once when the sound starts, then just played ---------- */
+const HITS={};let made=0;
+const makeHits=(()=>{const SR=44100;
+/* ---- building blocks: every one takes a context, an output, a start time and a level ---- */
+let seed=5;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const hiss=(ac,len)=>{const b=ac.createBuffer(1,SR*len,SR),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=rnd()*2-1;const s=ac.createBufferSource();s.buffer=b;return s};
+const env=(ac,out,pts)=>{const g=ac.createGain();g.gain.setValueAtTime(.0001,0);pts.forEach(([t,v],i)=>i?g.gain.exponentialRampToValueAtTime(Math.max(v,.0001),t):g.gain.setValueAtTime(Math.max(v,.0001),t));g.connect(out);return g};
+const filt=(ac,type,f,q)=>{const x=ac.createBiquadFilter();x.type=type;x.frequency.value=f;x.Q.value=q||.7;return x};
+/* rifle-style crack: an instant full-range snap, a fast falling punch and a short dry tail, with no ringing note. size stretches the body */
+function crack(ac,out,t,v,size=1){const w=ac.createWaveShaper(),c=new Float32Array(1025);for(let i=0;i<1025;i++)c[i]=Math.tanh((i/512-1)*3.2);w.curve=c;const post=ac.createGain();post.gain.value=v;w.connect(post);post.connect(out);
+ const layer=(len,type,f,q,a)=>{const n=hiss(ac,len+.01),x=filt(ac,type,f,q);n.connect(x);x.connect(env(ac,w,[[t,a],[t+len,.0001]]));n.start(t)};
+ layer(.014,'highpass',2200,.5,1.3);layer(.05*size,'bandpass',2300,.5,1.1);layer(.075*size,'bandpass',950,.6,.8);layer(.16*size,'lowpass',2600,.5,.13);
+ const o=ac.createOscillator();o.frequency.setValueAtTime(1100,t);o.frequency.exponentialRampToValueAtTime(150,t+.018);o.connect(env(ac,w,[[t,.9],[t+.035*size,.0001]]));o.start(t);o.stop(t+.04*size)}
+/* splintering wood: a leading snap, then a burst of uneven smaller snaps that thin out, each a short dry tear at its own pitch */
+function splinter(ac,out,t,v,len,n){const w=ac.createWaveShaper(),c=new Float32Array(1025);for(let i=0;i<1025;i++)c[i]=Math.tanh((i/512-1)*2.5);w.curve=c;const g=ac.createGain();g.gain.value=v;w.connect(g);g.connect(out);
+ for(let i=0;i<n;i++){const u=i/n,x=t+.007+len*Math.pow(u,1.5)+rnd()*len*.05,a=(1-u*.75)*(.45+rnd()*.75),l=.004+rnd()*.013,f=1300+rnd()*3600;
+  for(const [k,q,m] of [[f,2.2,1.5],[f*.42,1.6,.8]]){const s=hiss(ac,l+.01),b=filt(ac,'bandpass',k,q);s.connect(b);b.connect(env(ac,w,[[x,a*m],[x+l,.0001]]));s.start(x)}}}
+/* deep thump, with an upper layer that a small phone speaker can still play */
+function thump(ac,out,t,v,len=.4){for(const [a,b,g,ty] of [[150,42,1,'sine'],[300,95,.5,'triangle']]){const o=ac.createOscillator();o.type=ty;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+len*.6);o.connect(env(ac,out,[[t,v*g],[t+len,.0001]]));o.start(t);o.stop(t+len+.02)}}
+/* rushing air: points are [time, pitch, level] */
+function whoosh(ac,out,t,pts,q=1){const L=pts[pts.length-1][0],n=hiss(ac,L+.05),f=filt(ac,'bandpass',pts[0][1],q);pts.forEach(([x,h],i)=>i?f.frequency.exponentialRampToValueAtTime(h,t+x):f.frequency.setValueAtTime(h,t));n.connect(f);f.connect(env(ac,out,pts.map(([x,,v])=>[t+x,v])));n.start(t)}
+/* fire crackle: scattered tiny pops */
+function crackle(ac,out,t,len,n,v,hz){for(let i=0;i<n;i++){const u=rnd(),x=t+u*len,s=hiss(ac,.02),f=filt(ac,'bandpass',hz*(.6+rnd()),3);s.connect(f);f.connect(env(ac,out,[[x,v*(1-u*.8)*(.4+rnd())],[x+.004+rnd()*.012,.0001]]));s.start(x)}}
+/* the crack coming back off the stands */
+function echo(ac,out,taps){const i=ac.createGain();i.connect(out);for(const [d,g,f] of taps){const y=ac.createDelay(1),k=ac.createGain(),l=filt(ac,'lowpass',f);y.delayTime.value=d;k.gain.value=g;i.connect(y);y.connect(l);l.connect(k);k.connect(out)}return i}
+
+/* gunshot: blast is noise that starts full range and closes down fast, punch is a falling low thud. All driven hard so it sounds loud */
+function gun(ac,out,t,v,o){const w=ac.createWaveShaper(),c=new Float32Array(1025);for(let i=0;i<1025;i++)c[i]=Math.tanh((i/512-1)*o.drive);w.curve=c;const g=ac.createGain();g.gain.value=v;w.connect(g);g.connect(out);
+ const n=hiss(ac,o.len+.02),f=filt(ac,'lowpass',15000,.5);f.frequency.setValueAtTime(15000,t);f.frequency.exponentialRampToValueAtTime(o.dark,t+o.len*.7);n.connect(f);f.connect(env(ac,w,[[t,1.4],[t+o.len*.12,.75],[t+o.len*.4,.16],[t+o.len,.0001]]));n.start(t);
+ const h=hiss(ac,.02),x=filt(ac,'highpass',3000);h.connect(x);x.connect(env(ac,w,[[t,o.snap],[t+.009,.0001]]));h.start(t);
+ for(const [a,b,k] of o.punch){const q=ac.createOscillator();q.frequency.setValueAtTime(a,t);q.frequency.exponentialRampToValueAtTime(b,t+o.plen*.45);q.connect(env(ac,w,[[t,k],[t+o.plen,.0001]]));q.start(t);q.stop(t+o.plen+.02)}}
+/* open-air stadium reverb: a dense tail that gets darker as it fades. gap is the time before the first reflection */
+function reverb(ac,out,len,wet,gap){const N=Math.ceil(len*SR),b=ac.createBuffer(1,N,SR),d=b.getChannelData(0);let y=0;for(let i=0;i<N;i++){const u=i/N,k=.62*Math.pow(1-u,2)+.035;y+=k*((rnd()*2-1)-y);d[i]=y/Math.sqrt(k)*Math.exp(-5.2*u)*Math.min(1,i/(SR*.02))}
+ const i=ac.createGain(),z=ac.createDelay(1),c=ac.createConvolver(),g=ac.createGain();c.buffer=b;z.delayTime.value=gap;g.gain.value=wet;i.connect(out);i.connect(z);z.connect(c);c.connect(g);g.connect(out);return i}
+const knock=(ac,o,len,f,a,b,v)=>{const n=hiss(ac,len),x=filt(ac,'lowpass',f,.6);n.connect(x);x.connect(env(ac,o,[[0,1],[len*.9,.0001]]));n.start(0);const q=ac.createOscillator();q.frequency.setValueAtTime(a,0);q.frequency.exponentialRampToValueAtTime(b,len);q.connect(env(ac,o,[[0,v],[len,.0001]]));q.start(0);q.stop(len+.01)};
+/* name: [seconds, loudest point, versions, how to make it] */
+const LIST={
+ crack:[.4,.62,3,(ac,o)=>{crack(ac,o,0,1,.8);splinter(ac,o,0,.8,.1,11)}],
+ rifle:[.8,.62,3,(ac,o)=>{const e=echo(ac,o,[[.085,.2,3200],[.19,.1,1900],[.31,.05,1200]]);crack(ac,e,0,1,1);splinter(ac,e,0,.85,.17,18)}],
+ dull:[.2,.42,2,(ac,o)=>{knock(ac,o,.09,1100,260,130,.7);splinter(ac,o,0,.25,.05,4)}],
+ tap:[.12,.26,2,(ac,o)=>knock(ac,o,.05,1500,340,210,.5)],
+ nick:[.08,.3,2,(ac,o)=>{const n=hiss(ac,.03),f=filt(ac,'bandpass',4200,1.2);n.connect(f);f.connect(env(ac,o,[[0,1],[.022,.0001]]));n.start(0)}],
+ pistol:[1,.46,1,(ac,o)=>{const e=reverb(ac,o,.7,.5,.03);gun(ac,e,0,1,{drive:3,len:.17,dark:900,snap:1.6,plen:.09,punch:[[620,130,.9]]})}],
+ shotgun:[3.2,.95,1,(ac,o)=>{const e=reverb(ac,echo(ac,o,[[.24,.22,1500],[.5,.12,900]]),2.6,.55,.07);gun(ac,e,0,1,{drive:3.6,len:.42,dark:320,snap:1.3,plen:.38,punch:[[210,42,1.2],[420,90,.6]]})}]};
+return async()=>{if(made)return;made=1;try{for(const [k,[len,vol,n,f]] of Object.entries(LIST))for(let i=0;i<n;i++){const c=new (window.OfflineAudioContext||webkitOfflineAudioContext)(1,Math.ceil(len*SR),SR),m=c.createGain();seed=5+i*977;m.connect(c.destination);f(c,m);
+ const b=await new Promise((ok,no)=>{c.oncomplete=e=>ok(e.renderedBuffer);const q=c.startRendering();if(q&&q.catch)q.catch(no)}),d=b.getChannelData(0);let p=0;for(const v of d)p=Math.max(p,Math.abs(v));for(let j=0;j<d.length;j++)d[j]*=vol/p*Math.min(1,(d.length-j)/1300);(HITS[k]=HITS[k]||[]).push(b)}}catch(e){}}})();
+let hit0='';
+function batSound(k){hit0=k;if(!save.sound||!ac)return;const l=HITS[k];if(!l||!l.length)return snd(1500,.09,.7,1);const s=ac.createBufferSource();s.buffer=pick(l);s.connect(ac.destination);s.start()}
+/* which sound a shot makes */
+const hitKind=(shot,res)=>res.edge?'nick':shot.block?'tap':res.fire?(res.loft?'shotgun':'pistol'):res.q<.7?'dull':pick(['crack','rifle']);
 /* ---------- commentary ---------- */
-/* recordings in the voice folder, by what sets them off. To add a line, save the mp3 there and add its name here */
+/* recordings in the voice folder, by what sets them off. To add a line, run tools/make-voice.sh and add its name here */
 const VOICE={bowled:['bowled-1']};
 /* these always get a line. Everything else has the chance below */
 const RARE=['fifty','hundred','win','loss'],CHANCE=[0,.33,1],COMM=['Commentary: off','Commentary: sometimes','Commentary: always'];
-const clips={};let asked=0,talk=null,used={};
-function loadVoice(){if(asked||!save.comm)return;asked=1;for(const n of new Set(Object.values(VOICE).flat()))fetch('voice/'+n+'.mp3').then(x=>{if(!x.ok)throw 0;return x.arrayBuffer()}).then(d=>new Promise((ok,no)=>ac.decodeAudioData(d,ok,no))).then(d=>{clips[n]=d}).catch(()=>{asked=0})}
-/* one recording, three characters. rate below 1 is deeper and slower, above 1 is higher and quicker */
-const STYLES={
- veteran:{rate:.89,vol:.8,low:230,high:3300,at:1100,lift:5,drive:2.2,crackle:1},
- excitable:{rate:1.11,vol:.72,low:190,high:9000,at:3000,lift:7,drive:3,slap:.16},
- commentary:{rate:1,vol:.98,low:120,high:7000,at:2600,lift:4,drive:1.6,murmur:1}};
-function speak(c,out,buf,k,at){const y=STYLES[k],s=c.createBufferSource(),end=c.createGain(),len=buf.duration/y.rate,F=(t,f,g)=>{const x=c.createBiquadFilter();x.type=t;x.frequency.value=f;if(g)x.gain.value=g;return x};s.buffer=buf;s.playbackRate.value=y.rate;end.gain.value=y.vol;end.connect(out);
- const w=c.createWaveShaper(),v=new Float32Array(513);for(let i=0;i<513;i++)v[i]=Math.tanh((i/256-1)*y.drive)/Math.tanh(y.drive);w.curve=v;
- const m=c.createDynamicsCompressor();m.threshold.value=-20;m.ratio.value=4;m.attack.value=.004;m.release.value=.15;
- [s,F('highpass',y.low),F('peaking',y.at,y.lift),w,F('lowpass',y.high),m,end].reduce((a,b)=>(a.connect(b),b));
- if(y.slap){const d=c.createDelay(1),g=c.createGain();d.delayTime.value=.11;g.gain.value=y.slap;m.connect(d);d.connect(g);g.connect(end)}
- if(y.crackle||y.murmur){const n=Math.ceil((len+.3)*c.sampleRate),q=c.createBuffer(1,n,c.sampleRate),d=q.getChannelData(0);let pop=0;for(let i=0;i<n;i++){const u=Math.random()*2-1,e=Math.min(1,i/3000,(n-i)/9000);if(y.crackle){if(Math.random()<14/c.sampleRate)pop=.16*Math.random();d[i]=(u*.006+u*pop)*e;pop*=.93}else d[i]=u*.05*e*(1+.4*Math.sin(i/5200)+.3*Math.sin(i/2100))}
-  const z=c.createBufferSource(),f=F('bandpass',y.crackle?2200:520);f.Q.value=.6;z.buffer=q;z.connect(f);f.connect(end);z.start(at)}
- s.start(at);return {s,end}}
+const clips={};let asked=0,talk=null,used={},voices=[];
+function loadVoice(){if(asked||!save.comm)return;asked=1;for(const n of [...new Set(Object.values(VOICE).flat())].flatMap(v=>STYLES.map(k=>v+'-'+k)))fetch('voice/'+n+'.mp3').then(x=>{if(!x.ok)throw 0;return x.arrayBuffer()}).then(d=>new Promise((ok,no)=>ac.decodeAudioData(d,ok,no))).then(d=>{clips[n]=d}).catch(()=>{asked=0})}
+/* each recording is saved in three voices by tools/make-voice.sh */
+const STYLES=['veteran','excitable','commentary'];
+function speak(buf,at){const s=ac.createBufferSource(),end=ac.createGain();s.buffer=buf;end.gain.value=.9;s.connect(end);end.connect(ac.destination);s.start(at);return {s,end}}
 const hush=()=>{if(talk){try{talk.end.gain.setTargetAtTime(0,ac.currentTime,.03);talk.s.stop(ac.currentTime+.2)}catch(e){}talk=null}};
 /* what: the trigger. wait: seconds before speaking. Never talks over itself, and uses every line for a trigger before repeating one */
-function comment(what,wait=.45){const all=(VOICE[what]||[]).filter(n=>clips[n]);if(!ac||!save.sound||!save.comm||talk||!all.length||!RARE.includes(what)&&Math.random()>=CHANCE[save.comm])return;
+function comment(what,wait=.45){const all=(VOICE[what]||[]).filter(n=>STYLES.every(k=>clips[n+'-'+k]));if(!ac||!save.sound||!save.comm||talk||!all.length||!RARE.includes(what)&&Math.random()>=CHANCE[save.comm])return;
  let u=used[what]=used[what]||[],left=all.filter(n=>!u.includes(n));if(!left.length){left=all.length>1?all.filter(n=>n!=u[u.length-1]):all;used[what]=u=[]}const n=pick(left);u.push(n);
- const k=pick(Object.keys(STYLES)),me=talk=speak(ac,ac.destination,clips[n],k,ac.currentTime+wait);me.k=k;me.s.onended=()=>{if(talk==me)talk=null}}
+ if(!voices.length)voices=STYLES.map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);const k=voices.pop(),me=talk=speak(clips[n+'-'+k],ac.currentTime+wait);me.k=k;me.s.onended=()=>{if(talk==me)talk=null}}
 
 const P=(x,y,z)=>{const f=H*1.16/(z+6.5);return [W/2+x*f,H*.28+(3.2-y)*f,f]};
 const poly=(c,p,col)=>{c.fillStyle=col;c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.fill()};
@@ -516,7 +557,7 @@ function step(dt){for(const c of bits){c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy+=700*dt}bi
  else if(ph=='run'&&t>RUNUP){ph='fly';t=0;note=sub=''}
  else if(ph=='fly'){
   if(!shot&&down&&!down.used&&down.ft!=null&&down.b==b&&t>=b.T*1.055)block(down.ft); /* finger still held: counts as a block */
-  if(shot&&!shot.r.miss&&t>=shot.go){res=shot.r;snd(1500,.09,.7,1);snd(res.q>.7?320:210,.08,.3);if(res.edge)done('Out!','Caught behind. '+tim(),0,1);else{ph='hit';t=0;res.fire=!shot.block&&Math.abs(shot.err)<.035&&shot.fit>=.3;if(res.fire){snd(420,.7,.5,1);snd(980,.35,.12)}}}
+  if(shot&&!shot.r.miss&&t>=shot.go){res=shot.r;if(res.edge){batSound('nick');done('Out!','Caught behind. '+tim(),0,1)}else{ph='hit';t=0;res.fire=!shot.block&&Math.abs(shot.err)<.035&&shot.fit>=.3;batSound(hitKind(shot,res))}}
   else if(t>=b.T*1.07&&!(shot&&!shot.r.miss)){const p=ballAt(b,b.T*1.07);if(Math.abs(p.x)<.17&&p.y<.78){bowled=true;done('Bowled!',shot?tim():'No shot played',0,1);comment('bowled')}else done(shot?'Missed':'Left alone',shot?tim():'',0)}}
  else if(ph=='hit'){if(t>=.42){ph='field';const q=ballPos(res,t);cam=[q[0]*.5,6+(q[1]-6)*.5];follow(dt)}}
  else if(ph=='field'&&t>=playEnd(res)){if(res.tt!=null&&!res.block)snd(700,.07,.25,1);if(res.out)done('Out!',say(res.dive?'Diving catch! ':'Caught. '),0,1);else done(res.runs==6?'Six!':res.runs==4?'Four!':res.runs?res.runs+(res.runs==1?' run':' runs'):res.block?'Blocked':'No run',say(res.dropped?'Dropped! ':res.dive?'Diving stop! ':res.past&&res.runs<6?'Past the dive! ':''),res.runs)}
