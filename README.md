@@ -28,7 +28,17 @@ Fielders dive for balls up to 2 metres out of reach. The longer the dive, the le
 
 A nick to the keeper cuts to a slow-motion shot of the catch from down the pitch.
 
+The bowler is still following through when the ball is hit, so for the first part of a second he can only stick out a hand. The numbers are in `BOWLER`.
+
+A dropped catch is announced the moment it happens.
+
+A six flies its full distance into the crowd. The distance comes from the timing and power of the hit, and is measured from the bat to where the ball lands (`sail`).
+
 Fielders move to the areas where you keep scoring.
+
+## Player stats
+
+Career batting and bowling for your eleven, kept by format in `save.stats` and added when an innings ends. Nets and challenges don't count. The other team's innings are simulated, so its overs are shared out among your bowlers.
 
 ## Files
 
