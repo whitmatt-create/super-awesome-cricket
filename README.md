@@ -12,7 +12,7 @@ Tap to block. A block rarely scores but is the safest way to keep your wicket.
 
 Each batter gets their eye in by spending time at the crease. Every ball survived counts, including blocks, leaves and singles, and well timed shots, fours and sixes add extra. The bar at the top left shows how set they are. A full bar makes the timing window 30% wider and the perfect timing window 50% wider. A scrappy shot or a miss sets it back slightly, by less than one safe ball earns. A new batter starts from nothing. The numbers are in `EYE` in index.html.
 
-Three boundaries in a row with your eye in set a batter on fire for his next six balls. Shots carry further, sixes land deeper and ground shots are quicker. The numbers are in `HOT`.
+Two boundaries in a row with your eye in set a batter on fire for his next six balls. Before his eye is in, two in a row have a 5% chance of getting it in straight away, including a 1% chance of setting him on fire too. Shots carry further, sixes land deeper and ground shots are quicker. The numbers are in `HOT`.
 
 ## Challenges
 
