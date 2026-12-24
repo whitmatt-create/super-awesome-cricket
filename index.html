@@ -140,7 +140,7 @@ const rr=(c,x,y,w,h,r,col)=>{c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r
 const oval=(c,x,y,a,b,col)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,a,b,0,0,TAU);c.fill()};
 const limb=(c,p,w,col)=>{c.strokeStyle=col;c.lineWidth=w;c.lineCap=c.lineJoin='round';c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke()};
 function layer(fn){const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;const c=o.getContext('2d');c.scale(cv.width/W,cv.height/H);fn(c);return o}
-function size(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);if(!r.width||!r.height)return;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;
+function size(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);if(!r.width||!r.height)return;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(cv.width/W,0,0,cv.height/H,0,0);
  bg=layer(c=>{const hz=H*.28;let s=c.createLinearGradient(0,0,0,hz);s.addColorStop(0,'#35a9dd');s.addColorStop(1,'#bfeaf2');c.fillStyle=s;c.fillRect(0,0,W,H);
   oval(c,W*.82,hz*.24,hz*.13,hz*.13,'#ffe071');
   [[.2,.24,1],[.55,.15,.7]].forEach(([x,y,k])=>{for(const [a,e,r] of [[-26,4,15],[0,0,21],[26,5,14]])oval(c,W*x+a*k,hz*y+e*k,r*k*1.3,r*k*.8,'#f4fcff')});
