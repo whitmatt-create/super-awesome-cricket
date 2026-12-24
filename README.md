@@ -18,6 +18,8 @@ Both teams have named, made-up players, with left and right-handers. The bowler 
 
 Fielders dive for balls up to 2 metres out of reach. The longer the dive, the less likely they are to catch or stop it.
 
+A nick to the keeper cuts to a slow-motion shot of the catch from down the pitch.
+
 Fielders move to the areas where you keep scoring.
 
 ## Files
@@ -31,4 +33,4 @@ Commentary lines are mp3 files in `voice`, listed by trigger in `VOICE` in index
 
 Bat sounds are made in code: woody cracks for normal shots, a dull knock when mistimed, a tap for blocks, a pistol for a white fireball and a shotgun for a red one.
 
-Crowd sounds are in `crowd`, built by `tools/make-crowd.py` without any recordings: a looping murmur, a lift when the ball is hit, applause for fours and cheers for sixes and wickets.
+Crowd sounds are in `crowd`, built by `tools/make-crowd.py` without any recordings: a looping murmur, looping applause and cheering that swell as a boundary or catch becomes likely, a lift when the ball is hit, applause for fours and cheers for sixes and wickets. `mood` in index.html decides how excited the crowd is.

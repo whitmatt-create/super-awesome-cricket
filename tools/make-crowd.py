@@ -79,7 +79,27 @@ def cheer(name,seed):
     for _ in range(rng.integers(2,5)):
         m=int(rng.uniform(.35,.8)*SR); t=np.linspace(0,1,m); f=rng.uniform(1700,2500)*(1+.25*np.sin(np.pi*t)*rng.choice([-1,1])); place(b,np.sin(2*np.pi*np.cumsum(f)/SR)*np.sin(np.pi*t)**.4,rng.uniform(.6,3.6),rng.uniform(.1,.25))
     b=room(b,rng,.5,1.6)*curve(n,[(0,.55),(.3,1),(2.6,.85),(6,.08)]); save(name,shape(b,200,6500),.22)
-murmur('murmur-1',11); murmur('murmur-2',12)
-for i in range(4): lift(f'lift-{i+1}',20+i)
-for i in range(4): applause(f'four-{i+1}',40+i)
-for i in range(5): cheer(f'cheer-{i+1}',60+i)
+# steady applause and steady cheering, made to loop. The game fades these up and down as the play unfolds
+def clapbed(name,seed,sec=10):
+    rng=np.random.default_rng(seed); n=sec*SR; b=np.zeros(n); bank=[clap(rng) for _ in range(90)]
+    for _ in range(230):
+        g=rng.uniform(.2,1)**1.8; per=sec/round(sec/rng.uniform(.19,.29)); k=bank[rng.integers(90)]; at=rng.uniform(0,per)
+        while at<sec: place(b,k,(at+per*rng.normal(0,.07))%sec,g*rng.uniform(.7,1.1),True); at+=per
+    loop(name,room(b,rng,.42,1.1,True),220,6500,.16)
+def roarbed(name,seed,sec=10):
+    rng=np.random.default_rng(seed); n=sec*SR; b=np.zeros(n)
+    for _ in range(520): place(b,shout(rng,rng.uniform(.9,2.4),rng.choice(['yeah','oh','woo','oh'])),rng.uniform(0,sec),rng.uniform(.25,1)**1.6,True)
+    x=np.fft.irfft(np.fft.rfft(rng.normal(0,1,n))*band(n,350,2300),n); u=lambda v:v/np.sqrt((v*v).mean())
+    loop(name,room(u(b)+.4*u(x),rng,.6,1.6,True),200,5000,.18)
+def band(n,lo,hi):
+    f=np.fft.rfftfreq(n,1/SR); return (f/lo)**2/(1+(f/lo)**2)/(1+(f/hi)**4)
+def loop(name,b,lo,hi,rms):
+    n=len(b); b=np.fft.irfft(np.fft.rfft(b)*band(n,lo,hi),n); pad=int(.25*SR); save(name,np.concatenate([b[-pad:],b,b[:pad]]),rms,False)
+if __name__=='__main__':
+    import sys
+    for i in range(2): clapbed(f'claps-{i+1}',80+i); roarbed(f'roar-{i+1}',90+i)
+    if 'loops' not in sys.argv:
+        murmur('murmur-1',11); murmur('murmur-2',12)
+        for i in range(4): lift(f'lift-{i+1}',20+i)
+        for i in range(4): applause(f'four-{i+1}',40+i)
+        for i in range(5): cheer(f'cheer-{i+1}',60+i)
