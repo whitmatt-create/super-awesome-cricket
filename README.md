@@ -10,6 +10,8 @@ Swipe as the ball reaches you:
 
 Tap to block. A block rarely scores but is the safest way to keep your wicket.
 
+Each batter gets their eye in by facing balls and stringing good shots together. The bar at the top left shows how set they are. A full bar makes the timing window 30% wider and the perfect timing window 50% wider. Poor shots and misses set it back, and a new batter starts from nothing. The numbers are in `EYE` in index.html.
+
 ## Matches
 
 Play a T20, a 50 over match or a two-innings Test. You bat every ball of your innings. The other team's innings are simulated ball by ball. Matches save after each ball.
