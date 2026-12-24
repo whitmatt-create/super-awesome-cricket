@@ -12,6 +12,8 @@ Tap to block. A block rarely scores but is the safest way to keep your wicket.
 
 Each batter gets their eye in by spending time at the crease. Every ball survived counts, including blocks, leaves and singles, and well timed shots, fours and sixes add extra. The bar at the top left shows how set they are. A full bar makes the timing window 30% wider and the perfect timing window 50% wider. A scrappy shot or a miss sets it back slightly, by less than one safe ball earns. A new batter starts from nothing. The numbers are in `EYE` in index.html.
 
+Three boundaries in a row with your eye in set a batter on fire for his next six balls. Shots carry further, sixes land deeper and ground shots are quicker. The numbers are in `HOT`.
+
 ## Challenges
 
 One player bats 5 overs and sends a link. The link holds their score, ball by ball, and the seed that decides the bowlers, fields and deliveries, so the other player faces the same balls. They can send a result back the same way. There is no server. A short check at the end of the link catches ones that were cut off. It does not stop someone determined from faking a score. `pack` and `unpack` in index.html write and read the links.
@@ -22,11 +24,17 @@ A batter reaching 50, 100 and every 50 after that gets a short celebration.
 
 Players are lit 3D bodies built from their pose each frame and drawn with WebGL2, with no libraries (`FIG` in `index.html`). Phones without WebGL2, or where it runs too slowly, get the older flat figures (`flat`).
 
+## Teams
+
+There are eight teams, listed in `TEAMS` with their colours and squads of 12. You pick your team and the opposition before each match or challenge. One player from each side, never the keeper, sits out at random. In coloured kit, the fielding side changes shirts if the two teams look alike.
+
+The first six names in `OPPS` are from before there were teams. They stay so that old matches and challenge links still work, so add new teams at the end of `TEAMS`.
+
 ## Matches
 
 Play a T20, a 50 over match or a two-innings Test. You bat every ball of your innings. The other team's innings are simulated ball by ball. Matches save after each ball.
 
-Both teams have named, made-up players, with left and right-handers. The bowler changes every six balls, and a full scorecard shows after each over and at the end of the innings. It waits for a tap.
+The bowler changes every six balls, and a full scorecard shows after each over and at the end of the innings. It waits for a tap.
 
 Fielders dive for balls up to 2 metres out of reach. The longer the dive, the less likely they are to catch or stop it.
 
@@ -40,11 +48,11 @@ A ramp can go straight up for a catch if it is mistimed, or the ball isn't short
 
 A six needs a hard swing and close to perfect timing. A six flies its full distance into the crowd. The distance comes from the timing and power of the hit, and is measured from the bat to where the ball lands (`sail`).
 
-Fielders move to the areas where you keep scoring.
+Fielders move to the areas where you keep scoring, but never within `GAP` metres of a teammate.
 
 ## Player stats
 
-Career batting and bowling for your eleven, kept by format in `save.stats` and added when an innings ends. Nets and challenges don't count. The other team's innings are simulated, so its overs are shared out among your bowlers.
+Career batting and bowling for each team you play as, kept by format in `save.careers`, and added when an innings ends. Nets and challenges don't count. The other team's innings are simulated, so its overs are shared out among your bowlers. `save.stats` holds the original players from before there were teams.
 
 ## Files
 
