@@ -407,7 +407,7 @@ function step(dt){for(const c of bits){c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy+=700*dt}bi
  else if(ph=='fly'){
   if(!shot&&down&&!down.used&&down.ft!=null&&down.b==b&&t>=b.T*1.055)block(down.ft); /* finger still held: counts as a block */
   if(shot&&!shot.r.miss&&t>=shot.go){res=shot.r;snd(1500,.09,.7,1);snd(res.q>.7?320:210,.08,.3);if(res.edge)done('Out!','Caught behind. '+tim(),0,1);else{ph='hit';t=0;res.fire=!shot.block&&Math.abs(shot.err)<.035&&shot.fit>=.3;if(res.fire){snd(420,.7,.5,1);snd(980,.35,.12)}}}
-  else if(t>=b.T*1.07){const p=ballAt(b,b.T*1.07);if(Math.abs(p.x)<.17&&p.y<.78){bowled=true;done('Bowled!',shot?tim():'No shot played',0,1)}else done(shot?'Missed':'Left alone',shot?tim():'',0)}}
+  else if(t>=b.T*1.07&&!(shot&&!shot.r.miss)){const p=ballAt(b,b.T*1.07);if(Math.abs(p.x)<.17&&p.y<.78){bowled=true;done('Bowled!',shot?tim():'No shot played',0,1)}else done(shot?'Missed':'Left alone',shot?tim():'',0)}}
  else if(ph=='hit'){if(t>=.42){ph='field';const q=ballPos(res,t);cam=[q[0]*.5,6+(q[1]-6)*.5];follow(dt)}}
  else if(ph=='field'&&t>=playEnd(res)){if(res.tt!=null&&!res.block)snd(700,.07,.25,1);if(res.out)done('Out!','Caught. '+tim(),0,1);else done(res.runs==6?'Six!':res.runs==4?'Four!':res.runs?res.runs+(res.runs==1?' run':' runs'):res.block?'Blocked':'No run',(res.dropped?'Dropped! ':'')+tim(),res.runs)}
  else if(ph=='over'&&t>1.25&&!end())next()}
