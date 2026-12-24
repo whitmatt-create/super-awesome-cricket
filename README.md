@@ -4,7 +4,7 @@ A batting-only cricket game for phones. It is one HTML page with no build step o
 
 Swipe as the ball reaches you:
 
-- **Direction** aims the shot: up is straight, right is the off side, left is the leg side and down is behind you.
+- **Direction** aims the shot: up is straight, down is behind you, and left or right is square. Right is the off side for a right-hander and the leg side for a left-hander.
 - **Flick speed** sets loft and power. A quick flick goes in the air and a slower swipe stays on the ground.
 - **Length** decides the shot. Hit short balls left, right or behind you, and drive full balls straight.
 
@@ -13,6 +13,8 @@ Tap to block. A block rarely scores but is the safest way to keep your wicket.
 ## Matches
 
 Play a T20, a 50 over match or a two-innings Test. You bat every ball of your innings. The other team's innings are simulated ball by ball. Matches save after each ball.
+
+Both teams have named, made-up players, with left and right-handers. The bowler changes every six balls, and a scoreboard shows after each over.
 
 Fielders move to the areas where you keep scoring.
 
