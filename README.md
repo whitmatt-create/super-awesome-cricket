@@ -68,7 +68,13 @@ A dropped catch is announced the moment it happens.
 
 A ramp can go straight up for a catch if it is mistimed, or the ball isn't short. The numbers are in `SKY`.
 
+A ball that lands on the boundary line or past it is a six (`LINE`). One that bounces inside it first is a four.
+
 A six needs a hard swing and close to perfect timing. A six flies its full distance into the crowd. The distance comes from the timing and power of the hit, and is measured from the bat to where the ball lands (`sail`).
+
+T20 and 50 over matches have the real fielding restrictions. In a T20 only 2 fielders can be outside the circle for the first 6 overs, then 5. In a 50 over match it is 2 for the first 10 overs, 4 up to the 40th and 5 for the last 10. There are never more than 5 on the leg side, or 2 behind square there. The limits are in `LIMITS` and the fields in `SETS`. The computer's innings follow the same shape (`AI.pace`). Tests and challenges have no limit and still use `FIELDS`, so challenge links already sent play the same.
+
+The circle is a half circle 30 yards from the stumps at each end, joined by straight lines (`ringPt`), and is painted on the grass by `paintRing`.
 
 Fielders move to the areas where you keep scoring, but never within `GAP` metres of a teammate. No fielder can cross the rope (`inside`).
 
@@ -84,6 +90,10 @@ The title screen (`#splash`) shows for about four seconds, or until it is tapped
 
 - `index.html`: the whole game
 - `manifest.webmanifest` and the icons: let the game open full screen from the home screen
+
+The ball is red in Tests and nets, and white in everything else (`ballCol`).
+
+Confetti, the title screen and other movement show on every phone, including ones set to remove animations. **Effects** in the menu turns them off (`still`).
 
 In Test matches both sides wear whites. Caps and helmets keep a team colour.
 
