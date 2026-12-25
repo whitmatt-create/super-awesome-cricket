@@ -14,9 +14,11 @@ Each batter gets their eye in by spending time at the crease. Every ball survive
 
 Two boundaries in a row with your eye in set a batter on fire for his next six balls. Before his eye is in, two in a row have a 5% chance of getting it in straight away, including a 1% chance of setting him on fire too. Shots carry further, sixes land deeper and ground shots are quicker. The numbers are in `HOT`.
 
-## Easy level
+## Levels
 
-On Easy, a yellow circle shows where the ball will reach the bat, and a white ring closes onto it as the ball arrives. Nets use the same circle. Challenges set on Easy show it to both players.
+A match keeps the level it began on. Changing the level during a match offers to start it again. Tournament matches and challenges are locked.
+
+Easy shows the timing bar from the nets (`meter`), with the last ten swings of the innings. In the nets, a circle also shows where the ball will reach the bat, and a ring closes onto it.
 
 ## Nets
 
@@ -39,6 +41,10 @@ A batter reaching 50, 100 and every 50 after that gets a short celebration.
 ## Players
 
 Players are lit 3D bodies built from their pose each frame and drawn with WebGL2, with no libraries (`FIG` in `index.html`). Phones without WebGL2, or where it runs too slowly, get the older flat figures (`flat`).
+
+The look is slightly cartoony: bigger heads, hands and shoes, flat shading and a dark outline. The sizes are in `TOON`.
+
+Each player's skin, hair, beard and face shape are worked out from his name (`face`), so they never change. `STYLE` sets the ones that match a name. `mood` picks the expression. After a four, six, dropped catch or wicket, the batter's face pops up in the corner (`badge`).
 
 ## Teams
 
