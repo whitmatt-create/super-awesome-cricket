@@ -32,8 +32,8 @@ header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 14px;a
 #stats h2{font:700 17px Barlow,system-ui,sans-serif;margin:4px 0 -6px}#stats .cup tbody th:first-child{width:99%}#stats .cup th,#stats .cup td{padding-left:9px}#stats .you>*,#stats span.you{color:var(--sun)}#stats .cut>*{border-bottom:3px solid #7fb5a3}#card.cup #acts{position:sticky;bottom:-16px;margin:0 -20px -20px;padding:10px 20px 16px;grid-template-columns:1fr 1fr;gap:8px;background:var(--board);border-radius:0 0 14px 14px}#card.cup #acts :first-child{grid-column:1/-1}#card.cup #acts button{padding:8px 6px}#card.cup #acts button:last-child:nth-child(2){grid-column:1/-1}#stats .duel tr>*{border:0;padding:1px 0}#stats .duel .top>*{border-top:2px solid #24594a;padding-top:7px}#stats .duel tr:not(.top)>*{padding-bottom:7px}#stats .lost>*{color:#b9d3c9}#stats .duel .lost .you{color:#d9c67a}.trophy{display:grid;justify-items:center;gap:6px;font-weight:700}
 /* the full scorecard: a tab for each team, then the innings */
 #sides{display:grid;grid-template-columns:1fr 1fr;gap:6px}#sides button{background:#24594a;color:#fff;padding:6px 4px;line-height:1.2}#sides button[aria-pressed=true]{background:var(--sun);color:#12382c}#sides small{display:block;font:700 17px/1.2 'Barlow Condensed','Roboto Condensed','Arial Narrow',sans-serif;font-variant-numeric:tabular-nums}
-#card.score #stats h2{margin:4px 0 -4px}#card.score #stats th:first-child{width:99%;white-space:normal}#card.score #stats td{vertical-align:top}#stats th small{display:block;font:500 14px/1.25 Barlow,system-ui,sans-serif;color:#b9d3c9}#stats .in>*{color:var(--sun)}#stats .tot>*{border-top:2px solid #b9d3c9}#card.score #stats p{font-size:15px;line-height:1.4;color:#d3e4dd}
-#card.cup #acts{order:1}#fnote{scroll-margin:140px}
+#card.score #stats h2{margin:4px 0 -4px}#card.score #stats tr>:first-child{width:99%;white-space:normal}#card.score #stats tr>:not(:first-child){vertical-align:top;padding-left:10px}#stats td small{display:block;font:500 14px/1.25 Barlow,system-ui,sans-serif;color:#b9d3c9}#stats .in>*{color:var(--sun)}#stats .tot>*{border-top:2px solid #b9d3c9}#card.score #stats p{font-size:15px;line-height:1.4;color:#d3e4dd}
+#card.cup.score #acts:has(>:nth-child(2):last-child)>*{grid-column:auto}#card.cup #acts{order:1}#fnote{scroll-margin:140px}
 #stage{flex:1;position:relative;min-height:0}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 button{font:700 17px Barlow,system-ui,sans-serif;min-height:46px;border:0;border-radius:8px;padding:8px 16px;background:var(--hot);color:#2a0d05;cursor:pointer}
@@ -49,8 +49,8 @@ p{margin:0}
 #board{position:absolute;left:8px;right:8px;top:50%;transform:translateY(-50%);max-width:460px;max-height:calc(100% - 16px);overflow:auto;overscroll-behavior:contain;margin:auto;background:rgba(18,56,44,.97);border-radius:14px;padding:10px 12px 0;display:grid;gap:8px;cursor:pointer}
 #bo{white-space:nowrap;font-weight:700;font-size:18px;color:var(--sun)}#bs{font:800 44px/1 'Barlow Condensed',Impact,sans-serif;font-variant-numeric:tabular-nums}
 #bl{display:flex;gap:8px}#bl i{font:700 16px/30px Barlow,sans-serif;width:30px;height:30px;border-radius:50%;text-align:center;background:#24594a}#bl i.b{background:var(--sun);color:#12382c}#bl i.w{background:var(--hot);color:#2a0d05}
-#bh{display:flex;justify-content:space-between;align-items:center;gap:12px}#bh p{font-size:15px;line-height:1.3}
-#board table{width:100%;border-collapse:collapse;font:600 17px/1.15 'Barlow Condensed','Roboto Condensed','Arial Narrow',sans-serif;font-variant-numeric:tabular-nums}#board td,#board th{text-align:right;padding:3px 0 3px 6px;border-top:1px solid #24594a;white-space:nowrap}#board thead th{border:0;color:#b9d3c9;font-size:15px}#board tr>:first-child{text-align:left;padding-left:0}#board tr>:first-child{width:99%}#bat .tot>*{border-top:2px solid #b9d3c9;color:var(--sun)}
+#bh{display:flex;justify-content:space-between;align-items:center;gap:12px}#bh>div{flex:none}#bh p{font-size:15px;line-height:1.3}#bh #bo{font-size:18px}
+#board table{width:100%;border-collapse:collapse;font:600 17px/1.15 'Barlow Condensed','Roboto Condensed','Arial Narrow',sans-serif;font-variant-numeric:tabular-nums}#board td,#board th{text-align:right;padding:3px 0 3px 10px;border-top:1px solid #24594a;white-space:nowrap}#board thead th{border:0;color:#b9d3c9;font-size:15px}#board tr>:first-child{text-align:left;padding-left:0}#board tr>:first-child{width:99%}#bat .tot>*{border-top:2px solid #b9d3c9;color:var(--sun)}
 #brk{font-weight:700;font-size:15px;line-height:1.35}
 #bf{font-size:14px;line-height:1.35;color:#b9d3c9}#bk{position:sticky;bottom:0;background:#12382c;padding:8px 0 12px}#bk{display:grid;grid-template-columns:1fr 1fr;gap:8px}#bk button{padding:8px 6px}
 #board dl{margin:0;display:grid;gap:2px;border-top:2px solid #24594a;padding-top:10px}#board dt{font-size:14px;color:#b9d3c9}#board dd{margin:0 0 6px;font-weight:700}#board small{font-size:14px;color:#b9d3c9}
@@ -1231,7 +1231,7 @@ function replay(m,l){const them=sides(m)[1],at=[0,1],bat={0:[0,0,0,0],1:[0,0,0,0
   if(c=='W'){f[2]++;q[4]='out';fow.push([r,k,b+1]);at[0]=Math.max(...at)+1;if(at[0]<11)bat[at[0]]=[0,0,0,0]}else if(n%2)at.reverse();if(b%6==5)at.reverse()});
  return {bat,bowl,fow}}
 /* runs and balls of the pair now batting. An innings from before the balls were kept has only the runs */
-const stand=I=>{const f=(I.fow||[]).slice(-1)[0];return I.w?f?[I.r-f[0],f[2]?I.b-f[2]:'']:['','']:[I.r,I.b]};
+const together=I=>{const f=(I.fow||[]).slice(-1)[0];return I.w?f?[I.r-f[0],f[2]?I.b-f[2]:'']:['','']:[I.r,I.b]};
 const rate=(r,b)=>b?Math.round(100*r/b):'-',figures=(n,v)=>cardRow([n,overs(v[0]),v[1],v[2],(v[1]*6/v[0]).toFixed(1)]),BOWLS=['Bowler','O','R','W','Econ'];
 /* one innings of the full scorecard, as a list of elements */
 function inningsCard(m,I){const [us,them]=sides(m),mine=m.ch||I.who=='you',[X,Y]=mine?[us,them]:[them,us],c=cardOf(m,I),el=(t,...x)=>{const e=document.createElement(t);e.append(...x);return e},grid=(head,rows)=>{const e=el('table',el('thead',cardRow(head,'',1)),el('tbody',...rows));return e},
@@ -1241,7 +1241,7 @@ function inningsCard(m,I){const [us,them]=sides(m),mine=m.ch||I.who=='you',[X,Y]
  rows.push(cardRow([(I.w>=10?'All out':'Total, '+plural(I.w,'wicket'))+(I.dec?' declared':''),I.r,I.b,...[2,3].map(j=>ks.reduce((s,k)=>s+c.bat[k][j],0)),''],'tot'));
  const out=[grid(['Batter','R','B','4s','6s','SR'],rows),el('p',`${overs(I.b)} overs, run rate ${(I.r*6/I.b).toFixed(1)}`)],rest=X.slice(Math.max(...ks)+1).map(x=>x.d);
  if(rest.length)out.push(el('p',(I.at?'Yet to bat: ':'Did not bat: ')+rest.join(', ')));
- if(c.fow.length&&c.fow.length==I.w)out.push(el('p','Fall of wickets: '+c.fow.map(([r,k,b],i)=>`${i+1}-${r} (${nm(X,k)}${b?', '+overs(b)+' ov':''})`).join(', ')));
+ if(c.fow.length&&c.fow.length==I.w)out.push(el('p','Fall of wickets: '+c.fow.map(([r,k,b],i)=>`${i+1}-\u2060${r} (${nm(X,k)}${b?', '+overs(b)+' ov':''})`).join(', ')));
  /* an innings begun before scorecards has no figures for its early overs, so leave the bowling out */
  const F=Object.entries(c.bowl);if(F.length&&F.reduce((a,[,v])=>a+v[0],0)==I.b)out.push(grid(BOWLS,F.map(([k,v])=>figures(nm(Y,k),v))));
  return out}
@@ -1260,7 +1260,7 @@ function overCard(){const F=G.fig||{},i0=G.bw.i,f0=F[i0],all=Object.values(F).re
  put('bo','End of over '+G.b/6);put('bs',G.r+'/'+G.w);put('br',plural(sum,'run')+' from the over. Run rate '+(G.r/(G.b/6)).toFixed(1)+(tg&&FMT[M.f].o?`. Need ${tg-G.r} from ${left}`:tg?`. Need ${tg-G.r} to win`:''));
  const rest=isTest()?breakAt(M,testUsed()):null;$('brk').hidden=!rest;if(rest){const q=G.ses||[0,0,0];put('bo',rest.name[0].toUpperCase()+rest.name.slice(1)+', day '+rest.day);put('brk',`Day ${rest.day}, end of session ${rest.s}. This session: ${plural(G.r-q[0],'run')} and ${plural(G.w-q[1],'wicket')} in ${plural((G.b-q[2])/6,'over')}.`)}
  $('bl').replaceChildren(...n.map(v=>{const e=document.createElement('i');e.textContent=v;e.className=v=='W'?'w':v=='4'||v=='6'?'b':'';return e}));
- cardFill('bat',['Batter','R','B','4s','6s','SR'],[...G.sl.map(k=>{const a=G.bat&&G.bat[k]||[0,0];return cardRow([nm(k),a[0],a[1],a[2]||0,a[3]||0,rate(a[0],a[1])])}),cardRow(['Partnership',...stand(G),'','',''],'tot')]);
+ cardFill('bat',['Batter','R','B','4s','6s','SR'],[...G.sl.map(k=>{const a=G.bat&&G.bat[k]||[0,0];return cardRow([nm(k),a[0],a[1],a[2]||0,a[3]||0,rate(a[0],a[1])])}),cardRow(['Partnership',...together(G),'','',''],'tot')]);
  const gone=(G.fow||[]).filter(q=>q[2]>G.b-6);put('bf','Out this over: '+gone.map(([,k])=>nm(k)+' '+(G.how&&G.how[k]||'')+', '+bats(k)).join('. '));$('bf').hidden=!gone.length;
  $('bowls').hidden=!all||!f0;if(all&&f0)cardFill('bowls',BOWLS,[figures(opp(i0),f0)]);
  const w=theirs()[G.bw.i];put('bn','Next over: '+w.n+' '+w.s+', '+(G.bw.arm=='R'?'right':'left')+' arm '+G.bw.type);G.log=[];$('board').hidden=false;$('board').scrollTop=0}
