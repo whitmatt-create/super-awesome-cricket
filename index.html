@@ -1127,25 +1127,15 @@ let glow;function dusk(c){const [out,grass]=shades(),A=(GR.a+4.1)*K,B=(GR.b+4.1)
  for(const q of out){g.fillStyle=q;g.beginPath();g.rect(0,0,W,H);rope();g.fill('evenodd')}for(const q of grass){g.fillStyle=q;g.beginPath();rope();g.fill()}
  if(!lit())return;if(!glow){glow=document.createElement('canvas');glow.width=glow.height=128;const e=glow.getContext('2d'),q=e.createRadialGradient(64,64,2,64,64,64);q.addColorStop(0,'rgba(255,253,232,1)');q.addColorStop(.12,'rgba(240,246,255,.5)');q.addColorStop(.45,'rgba(214,228,255,.14)');q.addColorStop(1,'rgba(200,220,255,0)');e.fillStyle=q;e.fillRect(0,0,128,128)}
  g.save();g.globalCompositeOperation='lighter';const r=52*K;for(const [x,y] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const X=c[0]+x*(GR.a+20)*.74*K,Y=c[1]+y*(GR.b+20)*.74*K;if(X>-r&&X<W+r&&Y>-r&&Y<H+r)g.drawImage(glow,X-r,Y-r,2*r,2*r)}g.restore()}
-/* the 3D fielders face the wrong way when they run across the screen, so they look like they are running backwards. It is funny, so it stays.
- When a ball stops at least near of the way out to the rope and one keeps it up for after seconds, there is a small chance that the word Moonwalk flashes under his feet, at most once a ball. show: how long for, in seconds. blinks: how many times in that. Keep it under 3 a second, which is the safe limit for flashing */
-const MOON={near:.85,after:2,chance:.1,show:1.2,blinks:3,cols:['#ff5a5a','#ffb52e','#fff04d','#6dff7a','#5ae4ff','#a99bff','#ff7ad9']};
-/* d: the way he is running, 0 for straight up the screen */
-function moonwalk(j,v,a,d,running){const m=res.moon=res.moon||{from:{}};if(!running||Math.cos(2*d)>-.5){delete m.from[j];return}
- m.from[j]=m.from[j]??v;if(m.rolled||res.runs>3||rim(...res.path[res.end])<MOON.near||v-m.from[j]<MOON.after||playEnd(res)-v<MOON.show)return;const o=O(a[0],a[1]);if(o[0]<50||o[0]>W-50||o[1]<H*.3||o[1]>H-60)return;
- m.rolled=1;if(Math.random()<MOON.chance){m.j=j;m.at=v}}
-function moonWord(v){const m=res.moon;if(!m||m.at==null)return;const n=(v-m.at)/MOON.show*MOON.blinks,k=Math.floor(n);if(k>=MOON.blinks||n-k>.75)return;
- const a=fieldPos(res,m.j,v),o=O(a[0],a[1]),q=[...'Moonwalk'];g.font="800 26px 'Barlow Condensed',Impact,sans-serif";g.textAlign='left';g.lineJoin='round';g.lineWidth=5;g.strokeStyle='#12382c';
- const at=q.map((c,i)=>g.measureText(q.slice(0,i).join('')).width),w=g.measureText('Moonwalk').width,x=clamp(o[0]-w/2,8,W-w-8),y=o[1]+K*1.6+22;g.strokeText('Moonwalk',x,y);q.forEach((c,i)=>{g.fillStyle=MOON.cols[(i+k*3)%MOON.cols.length];g.fillText(c,x+at[i],y)})}
 function fieldView(){const over=ph=='over',v=over?playEnd(res)+(res.runs>=4?t:0):t,i=Math.min(res.end,Math.floor(v/.04)),p=ballPos(res,v),bp=O(p[0],p[1]),s=2*WR*K;
  g.fillStyle=ROUND[GROUNDS.indexOf(GR)][1];g.fillRect(0,0,W,H);const c=O(0,GR.c);g.drawImage(ov,c[0]-s/2,c[1]-s/2,s,s);
  if(over&&res.runs>=4||res.runs==6&&v>res.tf*.75){const now=still?0:t*13;for(let j=0;j<seats.length;j++){const q=seats[j],x=c[0]+q[0]*K,y=c[1]+q[1]*K;if(x<-9||x>W+9||y<-9||y>H+9)continue;const h=Math.abs(Math.sin(now+j*1.7))*K*.9;oval(g,x,y-h,K*.72,K*.72,q[2]);limb(g,[[x-K*.6,y-h-K*.9],[x-K*.3,y-h],[x+K*.3,y-h],[x+K*.6,y-h-K*.9]],K*.25,'#c98d63')}}
  if(LT)dusk(c);
  if(!res.fire||v>res.tf+.02){g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=2.5;g.lineJoin='round';g.beginPath();for(let j=Math.max(0,i-22);j<=i;j++){const q=res.path[j],o=O(q[0],q[1]);g.lineTo(o[0],o[1]-q[2]*K*.9)}g.stroke()}
- res.all.forEach((f,j)=>{const a=fieldPos(res,j,v),z=fieldPos(res,j,v-.06),dx=a[0]-z[0],dy=a[1]-z[1],mv=Math.hypot(dx,dy)/.06,d=mv>1.2?Math.atan2(dx,dy):Math.atan2(p[0]-a[0],p[1]-a[1]);const dv=diving(res,j,v);if(!over&&!still&&FIG.on)moonwalk(j,v,a,d,!dv&&mv>1.2);top(a[0],a[1],dv?dv.d:d,!dv&&mv>1.2?v*(8+mv*1.2)+j:0,as(whites()||side0().tm!=null?bowlKit():FIELDER,yours(j)),0,dv,j)});
+ res.all.forEach((f,j)=>{const a=fieldPos(res,j,v),z=fieldPos(res,j,v-.06),dx=a[0]-z[0],dy=a[1]-z[1],mv=Math.hypot(dx,dy)/.06,d=mv>1.2?Math.atan2(dx,dy):Math.atan2(p[0]-a[0],p[1]-a[1]);const dv=diving(res,j,v);top(a[0],a[1],dv?dv.d:d,!dv&&mv>1.2?v*(8+mv*1.2)+j:0,as(whites()||side0().tm!=null?bowlKit():FIELDER,yours(j)),0,dv,j)});
  const run=res.runs&&res.runs<4,pr=run?Math.min(1,v/res.tt)*res.runs:0,w=run?Math.abs(pr%2-1):1,go=run&&v<res.tt,up=Math.floor(pr)%2==1;
  for(const [x,q,e] of [[-1.7,w,1],[1.7,1-w,-1]])top(x,1+q*18,(up?-1:1)*e>0?Math.PI:0,go?v*15:0,as(batKit(),mine(over&&react&&e>0?react.k:G.at[e>0?0:1]),over?batMood():0),1,null,e+4);
- FIG.flush(true);if(!over)moonWord(v);
+ FIG.flush(true);
  oval(g,bp[0]+p[2]*K*.12,bp[1],K*.5,K*.36,'rgba(15,40,10,.45)');const r=K*.52+p[2]*.3,by=bp[1]-p[2]*K*.9;
  if(res.fire&&v<=res.tf+.02){const q=[];for(let j=Math.max(0,i-16);j<=i;j++){const h=res.path[j],o=O(h[0],h[1]);q.push([o[0],o[1]-h[2]*K*.9,K*.55+h[2]*.3])}comet(q,res.loft)}else{sphere(bp[0],by,r)}
  /* whole ground in the corner */
