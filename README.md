@@ -16,9 +16,19 @@ Two boundaries in a row with your eye in set a batter on fire for his next six b
 
 ## Levels
 
+Easy, Medium and Hard. Hard is Medium with a narrower band for perfect timing (`fine` in `DIFFS`), which also makes sixes harder. The first entry in `DIFFS` is an older, easier level that can't be picked now. It stays so that old matches and challenge links keep working, so don't remove it.
+
 A match keeps the level it began on. Changing the level during a match offers to start it again. Tournament matches and challenges are locked.
 
 Easy shows the timing bar from the nets (`meter`), with the last ten swings of the innings. In the nets, a circle also shows where the ball will reach the bat, and a ring closes onto it.
+
+## Menu
+
+How to play shows when the game opens until **Don't show this again** is ticked (`save.noHow`). Sound, crowd, effects and full screen are on the Settings screen.
+
+## Offline
+
+`sw.js` saves the game on the phone at the first visit, so it opens without a connection after that. When there is a connection the newest page is always used. If a sound or icon changes, or a file is added, update `FILES` and raise the number in `NAME`. Sending a challenge still needs a connection.
 
 ## Nets
 
@@ -78,6 +88,12 @@ The circle is a half circle 30 yards from the stumps at each end, joined by stra
 
 Fielders move to the areas where you keep scoring, but never within `GAP` metres of a teammate. No fielder can cross the rope (`inside`).
 
+## Test matches
+
+Five days of three sessions, with 10 overs a session (Quick) or 30 (Full). The numbers are in `TEST`. `clock` works out the day and session, and `breakAt` finds lunch, tea and stumps. A part over at the end of an innings counts as a whole one, so breaks always fall between overs. Batters lose a fifth of their eye in over a break. If time runs out the match is drawn, and a computer team that can't reach its target in time blocks for the draw.
+
+With the wearing pitch on, spin turns further from day 3 and the odd ball keeps low or jumps (`roughen`). The ground is redrawn with more cracks and dust (`wearPitch`). It makes the computer's batters easier to get out too.
+
 ## Player stats
 
 Career batting and bowling for each team you play as, kept by format in `save.careers`, and added when an innings ends. Nets and challenges don't count. The other team's innings are simulated, and your bowlers get the figures on its scorecard. `save.stats` holds the original players from before there were teams.
@@ -96,8 +112,6 @@ The ball is red in Tests and nets, and white in everything else (`ballCol`).
 Confetti, the title screen and other movement show on every phone, including ones set to remove animations. **Effects** in the menu turns them off (`still`).
 
 In Test matches both sides wear whites. Caps and helmets keep a team colour.
-
-Commentary lines are mp3 files in `voice`, listed by trigger in `VOICE` in index.html. `tools/make-voice.sh recording.m4a name` turns a plain recording into the three voices. Each line plays about a third of the time.
 
 Bat sounds are made in code: woody cracks for normal shots, a dull knock when mistimed, a tap for blocks, a pistol for a white fireball and a shotgun for a red one.
 
