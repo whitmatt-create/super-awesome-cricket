@@ -1129,7 +1129,7 @@ let glow;function dusk(c){const [out,grass]=shades(),A=(GR.a+4.1)*K,B=(GR.b+4.1)
  g.save();g.globalCompositeOperation='lighter';const r=52*K;for(const [x,y] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const X=c[0]+x*(GR.a+20)*.74*K,Y=c[1]+y*(GR.b+20)*.74*K;if(X>-r&&X<W+r&&Y>-r&&Y<H+r)g.drawImage(glow,X-r,Y-r,2*r,2*r)}g.restore()}
 /* the 3D fielders face the wrong way when they run across the screen, so they look like they are running backwards. It is funny, so it stays.
  When a ball stops at least near of the way out to the rope and one keeps it up for after seconds, there is a small chance that the word Moonwalk flashes under his feet, at most once a ball. show: how long for, in seconds. blinks: how many times in that. Keep it under 3 a second, which is the safe limit for flashing */
-const MOON={near:.85,after:2,chance:.15,show:1.2,blinks:3,cols:['#ff5a5a','#ffb52e','#fff04d','#6dff7a','#5ae4ff','#a99bff','#ff7ad9']};
+const MOON={near:.85,after:2,chance:.1,show:1.2,blinks:3,cols:['#ff5a5a','#ffb52e','#fff04d','#6dff7a','#5ae4ff','#a99bff','#ff7ad9']};
 /* d: the way he is running, 0 for straight up the screen */
 function moonwalk(j,v,a,d,running){const m=res.moon=res.moon||{from:{}};if(!running||Math.cos(2*d)>-.5){delete m.from[j];return}
  m.from[j]=m.from[j]??v;if(m.rolled||res.runs>3||rim(...res.path[res.end])<MOON.near||v-m.from[j]<MOON.after||playEnd(res)-v<MOON.show)return;const o=O(a[0],a[1]);if(o[0]<50||o[0]>W-50||o[1]<H*.3||o[1]>H-60)return;

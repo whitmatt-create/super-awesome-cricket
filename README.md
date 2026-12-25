@@ -89,7 +89,7 @@ Fielders dive for balls up to 2 metres out of reach. The longer the dive, the le
 
 A nick to the keeper cuts to a slow-motion shot of the catch from down the pitch.
 
-In the view from above, the 3D fielders face the wrong way when they run across the screen, so they seem to run backwards. This is left in on purpose because it is funny. When a fielder keeps it up for two seconds and the ball stops close to the rope, the word Moonwalk occasionally flashes under his feet, about once in every 150 to 200 balls. The numbers are in `MOON`. Keep the flashing under three times a second, which is the safe limit. It doesn't show with **Effects** off.
+In the view from above, the 3D fielders face the wrong way when they run across the screen, so they seem to run backwards. This is left in on purpose because it is funny. When a fielder keeps it up for two seconds and the ball stops close to the rope, the word Moonwalk occasionally flashes under his feet, about once in every 150 balls. The numbers are in `MOON`. Keep the flashing under three times a second, which is the safe limit. It doesn't show with **Effects** off.
 
 The bowler is still following through when the ball is hit, so for about the first second he can only stick out a hand, and most balls go past him. The numbers are in `BOWLER`.
 
