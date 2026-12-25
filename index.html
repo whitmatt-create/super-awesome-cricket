@@ -360,6 +360,8 @@ function result(M){
  return over||k==4?{w:null,t:'Match drawn. Time ran out after five days.'}:null}
 /* ---------- tournament: two groups of four, the top two into semi-finals, then a final ----------
  cup: {tm your team, d difficulty, g: [[four teams], [four teams]], x: matches}. match: {k 'g' 's' or 'f', r round, a, b, s: [[runs, wickets, balls] for a, for b], w the winner, missing for a tie} */
+/* where and when each round is played: three group matches, the semi-finals and the final. gd is the place in GROUNDS */
+const CUP_AT=[{gd:3,tod:'day'},{gd:2,tod:'night'},{gd:0,tod:'day'},{gd:2,tod:'night'},{gd:1,tod:'night'}];
 const ROUNDS=[[[0,1],[2,3]],[[0,2],[3,1]],[[3,0],[1,2]]];
 const newCup=(tm,d)=>{const q=TEAMS.map((x,i)=>i+OLD).filter(i=>i!=tm);for(let i=q.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[q[i],q[j]]=[q[j],q[i]]}
  const g=[[tm,...q.slice(0,3)],q.slice(3)];return {tm,d,g,x:ROUNDS.flatMap((R,r)=>g.flatMap(T=>R.map(([a,b])=>({k:'g',r,a:T[a],b:T[b]}))))}};
@@ -369,7 +371,7 @@ function table(cup,g){const all=FMT.t20.o*6;return cup.g[g].map(t=>{const q={t,p
 /* who goes through when a knockout match is tied: the side with the better group record */
 function better(cup,a,b){const f=t=>table(cup,cup.g[0].includes(t)?0:1).find(q=>q.t==t),x=f(a),y=f(b);return (x.pts-y.pts||x.nrr-y.nrr||x.f-y.f)>=0?a:b}
 /* a match between two computer teams */
-function simCup(cup,m){const A=Math.random()<.5,q={f:'t20',d:1,first:'you',inn:[]};for(const who of ['you','ai'])q.inn.push({who,...simInn(q)});const s=q.inn.map(x=>[x.r,x.w,x.b]);settleCup(cup,m,A?s:s.reverse())}
+function simCup(cup,m){const A=Math.random()<.5,q={f:'t20',d:1,gd:CUP_AT[m.r].gd,first:'you',inn:[]};for(const who of ['you','ai'])q.inn.push({who,...simInn(q)});const s=q.inn.map(x=>[x.r,x.w,x.b]);settleCup(cup,m,A?s:s.reverse())}
 function settleCup(cup,m,s){m.s=s;const d=s[0][0]-s[1][0];if(d)m.w=d>0?m.a:m.b;else if(m.k!='g'){m.w=better(cup,m.a,m.b);m.t=1}}
 const cupMine=cup=>cup.x.find(m=>!m.s&&(m.a==cup.tm||m.b==cup.tm));
 /* plays every match that doesn't wait for you, and sets up the next stage when one ends */
@@ -1207,6 +1209,8 @@ function howOut(n){const B=G.bw.i,b=opp(B),K=theirs().findIndex(x=>x.keep);if(n=
 /* the scorecard after every over, and once more when the innings ends. It waits for a tap */
 const isOver=()=>{if(G.nets)return false;const i=M.inn.length-1,tg=target(M,i);return !(G.w<10&&G.b<limit(M,i)&&!(tg&&G.r>=tg))};
 const cardRow=(q,c,th)=>{const l=document.createElement('tr');if(c)l.className=c;q.forEach(v=>{const e=document.createElement(th?'th':'td');e.textContent=v;l.append(e)});return l},cardFill=(id,head,rows)=>{const h=document.createElement('thead'),b=document.createElement('tbody');h.append(cardRow(head,'',1));b.append(...rows);$(id).replaceChildren(h,b)};
+/* ' at ' and the name of a ground, or nothing for matches from before there was a choice */
+const atGround=i=>i==null?'':' at '+GROUNDS[i].n.replace(/^The |^(?=Home)/,'the ');
 /* the other side's scorecard. then: what to do after the tap */
 let after=null;
 function theirCard(I,then){const c=I.card,us=ours(),y=theirs(),ks=Object.keys(c.bat).map(Number),put=(i,v)=>$(i).textContent=v;after=then;$('menu').hidden=true;paused=false;ph='card';t=0;b=shot=res=null;note=sub='';bowled=false;
@@ -1350,15 +1354,13 @@ function pickTeams(title,go,solo,f){const test=f=='test',T=()=>{const box=$('pic
 /* ---------- tournament screens ---------- */
 const CUP_SVG='<svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><path d="M30 22H12c0 24 10 36 26 38M90 22h18c0 24-10 36-26 38" fill="none" stroke="#e0a92e" stroke-width="7"/><path d="M28 12h64c0 40-8 60-32 64C36 72 28 52 28 12z" fill="#ffd84d"/><path d="M40 18c0 28 4 42 14 50-14-6-20-24-20-50z" fill="#fff3b8"/><path d="M54 74h12l3 18H51z" fill="#e0a92e"/><path d="M38 92h44v14H38z" fill="#a07a4c"/></svg>';
 function cupStart(){pickTeams('Tournament',tm=>{const go=()=>{if(save.hold&&save.hold.cup)save.hold=null;if(M&&M.cup){M=null;G=null}save.cup={...newCup(tm,save.diff),id:1+Math.floor(Math.random()*1e9)};cupOn(save.cup);keep();cupPage()};go()},'Eight teams in two groups of four, all T20. The top two in each group play the semi-finals. You play on '+DIFFS[save.diff].n+' level.')}
-/* when each round is played: three group matches, the semi-finals and the final */
-const CUP_TIME=['day','night','day','night','night'];
 /* your next match: back to one already under way, or a new one */
 function cupPlay(x){const c=save.cup,on=q=>q&&q.cup==c.id&&q.ph!='done',m=cupMine(c);
  if(on(M)){G=null;return flow()}if(on(save.hold))return M&&M.ph!='done'?sure(x,'Tap again to drop your challenge',()=>{leave();flow()}):(leave(),flow());
- const go=()=>startMatch('t20',c.tm,m.a==c.tm?m.b:m.a,{cup:c.id,stage:cupName(m),d:c.d,tod:CUP_TIME[m.r]});if(M&&M.ph!='done')sure(x,'Tap again to drop your '+(M.ch?'challenge':FMT[M.f].n),go);else go()}
+ const go=()=>startMatch('t20',c.tm,m.a==c.tm?m.b:m.a,{cup:c.id,stage:cupName(m),d:c.d,...CUP_AT[m.r]});if(M&&M.ph!='done')sure(x,'Tap again to drop your '+(M.ch?'challenge':FMT[M.f].n),go);else go()}
 function cupPage(){const c=save.cup;if(!c)return cupStart();const m=cupMine(c),T=OPPS[c.tm],el=(t,x,k)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(k)e.className=k;return e},under=[M,save.hold].some(q=>q&&q.cup==c.id&&q.ph!='done'),
   out=c.x.filter(q=>q.s&&q.k!='g'&&(q.a==c.tm||q.b==c.tm)&&q.w!=c.tm)[0],won=c.won==c.tm,groups=!c.x.some(q=>q.k!='g'),
-  text=c.won!=null?won?'':OPPS[c.won]+' won the trophy. '+(out?'You went out in the '+cupName(out)+'.':'You went out in the group stage.'):`Your ${cupName(m)} is ${CUP_TIME[m.r]=='night'?'a night game':'a day game'} against ${OPPS[m.a==c.tm?m.b:m.a]}.`+(m.k=='g'?'':m.k=='s'?' Win and you are in the final.':' Win and the trophy is yours.');
+  text=c.won!=null?won?'':OPPS[c.won]+' won the trophy. '+(out?'You went out in the '+cupName(out)+'.':'You went out in the group stage.'):`Your ${cupName(m)} is a ${CUP_AT[m.r].tod} game${atGround(CUP_AT[m.r].gd)}, against ${OPPS[m.a==c.tm?m.b:m.a]}.`+(m.k=='g'?'':m.k=='s'?' Win and you are in the final.':' Win and the trophy is yours.');
  panel(won?T+' are champions!':'Tournament',text,c.won==null?[[under?'Carry on with your '+cupName(m):'Play your '+cupName(m),()=>cupPlay($('act0'))],['Main menu',()=>menu(),1],['Start again',()=>sure($('act2'),'Tap again to scrap this tournament',cupStart),1]]:[['New tournament',cupStart],['Main menu',()=>menu(),1]]);
  $('card').className='cup';const box=$('stats'),grid=(cls,head,list)=>{const e=el('table',null,cls),line=(q,t,k)=>{const l=el('tr',null,k);q.forEach((v,i)=>{const d=el(t||(i?'td':'th'));d.append(v);l.append(d)});return l};if(head){const h=el('thead');h.append(line(head,'th'));e.append(h)}const b=el('tbody');b.append(...list.map(([q,k])=>line(q,'',k)));e.append(b);return e},parts=[];
  if(won){const d=el('div',null,'trophy');d.innerHTML=CUP_SVG;const n=(save.cups||{})[c.tm]||1;d.append(el('span',n>1?plural(n,'trophy').replace('trophys','trophies')+' so far':'Your first trophy with '+T));parts.push(d)}
@@ -1412,7 +1414,7 @@ $('chal').onclick=()=>M&&M.ch&&M.ph!='done'?sure($('chal'),'Tap again to drop yo
 $('inv').onclick=()=>save.inv&&invite(save.inv);
 function newMatch(f){pickTeams(FMT[f].n,(tm,opp)=>startMatch(f,tm,opp,{gd:save.gd||0,tod:timeOf(f)}),null,f)}
 function startMatch(f,tm,opp,more){save.hold=null;G=null;ph='idle';shot=res=null;M={f,d:save.diff,tm,opp,...(f=='test'?{len:save.len=='full'?'full':'quick',wear:save.wear!==false}:{}),...more,out:[twelfth(tm),twelfth(opp)],won:Math.random()<.5,pick:Math.random()<.5?'bat':'bowl',first:null,inn:[],ph:'toss'};keep();flow()}
-function flow(){if(M.ch&&M.ph!='bat')return flowCh();const theirs2=M.inn.filter(x=>x.card).pop(),again=theirs2?[[OPPS[M.opp]+' scorecard',()=>theirCard(theirs2,flow),1]]:[];const o=OPPS[M.opp],f=FMT[M.f],name=M.cup?M.stage:f.n,cap=x=>x[0].toUpperCase()+x.slice(1),where=M.gd==null?'':' at '+(GROUNDS[M.gd].n[0]=='T'?'the'+GROUNDS[M.gd].n.slice(3):GROUNDS[M.gd].n),off=M.tm==null?'':` ${squad(M.tm)[M.out[0]].n} ${squad(M.tm)[M.out[0]].s} is 12th man for ${OPPS[M.tm]}.`,toss=who=>()=>{M.first=who;nextInn()};
+function flow(){if(M.ch&&M.ph!='bat')return flowCh();const theirs2=M.inn.filter(x=>x.card).pop(),again=theirs2?[[OPPS[M.opp]+' scorecard',()=>theirCard(theirs2,flow),1]]:[];const o=OPPS[M.opp],f=FMT[M.f],name=M.cup?M.stage:f.n,cap=x=>x[0].toUpperCase()+x.slice(1),where=atGround(M.gd),off=M.tm==null?'':` ${squad(M.tm)[M.out[0]].n} ${squad(M.tm)[M.out[0]].s} is 12th man for ${OPPS[M.tm]}.`,toss=who=>()=>{M.first=who;nextInn()};
  if(M.ph=='toss')return M.won?panel('You won the toss',`${cap(name)} against ${o}${where}. What will you do?`+off,[['Bat first',toss('you')],['Bowl first',toss('ai')]]):panel(o+' won the toss',`They chose to ${M.pick} first in this ${name}${where}.`+off,[['Continue',toss(M.pick=='bat'?'ai':'you')]]);
  if(M.ph=='bat'){G=M.inn[M.inn.length-1];if(!end())go();return}
  const i=M.inn.length,back=['Main menu',()=>menu(),1];
