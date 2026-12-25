@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#12382c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Cricket">
+<meta name="apple-mobile-web-app-title" content="Super Awesome Cricket">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png?v=2">
+<link rel="apple-touch-icon" href="icon-192.png?v=2">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--board:#12382c;--ink:#fff;--hot:#ff6b4a;--sun:#ffd84d}
@@ -61,6 +61,19 @@ p{margin:0}
 #bars i.w{background:var(--hot)}
 #full{grid-column:1/-1}
 #row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* title screen: the three words land one after another, then the ball smacks into the last one */
+#splash{position:absolute;inset:0;z-index:9;overflow:hidden;display:grid;place-items:center;background:#1c6b45;cursor:pointer;container-type:size;transition:opacity .35s,transform .35s}
+#splash.off{opacity:0;transform:scale(1.12);pointer-events:none}
+#splash .rays{position:absolute;left:50%;top:50%;width:300vmax;height:300vmax;margin:-150vmax;background:repeating-conic-gradient(#1c6b45 0 9deg,#23804f 9deg 18deg);animation:spin 40s linear infinite}
+#splash .art{position:relative;display:grid;justify-items:center;transform:rotate(-6deg);font:800 min(25cqw,19cqh)/.84 'Barlow Condensed',Impact,'Arial Narrow',sans-serif;color:#fff;text-transform:uppercase;text-align:center}
+#splash b{display:block;font-weight:800;paint-order:stroke fill;-webkit-text-stroke:.13em #0c2b21;filter:drop-shadow(0 .06em 0 #0c2b21);animation:land .42s cubic-bezier(.2,1.5,.4,1) both}
+#splash b:nth-child(1){animation-delay:.15s}#splash b:nth-child(2){color:var(--sun);font-size:1.12em;animation-delay:.55s}#splash b:nth-child(3){animation-delay:.95s}
+#splash i{position:absolute;right:-.12em;bottom:-.42em;width:.62em;height:.62em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff7a86,#d9213b 45%,#a31228);border:.05em solid #0c2b21;animation:smack .4s cubic-bezier(.5,0,.9,.6) 1.4s both}
+#splash i:after{content:'';position:absolute;inset:-8% 42%;border:dashed #fff;border-width:0 .035em;transform:rotate(24deg)}
+#splash .art{animation:jolt .32s 1.78s}
+@keyframes spin{to{transform:rotate(1turn)}}@keyframes land{0%{opacity:0;transform:scale(3.2)}60%{opacity:1}100%{transform:none}}@keyframes smack{0%{opacity:0;transform:translate(90cqw,-60cqh) scale(3)}10%{opacity:1}100%{transform:none}}
+@keyframes jolt{0%,100%{transform:rotate(-6deg)}25%{transform:rotate(-3deg) translate(-3cqw,1.5cqw) scale(1.05)}60%{transform:rotate(-7.5deg) translate(1.5cqw,-1cqw)}}
+@media (prefers-reduced-motion:reduce){#splash *{animation:none!important}}
 </style></head><body>
 <main>
 <header><div id="score">0/0</div><div id="need" aria-live="polite">Pick a match to start</div><button id="pause" class="quiet">Menu</button><div id="pair"></div><div id="ball"></div></header>
@@ -81,12 +94,13 @@ p{margin:0}
 <div id="row"><button id="diff" class="quiet">Medium</button><button id="hand" class="quiet">Left and right</button><button id="nets" class="quiet">Nets practice</button><button id="snd" class="quiet">Sound on</button><button id="crowd" class="quiet">Crowd on</button><button id="comm" class="quiet">Commentary: sometimes</button><button id="full" class="quiet">Go full screen</button></div></div>
 <p id="fnote" role="status" hidden></p>
 </div></div></div>
+<div id="splash" role="img" aria-label="Super Awesome Cricket"><div class="rays"></div><div class="art" aria-hidden="true"><b>Super</b><b>Awesome</b><b>Cricket</b><i></i></div></div>
 </main>
 <script>
 /*LOGIC*/
 const R=70, HIT=1.2, RUN=2.5; /* RUN: seconds the batters need for one run */
 const CHIP=0.055;
-const DIFFS=[{n:'Easy',ease:1.25,T:[1.05,1.3],ai:.86},{n:'Medium',ease:1.05,T:[.9,1.2],ai:1},{n:'Hard',ease:.88,T:[.76,1.1],ai:1.12}];
+const DIFFS=[{n:'Easy',ease:1.25,T:[1.05,1.3],ai:.86},{n:'Medium',ease:1.05,T:[.9,1.2],ai:1},{n:'Hard',ease:.88,T:[.7,1.02],ai:1.12}];
 /* the eight teams. c: colours for shirt, trousers, trim and cap. p: a squad of 12 in batting order, as Name|letters. L bats left-handed, k keeps wicket, f w s bowls fast, swing or spin, a bowls with the left arm.
  Each squad needs one keeper and at least six bowlers, because one player at random misses each match. Surnames are different from team to team */
 const TEAMS=[
@@ -179,7 +193,7 @@ function strike(ang,pow,err,b,st,field){
 }
 /* diving: reach is how far beyond his running range a fielder can stretch, in metres. The longer the dive, the less likely he holds or stops it (a catch on his feet is .85, a stop on his feet is certain). down: seconds on the ground afterwards */
 /* the bowler is still following through when the ball is hit. ready: seconds until he is balanced enough to move or dive. Until then he can only stick out a hand (reach, in metres), and stop and catch are how often it works */
-const BOWLER={ready:.65,reach:1.8,stop:.8,catch:.25},bowlerAt=b=>[b.rx<0?-1.5:1.5,17.5];
+const BOWLER={ready:1.1,reach:1.3,stop:.42,catch:.12},bowlerAt=b=>[b.rx<0?-1.5:1.5,17.5];
 const DIVE={reach:2,down:1,catch:g=>.58-.2*g,stop:g=>.8-.22*g};
 function chances(path,end,land,all){const o=[];
  all.forEach((p,f)=>{for(const air of [true,false]){let best=null,up=null;for(let i=air?0:land;i<(air?Math.min(land,end):end);i++){const t=i*.04,[x,z,y]=path[i];if(y>2.3||air&&t<.3)continue;
@@ -280,13 +294,15 @@ function cupOn(cup){for(;;){const me=cupMine(cup),m=cup.x.find(m=>!m.s&&m!=me&&(
   const k=cup.x[cup.x.length-1].k;if(k=='g'){const [A,B]=[0,1].map(g=>table(cup,g));cup.x.push({k:'s',r:3,a:A[0].t,b:B[1].t},{k:'s',r:3,a:B[0].t,b:A[1].t})}
   else if(k=='s'){const w=cup.x.filter(m=>m.k=='s').map(m=>m.w);cup.x.push({k:'f',r:4,a:w[0],b:w[1]})}else{cup.won=cup.x[cup.x.length-1].w;return}}}
 const cupName=m=>m.k=='g'?'group match '+(m.r+1):m.k=='s'?'semi-final':'final';
+/* the computer in limited overs. first: a lift when it sets the total. push and cap: how much harder it goes when a chase needs more than its normal rate. Kept small, so it makes about the same whichever way round it bats */
+const AI={first:1.05,push:.35,cap:1.1};
 /* ball by ball innings for the computer. ov: running [runs, wickets] at the end of each over */
 function simInn(M){
  const f=FMT[M.f],i=M.inn.length,lim=limit(M,i),tg=target(M,i),ai=DIFFS[M.d].ai,gs=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.random());
  const form=Math.exp(gs()*.12)*ai,luck=Math.exp(gs()*.26)/ai,mean=f.p[0]+2*f.p[1]+4*f.p[2]+6*f.p[3],own=M.f=='test'&&i>1?M.inn[i-2].r:0,opp=i?M.f=='test'&&i>1?M.inn[i-1].r:M.inn[0].r:0;
  const decAt=500+Math.random()*120,leadAt=380+Math.random()*80;let r=0,w=0,b=0,dec=false;const o=[];
  while(b<lim&&w<10&&!(tg&&r>=tg)){
-  let g=form;if(f.o){const u=b/lim;g*=u<.3?1:u<.8?.9:1.25;if(tg)g*=Math.max(.8,Math.min(1.45,(tg-r)/(lim-b)/(mean*g)))**.7}
+  let g=form;if(f.o){const u=b/lim;g*=u<.3?1:u<.8?.9:1.25;g*=tg?Math.max(.8,Math.min(AI.cap,((tg-r)/(lim-b)/(mean*g))**AI.push)):AI.first}
   if(Math.random()<f.wk*luck*(.72+.075*w)*(f.o?Math.max(.8,g/form)**1.3:1))w++;
   else{let x=Math.random()/g;for(let k=3;k>=0;k--){if(x<f.p[k]){r+=[1,2,4,6][k];break}x-=f.p[k]}}
   b++;if(b%6==0||w>=10||tg&&r>=tg)o.push([r,w]);
@@ -1181,6 +1197,8 @@ const clab=()=>{$('comm').textContent=COMM[save.comm]};$('comm').onclick=()=>{sa
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();settle(.05);crowdTick()}if(document.hidden&&!paused)$('pause').onclick()});
 const ro=new ResizeObserver(size);ro.observe(cv);size();
 {const m=save.m;if(m&&FMT[m.f]&&DIFFS[m.d]&&Array.isArray(m.inn))M=m;if(!DIFFS[save.diff])save.diff=1;if(!HAND[save.hand])save.hand='M';if(!TEAMS[save.team-OLD])save.team=OLD;if(save.vs!=-1&&!TEAMS[save.vs-OLD])save.vs=-1;if(![0,1,2].includes(save.comm))save.comm=1;clab();crlab();if(!save.seed)save.seed=100+Math.floor(Math.random()*1e5);delete save.game;delete save.open;if(save.cup&&!(Array.isArray(save.cup.x)&&TEAMS[save.cup.tm-OLD]&&(save.cup.won!=null||cupMine(save.cup))))save.cup=null}
+/* the title screen goes by itself after a moment, or straight away with a tap */
+{const x=$('splash'),off=()=>{x.classList.add('off');setTimeout(()=>x.remove(),400)},n=setTimeout(off,2900);x.onclick=()=>{clearTimeout(n);wake();off()}}
 if(!readLink())menu();requestAnimationFrame(loop);
 }
 </script></body></html>

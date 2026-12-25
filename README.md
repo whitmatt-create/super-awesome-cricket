@@ -44,7 +44,7 @@ The first six names in `OPPS` are from before there were teams. They stay so tha
 
 ## Matches
 
-Play a T20, a 50 over match or a two-innings Test. You bat every ball of your innings. The other team's innings are simulated ball by ball. Matches save after each ball.
+Play a T20, a 50 over match or a two-innings Test. You bat every ball of your innings. The other team's innings are simulated ball by ball, and it makes about the same total whether it bats first or chases (`AI`). Matches save after each ball.
 
 The bowler changes every six balls, and a full scorecard shows after each over and at the end of the innings. It waits for a tap.
 
@@ -52,7 +52,7 @@ Fielders dive for balls up to 2 metres out of reach. The longer the dive, the le
 
 A nick to the keeper cuts to a slow-motion shot of the catch from down the pitch.
 
-The bowler is still following through when the ball is hit, so for the first part of a second he can only stick out a hand. The numbers are in `BOWLER`.
+The bowler is still following through when the ball is hit, so for about the first second he can only stick out a hand, and most balls go past him. The numbers are in `BOWLER`.
 
 A dropped catch is announced the moment it happens.
 
@@ -65,6 +65,10 @@ Fielders move to the areas where you keep scoring, but never within `GAP` metres
 ## Player stats
 
 Career batting and bowling for each team you play as, kept by format in `save.careers`, and added when an innings ends. Nets and challenges don't count. The other team's innings are simulated, so its overs are shared out among your bowlers. `save.stats` holds the original players from before there were teams.
+
+## Title screen and icon
+
+The title screen (`#splash`) shows for about three seconds, or until it is tapped. `tools/make-icon.html` is the drawing the icons are made from.
 
 ## Files
 
