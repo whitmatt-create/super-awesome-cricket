@@ -34,6 +34,23 @@ How to play shows when the game opens until **Don't show this again** is ticked 
 
 Nets have their own venue (`netScene`) with only the batter and the bowler. There are no runs or wickets. After each ball the game says how early or late the swing was, and `meter` marks the last ten. The ball stops in the netting (`netBall`). The batter and bowler change every six balls.
 
+## Grounds
+
+There are four, listed in `GROUNDS`. You pick one before each match, and it is kept in `M.gd`. Each rope is an oval, `a` metres out to the sides and `b` up and down the pitch around a point `c` metres from the batter. `rim` says how far out a point is, and `toRope` how far the rope is from the bat in any direction.
+
+- **Home Ground**: the original, a 70 metre circle.
+- **The Colosseum**: the biggest, with three decks of stands all the way round.
+- **Cathedral Oval**: short to the sides and long straight, with a grass hill, a scoreboard and a cathedral at one end.
+- **Windy Basin**: the smallest, a village ground with grass banks, a pavilion and houses on the hills.
+
+A metre or two on the rope changes the number of sixes a lot, because the best normal hit carries 78 metres. `four` and `six` change how often the computer hits them, so its totals suit the ground. The fields are written for the Home Ground, and `fitField` moves the outfielders with the rope. `LOOKS` draws each ground from the pitch and `stadium` draws it from above.
+
+Challenges and tournaments are always at the Home Ground in daylight, and it must keep its size and stay first in the list, so that challenge links already sent play the same. Matches from before there was a choice are there too.
+
+## Night games
+
+`M.tod` is `day`, `night` (T20s) or `dn`, day into night (50 over matches and Tests). `darkness` gives the light at each over from 0 to 1, and `venue` redraws the ground when it changes, only between overs. A 50 over match reaches sunset at the end of the first innings. In a Test the last session of every day is the night one. The floodlights come on at `LAMPS`. Light changes how the game looks but not how it plays.
+
 ## Tournament
 
 Eight teams play T20s in two groups of four. The top two in each group go into the semi-finals. A win is worth 2 points and a tie 1, and net run rate splits teams level on points. A tied knockout goes to the side with the better group record. The difficulty is fixed when the draw is made. The other matches are simulated when you finish yours (`cupOn`). It is saved in `save.cup`, separately from the match being played, and trophies are counted in `save.cups`.
@@ -107,7 +124,7 @@ The title screen (`#splash`) shows for about four seconds, or until it is tapped
 - `index.html`: the whole game
 - `manifest.webmanifest` and the icons: let the game open full screen from the home screen
 
-The ball is red in Tests and nets, and white in everything else (`ballCol`).
+The ball is red in Tests and nets, pink in Tests that run into the night, and white in everything else (`ballCol`).
 
 Confetti, the title screen and other movement show on every phone, including ones set to remove animations. **Effects** in the menu turns them off (`still`).
 
