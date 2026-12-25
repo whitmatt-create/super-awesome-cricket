@@ -107,10 +107,10 @@ p{margin:0}
 const R=70, HIT=1.2, RUN=2.5; /* RUN: seconds the batters need for one run */
 const CHIP=0.055;
 /* ---------- the grounds ---------- */
-/* the rope is an oval around [0, c]: a metres out to each side, and b metres out up and down the pitch. four and six: how often the computer hits them here, next to the home ground, so its totals suit the size.
- The home ground must stay first and must not change shape: challenges and matches from before there was a choice are played there. Add new grounds at the end, because saved matches know them by number */
+/* the rope is an oval around [0, c]: a metres out to each side, and b metres out up and down the pitch. four and six: how often the computer hits them here, next to the City Ground, so its totals suit the size.
+ The City Ground must stay first and must not change shape: challenges and matches from before there was a choice are played there. Add new grounds at the end, because saved matches know them by number */
 const GROUNDS=[
-{n:'Home Ground',d:'Round, with one long stand',a:R,b:R,c:5,four:1,six:1},
+{n:'City Ground',d:'Round, with one long stand',a:R,b:R,c:5,four:1,six:1},
 {n:'The Colosseum',d:'Huge stands all the way round',a:72.5,b:71,c:4.5,four:1.08,six:.55},
 {n:'Cathedral Oval',d:'Grass hill at one end',a:64.5,b:71.5,c:4.5,four:1,six:1.25},
 {n:'Windy Basin',d:'Village ground with grass banks',a:66.5,b:65.5,c:5,four:.85,six:1.8}];
@@ -178,7 +178,7 @@ const SETS={
 5:[[[54,32],[-56,28],[58,-26],[-38,-46],[-16,64],[23,4],[20,22],[-23,8],[14,38]],
 [[28,60],[-28,60],[60,6],[-60,4],[-30,-52],[21,-9],[23,14],[-23,14],[8,42]],
 [[52,38],[56,-32],[-60,14],[-40,50],[20,64],[23,6],[-22,-7],[-12,38],[14,36]]]};
-/* the fields are written for the home ground. Elsewhere the fielders outside the circle move in or out with the rope */
+/* the fields are written for the City Ground. Elsewhere the fielders outside the circle move in or out with the rope */
 const fitField=f=>GR==GROUNDS[0]?f:f.map(p=>{if(!isOut(p))return p;const a=Math.atan2(p[0],p[1]);let k=toRope(a)/toRope(a,GROUNDS[0]);while(!isOut([p[0]*k,p[1]*k]))k+=.01;return [p[0]*k,p[1]*k]});
 const rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.random()*a.length|0];
 /* side: 1 for a right-handed batter, -1 for a left-hander (everything mirrors). rx: where the ball leaves the hand */
@@ -634,7 +634,7 @@ function people(c,x0,x1,y0,y1,fill,gap,rand,aisle=0){const f=v=>typeof v=='funct
 const trees=(c,x0,x1,y,r,cols,rand)=>{for(let x=x0;x<x1;x+=r*.75)oval(c,x+rand()*r*.5,y-r*rand()*.7,r*(.75+rand()*.5),r*(.65+rand()*.45),cols[rand()*cols.length|0])};
 /* what stands behind the rope at each ground. hz: the horizon, by: the foot of the fence, back: the view from the bowler's end */
 const LOOKS=[
-/* the home ground: one long stand */
+/* the City Ground: one long stand */
 (c,hz,by,back,rand)=>{const top=hz*.7,bot=hz*1.06;if(nightGame())for(const x of [.5,.9])mast(c,W*x,hz*.44,top,1);poly(c,[[0,top-8],[W,top-8],[W,by],[0,by]],'#2b5f73');people(c,0,W,top,bot,.86,6.5,rand);
  poly(c,[[0,top-18],[W,top-18],[W,top-7],[0,top-4]],'#eef6f4');for(let x=W/12;x<W;x+=W/6)c.fillStyle='#dbe9e6',c.fillRect(x,top-8,3,bot-top+8)},
 /* the big stadium: three decks that curve up around you, and a roof */
@@ -1127,15 +1127,25 @@ let glow;function dusk(c){const [out,grass]=shades(),A=(GR.a+4.1)*K,B=(GR.b+4.1)
  for(const q of out){g.fillStyle=q;g.beginPath();g.rect(0,0,W,H);rope();g.fill('evenodd')}for(const q of grass){g.fillStyle=q;g.beginPath();rope();g.fill()}
  if(!lit())return;if(!glow){glow=document.createElement('canvas');glow.width=glow.height=128;const e=glow.getContext('2d'),q=e.createRadialGradient(64,64,2,64,64,64);q.addColorStop(0,'rgba(255,253,232,1)');q.addColorStop(.12,'rgba(240,246,255,.5)');q.addColorStop(.45,'rgba(214,228,255,.14)');q.addColorStop(1,'rgba(200,220,255,0)');e.fillStyle=q;e.fillRect(0,0,128,128)}
  g.save();g.globalCompositeOperation='lighter';const r=52*K;for(const [x,y] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const X=c[0]+x*(GR.a+20)*.74*K,Y=c[1]+y*(GR.b+20)*.74*K;if(X>-r&&X<W+r&&Y>-r&&Y<H+r)g.drawImage(glow,X-r,Y-r,2*r,2*r)}g.restore()}
+/* the 3D fielders face the wrong way when they run across the screen, so they look like they are running backwards. It is funny, so it stays.
+ When a ball stops at least near of the way out to the rope and one keeps it up for after seconds, there is a small chance that the word Moonwalk flashes under his feet, at most once a ball. show: how long for, in seconds. blinks: how many times in that. Keep it under 3 a second, which is the safe limit for flashing */
+const MOON={near:.85,after:2,chance:.15,show:1.2,blinks:3,cols:['#ff5a5a','#ffb52e','#fff04d','#6dff7a','#5ae4ff','#a99bff','#ff7ad9']};
+/* d: the way he is running, 0 for straight up the screen */
+function moonwalk(j,v,a,d,running){const m=res.moon=res.moon||{from:{}};if(!running||Math.cos(2*d)>-.5){delete m.from[j];return}
+ m.from[j]=m.from[j]??v;if(m.rolled||res.runs>3||rim(...res.path[res.end])<MOON.near||v-m.from[j]<MOON.after||playEnd(res)-v<MOON.show)return;const o=O(a[0],a[1]);if(o[0]<50||o[0]>W-50||o[1]<H*.3||o[1]>H-60)return;
+ m.rolled=1;if(Math.random()<MOON.chance){m.j=j;m.at=v}}
+function moonWord(v){const m=res.moon;if(!m||m.at==null)return;const n=(v-m.at)/MOON.show*MOON.blinks,k=Math.floor(n);if(k>=MOON.blinks||n-k>.75)return;
+ const a=fieldPos(res,m.j,v),o=O(a[0],a[1]),q=[...'Moonwalk'];g.font="800 26px 'Barlow Condensed',Impact,sans-serif";g.textAlign='left';g.lineJoin='round';g.lineWidth=5;g.strokeStyle='#12382c';
+ const at=q.map((c,i)=>g.measureText(q.slice(0,i).join('')).width),w=g.measureText('Moonwalk').width,x=clamp(o[0]-w/2,8,W-w-8),y=o[1]+K*1.6+22;g.strokeText('Moonwalk',x,y);q.forEach((c,i)=>{g.fillStyle=MOON.cols[(i+k*3)%MOON.cols.length];g.fillText(c,x+at[i],y)})}
 function fieldView(){const over=ph=='over',v=over?playEnd(res)+(res.runs>=4?t:0):t,i=Math.min(res.end,Math.floor(v/.04)),p=ballPos(res,v),bp=O(p[0],p[1]),s=2*WR*K;
  g.fillStyle=ROUND[GROUNDS.indexOf(GR)][1];g.fillRect(0,0,W,H);const c=O(0,GR.c);g.drawImage(ov,c[0]-s/2,c[1]-s/2,s,s);
  if(over&&res.runs>=4||res.runs==6&&v>res.tf*.75){const now=still?0:t*13;for(let j=0;j<seats.length;j++){const q=seats[j],x=c[0]+q[0]*K,y=c[1]+q[1]*K;if(x<-9||x>W+9||y<-9||y>H+9)continue;const h=Math.abs(Math.sin(now+j*1.7))*K*.9;oval(g,x,y-h,K*.72,K*.72,q[2]);limb(g,[[x-K*.6,y-h-K*.9],[x-K*.3,y-h],[x+K*.3,y-h],[x+K*.6,y-h-K*.9]],K*.25,'#c98d63')}}
  if(LT)dusk(c);
  if(!res.fire||v>res.tf+.02){g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=2.5;g.lineJoin='round';g.beginPath();for(let j=Math.max(0,i-22);j<=i;j++){const q=res.path[j],o=O(q[0],q[1]);g.lineTo(o[0],o[1]-q[2]*K*.9)}g.stroke()}
- res.all.forEach((f,j)=>{const a=fieldPos(res,j,v),z=fieldPos(res,j,v-.06),dx=a[0]-z[0],dy=a[1]-z[1],mv=Math.hypot(dx,dy)/.06,d=mv>1.2?Math.atan2(dx,dy):Math.atan2(p[0]-a[0],p[1]-a[1]);const dv=diving(res,j,v);top(a[0],a[1],dv?dv.d:d,!dv&&mv>1.2?v*(8+mv*1.2)+j:0,as(whites()||side0().tm!=null?bowlKit():FIELDER,yours(j)),0,dv,j)});
+ res.all.forEach((f,j)=>{const a=fieldPos(res,j,v),z=fieldPos(res,j,v-.06),dx=a[0]-z[0],dy=a[1]-z[1],mv=Math.hypot(dx,dy)/.06,d=mv>1.2?Math.atan2(dx,dy):Math.atan2(p[0]-a[0],p[1]-a[1]);const dv=diving(res,j,v);if(!over&&!still&&FIG.on)moonwalk(j,v,a,d,!dv&&mv>1.2);top(a[0],a[1],dv?dv.d:d,!dv&&mv>1.2?v*(8+mv*1.2)+j:0,as(whites()||side0().tm!=null?bowlKit():FIELDER,yours(j)),0,dv,j)});
  const run=res.runs&&res.runs<4,pr=run?Math.min(1,v/res.tt)*res.runs:0,w=run?Math.abs(pr%2-1):1,go=run&&v<res.tt,up=Math.floor(pr)%2==1;
  for(const [x,q,e] of [[-1.7,w,1],[1.7,1-w,-1]])top(x,1+q*18,(up?-1:1)*e>0?Math.PI:0,go?v*15:0,as(batKit(),mine(over&&react&&e>0?react.k:G.at[e>0?0:1]),over?batMood():0),1,null,e+4);
- FIG.flush(true);
+ FIG.flush(true);if(!over)moonWord(v);
  oval(g,bp[0]+p[2]*K*.12,bp[1],K*.5,K*.36,'rgba(15,40,10,.45)');const r=K*.52+p[2]*.3,by=bp[1]-p[2]*K*.9;
  if(res.fire&&v<=res.tf+.02){const q=[];for(let j=Math.max(0,i-16);j<=i;j++){const h=res.path[j],o=O(h[0],h[1]);q.push([o[0],o[1]-h[2]*K*.9,K*.55+h[2]*.3])}comet(q,res.loft)}else{sphere(bp[0],by,r)}
  /* whole ground in the corner */
@@ -1210,7 +1220,7 @@ function howOut(n){const B=G.bw.i,b=opp(B),K=theirs().findIndex(x=>x.keep);if(n=
 const isOver=()=>{if(G.nets)return false;const i=M.inn.length-1,tg=target(M,i);return !(G.w<10&&G.b<limit(M,i)&&!(tg&&G.r>=tg))};
 const cardRow=(q,c,th)=>{const l=document.createElement('tr');if(c)l.className=c;q.forEach(v=>{const e=document.createElement(th?'th':'td');e.textContent=v;l.append(e)});return l},cardFill=(id,head,rows)=>{const h=document.createElement('thead'),b=document.createElement('tbody');h.append(cardRow(head,'',1));b.append(...rows);$(id).replaceChildren(h,b)};
 /* ' at ' and the name of a ground, or nothing for matches from before there was a choice */
-const atGround=i=>i==null?'':' at '+GROUNDS[i].n.replace(/^The |^(?=Home)/,'the ');
+const atGround=i=>i==null?'':' at '+GROUNDS[i].n.replace(/^The |^(?=City)/,'the ');
 /* the other side's scorecard. then: what to do after the tap */
 let after=null;
 function theirCard(I,then){const c=I.card,us=ours(),y=theirs(),ks=Object.keys(c.bat).map(Number),put=(i,v)=>$(i).textContent=v;after=then;$('menu').hidden=true;paused=false;ph='card';t=0;b=shot=res=null;note=sub='';bowled=false;

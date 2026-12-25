@@ -38,14 +38,14 @@ Nets have their own venue (`netScene`) with only the batter and the bowler. Ther
 
 There are four, listed in `GROUNDS`. You pick one before each match, and it is kept in `M.gd`. Each rope is an oval, `a` metres out to the sides and `b` up and down the pitch around a point `c` metres from the batter. `rim` says how far out a point is, and `toRope` how far the rope is from the bat in any direction.
 
-- **Home Ground**: the original, a 70 metre circle.
+- **City Ground**: the original, a 70 metre circle.
 - **The Colosseum**: the biggest, with three decks of stands all the way round.
 - **Cathedral Oval**: short to the sides and long straight, with a grass hill, a scoreboard and a cathedral at one end.
 - **Windy Basin**: the smallest, a village ground with grass banks, a pavilion and houses on the hills.
 
-A metre or two on the rope changes the number of sixes a lot, because the best normal hit carries 78 metres. `four` and `six` change how often the computer hits them, so its totals suit the ground. The fields are written for the Home Ground, and `fitField` moves the outfielders with the rope. `LOOKS` draws each ground from the pitch and `stadium` draws it from above.
+A metre or two on the rope changes the number of sixes a lot, because the best normal hit carries 78 metres. `four` and `six` change how often the computer hits them, so its totals suit the ground. The fields are written for the City Ground, and `fitField` moves the outfielders with the rope. `LOOKS` draws each ground from the pitch and `stadium` draws it from above.
 
-In a tournament each round has its own ground and time of day, listed in `CUP_AT`, and the final is at the Colosseum at night. Challenges are always at the Home Ground in daylight, and it must keep its size and stay first in the list, so that challenge links already sent play the same. Matches from before there was a choice are there too.
+In a tournament each round has its own ground and time of day, listed in `CUP_AT`, and the final is at the Colosseum at night. Challenges are always at the City Ground in daylight, and it must keep its size and stay first in the list, so that challenge links already sent play the same. Matches from before there was a choice are there too.
 
 ## Night games
 
@@ -88,6 +88,8 @@ The bowler changes every six balls, and a full scorecard shows after each over a
 Fielders dive for balls up to 2 metres out of reach. The longer the dive, the less likely they are to catch or stop it.
 
 A nick to the keeper cuts to a slow-motion shot of the catch from down the pitch.
+
+In the view from above, the 3D fielders face the wrong way when they run across the screen, so they seem to run backwards. This is left in on purpose because it is funny. When a fielder keeps it up for two seconds and the ball stops close to the rope, the word Moonwalk occasionally flashes under his feet, about once in every 150 to 200 balls. The numbers are in `MOON`. Keep the flashing under three times a second, which is the safe limit. It doesn't show with **Effects** off.
 
 The bowler is still following through when the ball is hit, so for about the first second he can only stick out a hand, and most balls go past him. The numbers are in `BOWLER`.
 
