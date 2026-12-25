@@ -64,7 +64,7 @@ A ramp can go straight up for a catch if it is mistimed, or the ball isn't short
 
 A six needs a hard swing and close to perfect timing. A six flies its full distance into the crowd. The distance comes from the timing and power of the hit, and is measured from the bat to where the ball lands (`sail`).
 
-Fielders move to the areas where you keep scoring, but never within `GAP` metres of a teammate.
+Fielders move to the areas where you keep scoring, but never within `GAP` metres of a teammate. No fielder can cross the rope (`inside`).
 
 ## Player stats
 
@@ -72,7 +72,7 @@ Career batting and bowling for each team you play as, kept by format in `save.ca
 
 ## Title screen and icon
 
-The title screen (`#splash`) shows for about three seconds, or until it is tapped. `tools/make-icon.html` is the drawing the icons are made from.
+The title screen (`#splash`) shows for about four seconds, or until it is tapped. The words land, then the picture zooms out. `tools/make-icon.html` is the drawing the icons are made from.
 
 ## Files
 
