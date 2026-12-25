@@ -14,6 +14,18 @@ Each batter gets their eye in by spending time at the crease. Every ball survive
 
 Two boundaries in a row with your eye in set a batter on fire for his next six balls. Before his eye is in, two in a row have a 5% chance of getting it in straight away, including a 1% chance of setting him on fire too. Shots carry further, sixes land deeper and ground shots are quicker. The numbers are in `HOT`.
 
+## Easy level
+
+On Easy, a yellow circle shows where the ball will reach the bat, and a white ring closes onto it as the ball arrives. Nets use the same circle. Challenges set on Easy show it to both players.
+
+## Nets
+
+Nets have their own venue (`netScene`) with only the batter and the bowler. There are no runs or wickets. After each ball the game says how early or late the swing was, and `meter` marks the last ten. The ball stops in the netting (`netBall`). The batter and bowler change every six balls.
+
+## Tournament
+
+Eight teams play T20s in two groups of four. The top two in each group go into the semi-finals. A win is worth 2 points and a tie 1, and net run rate splits teams level on points. A tied knockout goes to the side with the better group record. The difficulty is fixed when the draw is made. The other matches are simulated when you finish yours (`cupOn`). It is saved in `save.cup`, separately from the match being played, and trophies are counted in `save.cups`.
+
 ## Challenges
 
 One player bats 5 overs and sends a link. The link holds their score, ball by ball, and the seed that decides the bowlers, fields and deliveries, so the other player faces the same balls. They can send a result back the same way. There is no server. A short check at the end of the link catches ones that were cut off. It does not stop someone determined from faking a score. `pack` and `unpack` in index.html write and read the links.
