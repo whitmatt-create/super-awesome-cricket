@@ -336,14 +336,14 @@ const BREAKS=['lunch','tea','stumps'];
 /* where the match is after so many balls: day 1 to 5, session 0 to 2, and overs left in the session */
 function clock(M,used){const S=sess(M),n=Math.min(14,Math.floor(used/S));return {day:Math.floor(n/3)+1,s:n%3,left:Math.ceil((S*(n+1)-used)/6),n}}
 /* the break that has just been reached, or null */
-const breakAt=(M,used)=>{const S=sess(M),n=used/S;return used>0&&used%S==0&&n<15?{name:BREAKS[(n-1)%3],day:Math.ceil(n/3)}:null};
+const breakAt=(M,used)=>{const S=sess(M),n=used/S;return used>0&&used%S==0&&n<15?{name:BREAKS[(n-1)%3],day:Math.ceil(n/3),s:(n-1)%3+1}:null};
 const wearAt=(M,used)=>M.f=='test'&&M.wear?TEST.wear[clock(M,used).day-1]:0;
 /* ---------- night games ---------- */
 /* how dark it is, from 0 (daylight) through about .5 (sunset) to 1 (night), b balls into the innings. M.tod: 'day' or missing, 'night', or 'dn' for a match that starts in the day and ends under lights.
- A 50 over match reaches sunset at the end of the first innings. In a Test every day starts in the light and the last session is the night one */
+ A 50 over match reaches sunset at the end of the first innings, and the whole second innings is at night. In a Test every day starts in the light, the sun goes down in the second session, and the third is at night */
 function darkness(M,b){if(!M||!M.tod||M.tod=='day')return 0;if(M.tod=='night')return 1;const i=Math.max(0,M.inn.length-1),up=(a,z,v)=>Math.max(0,Math.min(1,(v-a)/(z-a)));
- if(M.f=='test'){const S=sess(M),c=clock(M,usedBy(M,i)+b),u=1-c.left*6/S;return c.s==0?0:c.s==1?.5*up(.25,1,u):.55+.45*up(0,.5,u)}
- const u=b/limit(M,i);return i?.55+.45*up(0,.3,u):.5*up(.1,.9,u)}
+ if(M.f=='test'){const S=sess(M),c=clock(M,usedBy(M,i)+b),u=1-c.left*6/S;return c.s==0?0:c.s==1?.5*up(.25,1,u):1}
+ const u=b/limit(M,i);return i?1:.5*up(.1,.9,u)}
 /* match state M: {gd ground and tod time of day (see GROUNDS and darkness, missing in older matches), f format, len 'full' or 'quick' and wear on or off for a Test, d difficulty, opp, first 'you'|'ai', inn:[{who,r,w,b,dec}], ph} */
 const overs=b=>Math.floor(b/6)+(b%6?'.'+b%6:'');
 const whoBats=(M,i)=>(i%2==0)==(M.first=='you')?'you':'ai';
@@ -1218,7 +1218,7 @@ const cardDone=()=>{const f=after;after=null;$('board').hidden=true;$('bl').hidd
 function overCard(){react=null;const last=isOver();ph='card';t=0;shot=res=null;note=sub='';bowled=false;if(!last){crew();pair()}
  const us=ours(),y=theirs(),n=G.log||[],put=(i,v)=>$(i).textContent=v,sum=n.reduce((a,v)=>a+(+v||0),0),match=M&&!G.nets,i=match?M.inn.length-1:0,tg=match?target(M,i):0,left=match?limit(M,i)-G.b:0,nm=k=>us[k%11].d;
  put('bo',last?'End of innings':'End of over '+G.b/6);put('bs',G.r+'/'+G.w);put('br',(last?'':plural(sum,'run')+' from the over. ')+'Run rate '+(G.r/(G.b/6)).toFixed(1)+(last?tg&&G.r>=tg?'. Target reached':'':tg&&FMT[M.f].o?`. Need ${tg-G.r} from ${left}`:tg?`. Need ${tg-G.r} to win`:''));
- const rest0=!last&&isTest()?breakAt(M,testUsed()):null;$('brk').hidden=!rest0;if(rest0){const q=G.ses||[0,0,0];put('bo',rest0.name[0].toUpperCase()+rest0.name.slice(1)+', day '+rest0.day);put('brk',`This session: ${plural(G.r-q[0],'run')} and ${plural(G.w-q[1],'wicket')} in ${plural((G.b-q[2])/6,'over')}. ${overs(testMax(M)-testUsed())} overs left in the match.`)}
+ const rest0=!last&&isTest()?breakAt(M,testUsed()):null;$('brk').hidden=!rest0;if(rest0){const q=G.ses||[0,0,0];put('bo',rest0.name[0].toUpperCase()+rest0.name.slice(1)+', day '+rest0.day);put('brk',`Day ${rest0.day}, end of session ${rest0.s}. This session: ${plural(G.r-q[0],'run')} and ${plural(G.w-q[1],'wicket')} in ${plural((G.b-q[2])/6,'over')}.`)}
  $('bl').replaceChildren(...n.map(v=>{const e=document.createElement('i');e.textContent=v;e.className=v=='W'?'w':v=='4'||v=='6'?'b':'';return e}));
  const row=cardRow,fill=cardFill;
  const top=Math.min(G.nets?1e9:10,Math.max(...G.at)),from=Math.max(0,top-10),B=[];for(let k=from;k<=top;k++){const a=G.bat&&G.bat[k]||[0,0],inn=G.at.includes(k);B.push(row([nm(k),inn?'not out':G.how&&G.how[k]||'out',a[0],a[1],a[2]||0,a[3]||0],inn?'in':''))}
@@ -1414,11 +1414,11 @@ function flow(){if(M.ch&&M.ph!='bat')return flowCh();const theirs2=M.inn.filter(
  if(M.ph=='toss')return M.won?panel('You won the toss',`${cap(name)} against ${o}${where}. What will you do?`+off,[['Bat first',toss('you')],['Bowl first',toss('ai')]]):panel(o+' won the toss',`They chose to ${M.pick} first in this ${name}${where}.`+off,[['Continue',toss(M.pick=='bat'?'ai':'you')]]);
  if(M.ph=='bat'){G=M.inn[M.inn.length-1];if(!end())go();return}
  const i=M.inn.length,back=['Main menu',()=>menu(),1];
- if(M.ph=='ready'){const k=i-1,tg=target(M,k),l=limit(M,k);return panel('Your innings',tg?`You need ${tg} to win${f.o?' from '+f.o+' overs':', with '+overs(l)+' overs left in the match'}.`:f.o?`You have ${f.o} overs and 10 wickets.`:`You have 10 wickets, and ${overs(l)} overs are left in the match. You can declare from the menu.${wearAt(M,usedBy(M,k))?' The pitch is '+(wearAt(M,usedBy(M,k))<.5?'starting to wear.':'worn, so watch the spin.'):''}`,[['Start batting',()=>{M.ph='bat';keep();flow()}],...again,back],rows())}
+ if(M.ph=='ready'){const k=i-1,tg=target(M,k),l=limit(M,k);return panel('Your innings',tg?`You need ${tg} to win${f.o?' from '+f.o+' overs':', with '+overs(l)+' overs left in the match'}.`:f.o?`You have ${f.o} overs and 10 wickets.`:`Day ${clock(M,usedBy(M,k)).day}, session ${clock(M,usedBy(M,k)).s+1}. You have 10 wickets. You can declare from the menu.${wearAt(M,usedBy(M,k))?' The pitch is '+(wearAt(M,usedBy(M,k))<.5?'starting to wear.':'worn, so watch the spin.'):''}`,[['Start batting',()=>{M.ph='bat';keep();flow()}],...again,back],rows())}
  if(M.ph=='done'){const x=result(M);if(M.cup&&M.booked){const won=(x.w||M.tied)=='you';return panel(M.stage=='final'&&won?'Champions!':x.w=='you'?'You won!':x.w=='ai'?'You lost':'Match tied',x.t+(M.tied?` ${won?'You':o} ${M.stage=='final'?'win the trophy':'go through'} with the better group record.`:''),[['Tournament table',()=>{M=null;keep();cupPage()}],...again],rows())}
   return panel(x.w=='you'?'You won!':x.w=='ai'?'You lost':/tied/.test(x.t)?'Match tied':'Match drawn',x.t,[['Play again',()=>newMatch(M.f)],...again,['Main menu',()=>{M=null;keep();menu()},1]],rows())}
  const l=M.inn[i-1],nx=whoBats(M,i),used=usedBy(M,i),C=clock(M,used);
- panel('End of innings',(M.f=='test'?`Day ${C.day}, ${['morning','afternoon','evening'][C.s]} session. ${plural((testMax(M)-used)/6,'over')} left in the match. `:'')+(nx=='you'?'You bat next.':o+' bat next.'),[['Continue',nextInn],...again,back],rows())}
+ panel('End of innings',(M.f=='test'?`Day ${C.day}, session ${C.s+1}. `:'')+(nx=='you'?'You bat next.':o+' bat next.'),[['Continue',nextInn],...again,back],rows())}
 function nextInn(){const i=M.inn.length;if(whoBats(M,i)=='you'){M.inn.push({who:'you',r:0,w:0,b:0});M.ph='ready';keep();flow();return}
  const s=simInn(M,theirs(),ours());bookBowl(s);const tg=target(M,i);M.inn.push({who:'ai',r:s.r,w:s.w,b:s.b,dec:s.dec,card:s.card});M.ph=result(M)?'done':'break';keep();watch(s,tg)}
 /* plays a finished simulated innings back in a few seconds */
@@ -1427,7 +1427,7 @@ let tick=0;function watch(s,tg){clearInterval(tick);const I=M.inn[M.inn.length-1
  const top=Math.max(1,...bars.map(x=>x[0]));$('bars').innerHTML=bars.map(x=>`<i class="${x[1]?'w':''}" style="height:${Math.round(x[0]/top*100)}%;visibility:hidden"></i>`).join('');
  let at=0,seen=[0,0];const by=Math.max(1,n/60),el=$('bars').children,u0=M.f=='test'?usedBy(M,M.inn.length-1):0,stops=M.f=='test'?s.ov.map((x,i)=>i+1).filter(k=>k<n&&breakAt(M,u0+k*6)):[];
  const run=()=>{tick=setInterval(()=>{const rest=stops.find(k=>k>at);at=Math.min(n,at+by,rest||n);const k=Math.max(1,Math.floor(at)),e=s.ov[k-1];$('simr').textContent=e[0]+'/'+e[1];$('simo').textContent='Over '+(k==n?overs(s.b):k)+'. Orange bars have a wicket.';for(let j=0;j<el.length&&j*g<k;j++)el[j].style.visibility='';
-  if(at==rest){clearInterval(tick);const q=breakAt(M,u0+k*6);on=true;$('blurb').textContent=`${q.name[0].toUpperCase()+q.name.slice(1)}, day ${q.day}. They made ${e[0]-seen[0]} for ${e[1]-seen[1]} in the session.`;$('blurb').hidden=false;$('act0').hidden=false;seen=e}
+  if(at==rest){clearInterval(tick);const q=breakAt(M,u0+k*6);on=true;$('blurb').textContent=`${q.name[0].toUpperCase()+q.name.slice(1)}. Day ${q.day}, end of session ${q.s}. They made ${e[0]-seen[0]} for ${e[1]-seen[1]} in the session.`;$('blurb').hidden=false;$('act0').hidden=false;seen=e}
   if(at>=n){clearInterval(tick);$('act0').textContent='See the scorecard';$('act0').hidden=false;$('act1').hidden=true}},70)};run()}
 const isFull=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
 const asApp=navigator.standalone||matchMedia('(display-mode:fullscreen),(display-mode:standalone)').matches, iPhone=/iPhone|iPod/.test(navigator.userAgent); /* opened from the home screen icon: already full screen */

@@ -49,7 +49,7 @@ Challenges and tournaments are always at the Home Ground in daylight, and it mus
 
 ## Night games
 
-`M.tod` is `day`, `night` (T20s) or `dn`, day into night (50 over matches and Tests). `darkness` gives the light at each over from 0 to 1, and `venue` redraws the ground when it changes, only between overs. A 50 over match reaches sunset at the end of the first innings. In a Test the last session of every day is the night one. The floodlights come on at `LAMPS`. Light changes how the game looks but not how it plays.
+`M.tod` is `day`, `night` (T20s) or `dn`, day into night (50 over matches and Tests). `darkness` gives the light at each over from 0 to 1, and `venue` redraws the ground when it changes, only between overs. A 50 over match reaches sunset at the end of the first innings, and the second innings is all at night. In a Test the sun goes down in the second session of each day, and the third is all at night. The floodlights come on at `LAMPS`. Light changes how the game looks but not how it plays.
 
 ## Tournament
 
