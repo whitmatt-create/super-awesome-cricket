@@ -30,6 +30,10 @@ header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 14px;a
 #stats{display:grid;gap:12px}#fmts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#fmts button{padding:8px 2px;font-size:15px;background:#24594a;color:#fff}#fmts button[aria-pressed=true]{background:var(--sun);color:#12382c}
 #stats table{width:100%;border-collapse:collapse;font:600 17px/1.2 'Barlow Condensed','Roboto Condensed','Arial Narrow',sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}#stats th,#stats td{text-align:right;padding:7px 0 7px 5px;border-top:2px solid #24594a}#stats thead th{border:0;color:#b9d3c9}#stats tr>:first-child{text-align:left;padding-left:0}
 #stats h2{font:700 17px Barlow,system-ui,sans-serif;margin:4px 0 -6px}#stats .cup tbody th:first-child{width:99%}#stats .cup th,#stats .cup td{padding-left:9px}#stats .you>*,#stats span.you{color:var(--sun)}#stats .cut>*{border-bottom:3px solid #7fb5a3}#card.cup #acts{position:sticky;bottom:-16px;margin:0 -20px -20px;padding:10px 20px 16px;grid-template-columns:1fr 1fr;gap:8px;background:var(--board);border-radius:0 0 14px 14px}#card.cup #acts :first-child{grid-column:1/-1}#card.cup #acts button{padding:8px 6px}#card.cup #acts button:last-child:nth-child(2){grid-column:1/-1}#stats .duel tr>*{border:0;padding:1px 0}#stats .duel .top>*{border-top:2px solid #24594a;padding-top:7px}#stats .duel tr:not(.top)>*{padding-bottom:7px}#stats .lost>*{color:#b9d3c9}#stats .duel .lost .you{color:#d9c67a}.trophy{display:grid;justify-items:center;gap:6px;font-weight:700}
+/* the full scorecard: a tab for each team, then the innings */
+#sides{display:grid;grid-template-columns:1fr 1fr;gap:6px}#sides button{background:#24594a;color:#fff;padding:6px 4px;line-height:1.2}#sides button[aria-pressed=true]{background:var(--sun);color:#12382c}#sides small{display:block;font:700 17px/1.2 'Barlow Condensed','Roboto Condensed','Arial Narrow',sans-serif;font-variant-numeric:tabular-nums}
+#card.score #stats h2{margin:4px 0 -4px}#card.score #stats th:first-child{width:99%;white-space:normal}#card.score #stats td{vertical-align:top}#stats th small{display:block;font:500 14px/1.25 Barlow,system-ui,sans-serif;color:#b9d3c9}#stats .in>*{color:var(--sun)}#stats .tot>*{border-top:2px solid #b9d3c9}#card.score #stats p{font-size:15px;line-height:1.4;color:#d3e4dd}
+#card.cup #acts{order:1}#fnote{scroll-margin:140px}
 #stage{flex:1;position:relative;min-height:0}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 button{font:700 17px Barlow,system-ui,sans-serif;min-height:46px;border:0;border-radius:8px;padding:8px 16px;background:var(--hot);color:#2a0d05;cursor:pointer}
@@ -46,9 +50,9 @@ p{margin:0}
 #bo{white-space:nowrap;font-weight:700;font-size:18px;color:var(--sun)}#bs{font:800 44px/1 'Barlow Condensed',Impact,sans-serif;font-variant-numeric:tabular-nums}
 #bl{display:flex;gap:8px}#bl i{font:700 16px/30px Barlow,sans-serif;width:30px;height:30px;border-radius:50%;text-align:center;background:#24594a}#bl i.b{background:var(--sun);color:#12382c}#bl i.w{background:var(--hot);color:#2a0d05}
 #bh{display:flex;justify-content:space-between;align-items:center;gap:12px}#bh p{font-size:15px;line-height:1.3}
-#board table{width:100%;border-collapse:collapse;font:600 17px/1.15 'Barlow Condensed','Roboto Condensed','Arial Narrow',sans-serif;font-variant-numeric:tabular-nums}#board td,#board th{text-align:right;padding:3px 0 3px 6px;border-top:1px solid #24594a;white-space:nowrap}#board thead th{border:0;color:#b9d3c9;font-size:15px}#board tr>:first-child{text-align:left;padding-left:0}#bat tbody td:nth-child(2),#bat thead th:nth-child(2){text-align:left;white-space:normal;width:99%;color:#b9d3c9;font-size:15px}#bat .in>*,#bat .in>td:nth-child(2){color:var(--sun)}#bat .tot>*{border-top:2px solid #b9d3c9;font-size:18px}
+#board table{width:100%;border-collapse:collapse;font:600 17px/1.15 'Barlow Condensed','Roboto Condensed','Arial Narrow',sans-serif;font-variant-numeric:tabular-nums}#board td,#board th{text-align:right;padding:3px 0 3px 6px;border-top:1px solid #24594a;white-space:nowrap}#board thead th{border:0;color:#b9d3c9;font-size:15px}#board tr>:first-child{text-align:left;padding-left:0}#board tr>:first-child{width:99%}#bat .tot>*{border-top:2px solid #b9d3c9;color:var(--sun)}
 #brk{font-weight:700;font-size:15px;line-height:1.35}
-#bf{font-size:14px;line-height:1.35;color:#b9d3c9}#bk{position:sticky;bottom:0;background:#12382c;padding:8px 0 12px}#bk button{width:100%}
+#bf{font-size:14px;line-height:1.35;color:#b9d3c9}#bk{position:sticky;bottom:0;background:#12382c;padding:8px 0 12px}#bk{display:grid;grid-template-columns:1fr 1fr;gap:8px}#bk button{padding:8px 6px}
 #board dl{margin:0;display:grid;gap:2px;border-top:2px solid #24594a;padding-top:10px}#board dt{font-size:14px;color:#b9d3c9}#board dd{margin:0 0 6px;font-weight:700}#board small{font-size:14px;color:#b9d3c9}
 #levels{display:grid;gap:6px}
 #levels button{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;background:#24594a;color:#fff}
@@ -81,7 +85,7 @@ p{margin:0}
 <main>
 <header><div id="score">0/0</div><div id="need" aria-live="polite">Pick a match to start</div><button id="pause" class="quiet">Menu</button><div id="pair"></div><div id="ball"></div></header>
 <div id="stage"><canvas id="c" aria-label="Cricket ground. Swipe, or use the arrow keys, to play a shot. Tap, or press space, to block."></canvas>
-<div id="board" role="status" hidden><div id="bh"><div><p id="bo"></p><b id="bs"></b></div><p id="br"></p></div><p id="brk" hidden></p><div id="bl"></div><table id="bat"></table><p id="bf"></p><table id="bowls"></table><p id="bn"></p><div id="bk"><button id="on">Tap to continue</button></div></div>
+<div id="board" role="status" hidden><div id="bh"><div><p id="bo"></p><b id="bs"></b></div><p id="br"></p></div><p id="brk" hidden></p><div id="bl"></div><table id="bat"></table><p id="bf"></p><table id="bowls"></table><p id="bn"></p><div id="bk"><button id="sheet" class="quiet">Full scorecard</button><button id="on">Next over</button></div></div>
 <div id="menu"><div id="card"><h1 id="title">Super Awesome Cricket</h1>
 <p id="blurb" hidden></p>
 <div id="lines" hidden></div>
@@ -384,7 +388,7 @@ const AI={first:1.03,push:.35,cap:1.1,wk:.92,
  /* how fast it scores through an innings, as [up to this share of the overs, rate]: quick in the powerplay, steadier in the middle, flat out at the end. Each averages 1 */
  pace:{t20:[[.3,1.1],[.8,.84],[1,1.25]],odi:[[.2,1.1],[.8,.88],[1,1.25]]}};
 /* ball by ball innings for the computer. ov: running [runs, wickets] at the end of each over */
-/* bat and bowl: the two elevens. Without them (matches between two computer teams) only the score is kept. card: bat {place: [runs, balls, fours, sixes, how out]}, bowl {place: [balls, runs, wickets]}, fow [[score, place]] */
+/* bat and bowl: the two elevens. Without them (matches between two computer teams) only the score is kept. card: bat {place: [runs, balls, fours, sixes, how out]}, bowl {place: [balls, runs, wickets]}, fow [[score, place, balls bowled]] */
 const ORDER='bat bat bat bat all bat bowl bowl bowl bowl bowl'.split(' ');
 function simInn(M,bat,bowl){
  const T=M.f=='test',quick=T&&M.len=='quick',f0=quick?{...FMT.test,...TEST.fast}:FMT[M.f],gr=GROUNDS[M.gd||0]||GROUNDS[0],f={...f0,p:[f0.p[0],f0.p[1],f0.p[2]*gr.four,f0.p[3]*gr.six]},i=M.inn.length,before=T?usedBy(M,i):0,lim=limit(M,i),tg=target(M,i),ai=DIFFS[M.d].ai,gs=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.random());
@@ -396,7 +400,7 @@ function simInn(M,bat,bowl){
   let g=form*me.run;if(f.o){const u=b/lim;g*=AI.pace[M.f].find(q=>u<q[0])[1];g*=tg?Math.max(.8,Math.min(AI.cap,((tg-r)/(lim-b)/(mean*g))**AI.push)):AI.first}
   /* a Test. The pitch wears. Batting last it goes for the runs if they can be had in time, and otherwise blocks for a draw */
   let risk=1;if(T){const w=wearAt(M,before+b);if(w)risk*=1+w*(bowl&&bowl[bw].type=='spin'?.45:.2);if(tg){const need=(tg-r)/(lim-b)/(mean*g);if(need>1.7){g*=.5;risk*=.6}else if(need>1){const k=Math.min(1.35,need);g*=k;risk*=k**1.4}}}
-  if(Math.random()<f.wk*risk*luck*(AI.wk+.02*w)*me.wk*(f.o?Math.max(.8,g/form/me.run)**1.3:1)){w++;fig[2]++;fow.push([r,k]);if(bowl)q[4]=simOut(bowl,bw);if(w<10){at[0]=w+1;B[w+1]=[0,0,0,0]}}
+  if(Math.random()<f.wk*risk*luck*(AI.wk+.02*w)*me.wk*(f.o?Math.max(.8,g/form/me.run)**1.3:1)){w++;fig[2]++;fow.push([r,k,b+1]);if(bowl)q[4]=simOut(bowl,bw);if(w<10){at[0]=w+1;B[w+1]=[0,0,0,0]}}
   else{let x=Math.random()/g;for(let k=3;k>=0;k--){if(x<f.p[k]){n=[1,2,4,6][k];break}x-=f.p[k]}r+=n;q[0]+=n;fig[1]+=n;if(n==4)q[2]++;if(n==6)q[3]++;if(n==1)at.reverse()}
   b++;if(b%6==0)at.reverse();if(b%6==0||w>=10||tg&&r>=tg)o.push([r,w]);
   if(!f.o&&b%6==0&&w<10&&(i<2&&r>=decAt||i==2&&lim-b>=30&&own+r-opp>=Math.min(leadAt,Math.max(quick?130:200,(lim-b)/6*(quick?6:5))))){dec=true;break}
@@ -1206,32 +1210,57 @@ function crew(){if(!G.at)G.at=[Math.min(9,G.w||0),Math.min(9,G.w||0)+1];if(G.opp
 const opp=i=>{const x=theirs()[i];return x.d==x.s&&ours().some(z=>z.s==x.s)?x.n[0]+' '+x.s:x.d};
 /* how a batter got out, the way a scorecard says it. Fielders keep the same name through an innings: the bowler is whoever is on, and the others fill the nine places in the field */
 function howOut(n){const B=G.bw.i,b=opp(B),K=theirs().findIndex(x=>x.keep);if(n=='Bowled!'||!res)return 'b '+b;if(res.k||res.who==9)return 'c \u2020'+opp(K)+' b '+b;if(res.who==10)return 'c & b '+b;return 'c '+opp([...Array(11).keys()].filter(i=>i!=B&&i!=K)[res.who])+' b '+b}
-/* the scorecard after every over, and once more when the innings ends. It waits for a tap */
 const isOver=()=>{if(G.nets)return false;const i=M.inn.length-1,tg=target(M,i);return !(G.w<10&&G.b<limit(M,i)&&!(tg&&G.r>=tg))};
-const cardRow=(q,c,th)=>{const l=document.createElement('tr');if(c)l.className=c;q.forEach(v=>{const e=document.createElement(th?'th':'td');e.textContent=v;l.append(e)});return l},cardFill=(id,head,rows)=>{const h=document.createElement('thead'),b=document.createElement('tbody');h.append(cardRow(head,'',1));b.append(...rows);$(id).replaceChildren(h,b)};
+const cardRow=(q,c,th)=>{const l=document.createElement('tr');if(c)l.className=c;q.forEach(v=>{const e=document.createElement(th?'th':'td');e.append(v);l.append(e)});return l},cardFill=(id,head,rows)=>{const h=document.createElement('thead'),b=document.createElement('tbody');h.append(cardRow(head,'',1));b.append(...rows);$(id).replaceChildren(h,b)};
 /* ' at ' and the name of a ground, or nothing for matches from before there was a choice */
 const atGround=i=>i==null?'':' at '+GROUNDS[i].n.replace(/^The |^(?=City)/,'the ');
-/* the other side's scorecard. then: what to do after the tap */
-let after=null;
-function theirCard(I,then){const c=I.card,us=ours(),y=theirs(),ks=Object.keys(c.bat).map(Number),put=(i,v)=>$(i).textContent=v;after=then;$('menu').hidden=true;paused=false;ph='card';t=0;b=shot=res=null;note=sub='';bowled=false;
- put('bo',OPPS[M.opp]+(M.f=='test'?M.inn.filter(x=>x.who=='ai').indexOf(I)?', 2nd innings':', 1st innings':''));put('bs',I.r+(I.w>=10?'':'/'+I.w)+(I.dec?' dec':''));put('br',overs(I.b)+' overs. Run rate '+(I.r*6/I.b).toFixed(1));$('bl').replaceChildren();$('bl').hidden=true;
- cardFill('bat',['Batter','','R','B','4s','6s'],[...ks.map(k=>{const a=c.bat[k];return cardRow([y[k].d,a[4]||'not out',a[0],a[1],a[2],a[3]],a[4]?'':'in')}),cardRow(['Total',plural(I.w,'wicket')+', '+overs(I.b)+' overs',I.r,'','',''],'tot')]);
- const rest=y.slice(Math.max(...ks)+1).map(x=>x.d);put('bf',(rest.length?'Did not bat: '+rest.join(', ')+'. ':'')+(c.fow.length?'Fall of wickets: '+c.fow.map(([r,k],i)=>`${i+1}-${r} (${y[k].d})`).join(', ')+'.':''));$('bf').hidden=!$('bf').textContent;
- $('bowls').hidden=false;cardFill('bowls',['Bowler','O','R','W','Econ'],Object.entries(c.bowl).map(([k,v])=>cardRow([us[k].d,overs(v[0]),v[1],v[2],(v[1]*6/v[0]).toFixed(1)])));$('bn').hidden=$('brk').hidden=true;$('board').hidden=false;$('board').scrollTop=0}
-const cardDone=()=>{const f=after;after=null;$('board').hidden=true;$('bl').hidden=false;paused=true;ph='idle';f()};
-function overCard(){react=null;const last=isOver();ph='card';t=0;shot=res=null;note=sub='';bowled=false;if(!last){crew();pair()}
- const us=ours(),y=theirs(),n=G.log||[],put=(i,v)=>$(i).textContent=v,sum=n.reduce((a,v)=>a+(+v||0),0),match=M&&!G.nets,i=match?M.inn.length-1:0,tg=match?target(M,i):0,left=match?limit(M,i)-G.b:0,nm=k=>us[k%11].d;
- put('bo',last?'End of innings':'End of over '+G.b/6);put('bs',G.r+'/'+G.w);put('br',(last?'':plural(sum,'run')+' from the over. ')+'Run rate '+(G.r/(G.b/6)).toFixed(1)+(last?tg&&G.r>=tg?'. Target reached':'':tg&&FMT[M.f].o?`. Need ${tg-G.r} from ${left}`:tg?`. Need ${tg-G.r} to win`:''));
- const rest0=!last&&isTest()?breakAt(M,testUsed()):null;$('brk').hidden=!rest0;if(rest0){const q=G.ses||[0,0,0];put('bo',rest0.name[0].toUpperCase()+rest0.name.slice(1)+', day '+rest0.day);put('brk',`Day ${rest0.day}, end of session ${rest0.s}. This session: ${plural(G.r-q[0],'run')} and ${plural(G.w-q[1],'wicket')} in ${plural((G.b-q[2])/6,'over')}.`)}
- $('bl').replaceChildren(...n.map(v=>{const e=document.createElement('i');e.textContent=v;e.className=v=='W'?'w':v=='4'||v=='6'?'b':'';return e}));
- const row=cardRow,fill=cardFill;
- const top=Math.min(G.nets?1e9:10,Math.max(...G.at)),from=Math.max(0,top-10),B=[];for(let k=from;k<=top;k++){const a=G.bat&&G.bat[k]||[0,0],inn=G.at.includes(k);B.push(row([nm(k),inn?'not out':G.how&&G.how[k]||'out',a[0],a[1],a[2]||0,a[3]||0],inn?'in':''))}
- B.push(row(['Total',`${plural(G.w,'wicket')}, ${overs(G.b)} overs`,G.r,'','',''],'tot'));fill('bat',['Batter','','R','B','4s','6s'],B);
- const rest=G.nets?[]:us.slice(top+1).map(x=>x.d),f=G.fow||[];put('bf',(rest.length?(last?'Did not bat: ':'Yet to bat: ')+rest.join(', ')+'. ':'')+(f.length&&f.length==G.w?'Fall of wickets: '+f.map(([r,k],i)=>`${i+1}-${r} (${nm(k)})`).join(', ')+'.':''));$('bf').hidden=!$('bf').textContent;
+/* the two elevens of a match, yours first. In a challenge both players bat with the first one */
+const sides=m=>m.tm!=null?[eleven(m.tm,m.out[0]),eleven(m.opp,m.out[1])]:[squad(m.ch?m.ch.s%99991+1:save.seed),squad(m.opp)];
+/* the figures of any innings, in the shape simInn makes. One you are still batting in is read from its running figures, and a friend's challenge innings is worked out from its link. Null if none were kept */
+function cardOf(m,I){if(I.card)return I.card;
+ if(I.at){const bat={},how=I.how||{};for(let k=0;k<=Math.min(10,Math.max(...I.at));k++){const a=I.bat&&I.bat[k]||[0,0];bat[k]=[a[0],a[1],a[2]||0,a[3]||0];if(!I.at.includes(k))bat[k][4]=how[k]||'out'}return {bat,bowl:I.fig||{},fow:I.fow||[]}}
+ const l=m.ch&&(I.who=='ai'?m.ch.a.l:I.l);return l?replay(m,l):null}
+/* a link has the runs from each ball but not how anyone got out. The bowlers come from the seed, the same way crew picks them */
+function replay(m,l){const them=sides(m)[1],at=[0,1],bat={0:[0,0,0,0],1:[0,0,0,0]},bowl={},fow=[],used={};let r=0,bw=-1;
+ [...l].forEach((c,b)=>{const o=b/6;if(b%6==0){bw=seeded(m.ch.s+(200+o)*7919,()=>nextBowler(them,used,bw,FMT.ch.o/5,o)).i;used[bw]=(used[bw]||0)+1}
+  const k=at[0],q=bat[k],f=bowl[bw]=bowl[bw]||[0,0,0],n=+c||0;q[1]++;f[0]++;q[0]+=n;f[1]+=n;r+=n;q[2]+=n==4;q[3]+=n==6;
+  if(c=='W'){f[2]++;q[4]='out';fow.push([r,k,b+1]);at[0]=Math.max(...at)+1;if(at[0]<11)bat[at[0]]=[0,0,0,0]}else if(n%2)at.reverse();if(b%6==5)at.reverse()});
+ return {bat,bowl,fow}}
+/* runs and balls of the pair now batting. An innings from before the balls were kept has only the runs */
+const stand=I=>{const f=(I.fow||[]).slice(-1)[0];return I.w?f?[I.r-f[0],f[2]?I.b-f[2]:'']:['','']:[I.r,I.b]};
+const rate=(r,b)=>b?Math.round(100*r/b):'-',figures=(n,v)=>cardRow([n,overs(v[0]),v[1],v[2],(v[1]*6/v[0]).toFixed(1)]),BOWLS=['Bowler','O','R','W','Econ'];
+/* one innings of the full scorecard, as a list of elements */
+function inningsCard(m,I){const [us,them]=sides(m),mine=m.ch||I.who=='you',[X,Y]=mine?[us,them]:[them,us],c=cardOf(m,I),el=(t,...x)=>{const e=document.createElement(t);e.append(...x);return e},grid=(head,rows)=>{const e=el('table',el('thead',cardRow(head,'',1)),el('tbody',...rows));return e},
+  nm=(T,k)=>T[k].d==T[k].s&&(T==X?Y:X).some(z=>z.s==T[k].s)?T[k].n[0]+' '+T[k].s:T[k].d,name=(k,h)=>{const e=document.createDocumentFragment();e.append(nm(X,k),el('small',h));return e};
+ if(!c)return [el('p',score(I)+'. The batting and bowling figures for this innings were not kept.')];
+ const ks=Object.keys(c.bat).map(Number),rows=ks.map(k=>{const a=c.bat[k];return cardRow([name(k,a[4]||'not out'),a[0],a[1],a[2],a[3],rate(a[0],a[1])],a[4]?'':'in')});
+ rows.push(cardRow([(I.w>=10?'All out':'Total, '+plural(I.w,'wicket'))+(I.dec?' declared':''),I.r,I.b,...[2,3].map(j=>ks.reduce((s,k)=>s+c.bat[k][j],0)),''],'tot'));
+ const out=[grid(['Batter','R','B','4s','6s','SR'],rows),el('p',`${overs(I.b)} overs, run rate ${(I.r*6/I.b).toFixed(1)}`)],rest=X.slice(Math.max(...ks)+1).map(x=>x.d);
+ if(rest.length)out.push(el('p',(I.at?'Yet to bat: ':'Did not bat: ')+rest.join(', ')));
+ if(c.fow.length&&c.fow.length==I.w)out.push(el('p','Fall of wickets: '+c.fow.map(([r,k,b],i)=>`${i+1}-${r} (${nm(X,k)}${b?', '+overs(b)+' ov':''})`).join(', ')));
  /* an innings begun before scorecards has no figures for its early overs, so leave the bowling out */
- const F=Object.entries(G.fig||{}),ok=F.reduce((a,[,v])=>a+v[0],0)==G.b;$('bowls').hidden=!ok;if(ok)fill('bowls',['Bowler','O','R','W','Econ'],F.map(([k,v])=>row([opp(k),overs(v[0]),v[1],v[2],(v[1]*6/v[0]).toFixed(1)])));
- const w=y[G.bw.i];put('bn',last?'':'Next over: '+w.n+' '+w.s+', '+(G.bw.arm=='R'?'right':'left')+' arm '+G.bw.type);$('bn').hidden=last;G.log=[];$('board').hidden=false;$('board').scrollTop=0}
-function proceed(){if(ph!='card'||paused||t<.4)return;if(after)return cardDone();$('board').hidden=true;if(!end())next()}
+ const F=Object.entries(c.bowl);if(F.length&&F.reduce((a,[,v])=>a+v[0],0)==I.b)out.push(grid(BOWLS,F.map(([k,v])=>figures(nm(Y,k),v))));
+ return out}
+/* fills the panel with the full scorecard of match m. who: the team to show, or nothing for the one that batted last. In a Test its latest innings comes first */
+function scoreTabs(m,who){const inn=m.inn.filter(x=>x.b),names=m.names||(m.ch?{you:'You',ai:foe()}:{you:m.tm==null?'Your team':OPPS[m.tm],ai:OPPS[m.opp]}),box=$('stats');if(!inn.length)return;who=who||inn[inn.length-1].who;
+ const of=k=>inn.filter(x=>x.who==k),parts=[],order=(m.first||inn[0].who)=='you'?['you','ai']:['ai','you'];
+ if(!m.ch||m.ch.a){const d=document.createElement('div');d.id='sides';for(const k of order){const x=document.createElement('button'),q=document.createElement('small');x.append(names[k]);q.textContent=of(k).map(score).join(' and ')||'Yet to bat';x.append(q);x.setAttribute('aria-pressed',k==who);x.onclick=()=>{scoreTabs(m,k);[...$('sides').children].find(b=>b.getAttribute('aria-pressed')=='true').focus({preventScroll:true})};d.append(x)}parts.push(d)}
+ const L=of(who);if(!L.length){const p=document.createElement('p');p.textContent='Yet to bat: '+sides(m)[who=='you'||m.ch?0:1].map(x=>x.d).join(', ');parts.push(p)}
+ for(let i=L.length-1;i>=0;i--){if(m.f=='test'){const h=document.createElement('h2');h.textContent=(i?'2nd':'1st')+' innings';parts.push(h)}parts.push(...inningsCard(m,L[i]))}
+ $('card').className='cup score';box.replaceChildren(...parts);box.hidden=false}
+/* the full scorecard on a screen of its own. back: what its button does */
+function scorePage(back){panel('Scorecard',M.ch?'':(M.tm==null?'':OPPS[M.tm]+' against ')+OPPS[M.opp]+atGround(M.gd)+'.',[['Back',back]]);scoreTabs(M)}
+/* the short summary between overs: the two batters, their partnership and the bowler who has just finished. It waits for a tap */
+function overCard(){const F=G.fig||{},i0=G.bw.i,f0=F[i0],all=Object.values(F).reduce((a,v)=>a+v[0],0)==G.b;react=null;ph='card';t=0;shot=res=null;note=sub='';bowled=false;crew();pair();
+ const us=ours(),n=G.log||[],put=(i,v)=>$(i).textContent=v,sum=n.reduce((a,v)=>a+(+v||0),0),i=M.inn.length-1,tg=target(M,i),left=limit(M,i)-G.b,nm=k=>us[k%11].d;
+ put('bo','End of over '+G.b/6);put('bs',G.r+'/'+G.w);put('br',plural(sum,'run')+' from the over. Run rate '+(G.r/(G.b/6)).toFixed(1)+(tg&&FMT[M.f].o?`. Need ${tg-G.r} from ${left}`:tg?`. Need ${tg-G.r} to win`:''));
+ const rest=isTest()?breakAt(M,testUsed()):null;$('brk').hidden=!rest;if(rest){const q=G.ses||[0,0,0];put('bo',rest.name[0].toUpperCase()+rest.name.slice(1)+', day '+rest.day);put('brk',`Day ${rest.day}, end of session ${rest.s}. This session: ${plural(G.r-q[0],'run')} and ${plural(G.w-q[1],'wicket')} in ${plural((G.b-q[2])/6,'over')}.`)}
+ $('bl').replaceChildren(...n.map(v=>{const e=document.createElement('i');e.textContent=v;e.className=v=='W'?'w':v=='4'||v=='6'?'b':'';return e}));
+ cardFill('bat',['Batter','R','B','4s','6s','SR'],[...G.sl.map(k=>{const a=G.bat&&G.bat[k]||[0,0];return cardRow([nm(k),a[0],a[1],a[2]||0,a[3]||0,rate(a[0],a[1])])}),cardRow(['Partnership',...stand(G),'','',''],'tot')]);
+ const gone=(G.fow||[]).filter(q=>q[2]>G.b-6);put('bf','Out this over: '+gone.map(([,k])=>nm(k)+' '+(G.how&&G.how[k]||'')+', '+bats(k)).join('. '));$('bf').hidden=!gone.length;
+ $('bowls').hidden=!all||!f0;if(all&&f0)cardFill('bowls',BOWLS,[figures(opp(i0),f0)]);
+ const w=theirs()[G.bw.i];put('bn','Next over: '+w.n+' '+w.s+', '+(G.bw.arm=='R'?'right':'left')+' arm '+G.bw.type);G.log=[];$('board').hidden=false;$('board').scrollTop=0}
+function proceed(){if(ph!='card'||paused||t<.4)return;$('board').hidden=true;if(!end())next()}
 /* the end of a ball in the nets: no runs or wickets, just the timing */
 function netDone(){const o=shot&&shot.r,e=shot?shot.err:0,a=Math.abs(e),way=e<0?'early':'late',ok=a<perfect();ph='over';frozen=t;t=0;G.b++;
  if(!shot){note='No shot';sub=bowled?'It would have bowled you':''}
@@ -1256,7 +1285,7 @@ function next(){react=null;if(G.nets){venue(0,0);$('board').hidden=true;return n
 /* each batter's [runs, balls, fours, sixes], and the milestone to celebrate when they pass 50, 100, 150 and so on */
 function credit(runs){const k=G.at[0],a=(G.bat=G.bat||{})[k]||[0,0,0,0],m=Math.floor((a[0]+runs)/50)*50;if(m>a[0])G.mile={k,m,r:a[0]+runs,b:a[1]+1,h:side};G.bat[k]=[a[0]+runs,a[1]+1,(a[2]||0)+(runs==4),(a[3]||0)+(runs==6)]}
 const bats=k=>{const a=G.bat&&G.bat[k]||[0,0];return a[0]+' ('+a[1]+')'};
-function done(n,s,runs,out){react=out||runs>=4||res&&res.dropped?{k:G.at[0],x:mine(G.at[0]),mood:out?2:runs>=4?1:4}:null;credit(runs);pair();{const F=G.fig=G.fig||{},a=F[G.bw.i]=F[G.bw.i]||[0,0,0];a[0]++;a[1]+=runs;if(out){a[2]++;(G.how=G.how||{})[G.at[0]]=howOut(n);(G.fow=G.fow||[]).push([G.r,G.at[0]])}}if(!out){settleIn(runs);heat(runs)}else for(const x of [G.eye,G.hot,G.row])if(x)delete x[G.at[0]];ph='over';frozen=t;t=0;note=n;sub=s;G.log=[...(G.log||[]),out?'W':''+runs].slice(-6);if(inCh())G.l=(G.l||'')+(out?'W':runs);G.r+=runs;G.b++;if(runs>0&&res?.path&&!res.block){const e=res.path[res.end];G.h=[...(G.h||[]),[Math.round(e[0]*side),Math.round(e[1]),runs]].slice(-8)}if(out){G.w++;G.at[0]=Math.max(...G.at)+1}else if(runs%2)G.at.reverse();if(G.b%6==0)G.at.reverse();
+function done(n,s,runs,out){react=out||runs>=4||res&&res.dropped?{k:G.at[0],x:mine(G.at[0]),mood:out?2:runs>=4?1:4}:null;credit(runs);pair();{const F=G.fig=G.fig||{},a=F[G.bw.i]=F[G.bw.i]||[0,0,0];a[0]++;a[1]+=runs;if(out){a[2]++;(G.how=G.how||{})[G.at[0]]=howOut(n);(G.fow=G.fow||[]).push([G.r,G.at[0],G.b+1])}}if(!out){settleIn(runs);heat(runs)}else for(const x of [G.eye,G.hot,G.row])if(x)delete x[G.at[0]];ph='over';frozen=t;t=0;note=n;sub=s;G.log=[...(G.log||[]),out?'W':''+runs].slice(-6);if(inCh())G.l=(G.l||'')+(out?'W':runs);G.r+=runs;G.b++;if(runs>0&&res?.path&&!res.block){const e=res.path[res.end];G.h=[...(G.h||[]),[Math.round(e[0]*side),Math.round(e[1]),runs]].slice(-8)}if(out){G.w++;G.at[0]=Math.max(...G.at)+1}else if(runs%2)G.at.reverse();if(G.b%6==0)G.at.reverse();
  const heard=out?cry('cheer',.95,.2):runs==4?res.roar||cry('four',1,.3):runs==6?res.roar||cry('cheer',1,.3):0;
  if(runs>=4){if(!heard){snd(900,1.3,.25,1);snd(runs==6?660:520,.4,.15)}if(!still)for(let i=0;i<46;i++)bits.push({x:W/2,y:H*.35,vx:rnd(-240,240),vy:rnd(-380,-60),c:pick(['#ff6b4a','#ffd84d','#fff','#7fd3e6'])})}else if(out&&!heard)snd(150,.5,.3);
  hud();keep()}
@@ -1294,7 +1323,9 @@ function statsPage(f='all',tm=M&&M.tm!=null&&!M.ch?M.tm:save.team){panel('Player
  if(!B.length&&!W.length)out.push(el('p',f=='all'?'Finish an innings with '+(tm<0?'them':OPPS[tm])+' and the players will show up here.':'No finished innings in this format yet.'));
  else out.push(el('p',(B.length?plural(B.reduce((s,x)=>s+x[1][8],0),'four')+' and '+B.reduce((s,x)=>s+x[1][9],0)+(B.reduce((s,x)=>s+x[1][9],0)==1?' six':' sixes')+'. ':'')+'* means not out. Nets and challenges do not count.'));
  box.replaceChildren(...out)}
-function finish(){bookBat();const top=Object.entries(G.bat||{}).sort((a,b)=>b[1][0]-a[1][0]||a[1][1]-b[1][1])[0];if(top&&!G.nets){const x=ours()[top[0]%11];G.top=[x.n+' '+x.s,bats(top[0])]}for(const k of ['brk','ses','h','at','bw','opp','done','log','fresh','eye','run','saw','bat','mile','sl','how','fow','fig','hot','row','lit','errs'])delete G[k];G=null;ph='idle';note='';res=null;M.ph=M.ch||result(M)?'done':'break';keep();flow()}
+function finish(){bookBat();G.card=cardOf(M,G);const top=Object.entries(G.bat||{}).sort((a,b)=>b[1][0]-a[1][0]||a[1][1]-b[1][1])[0];if(top&&!G.nets){const x=ours()[top[0]%11];G.top=[x.n+' '+x.s,bats(top[0])]}for(const k of ['brk','ses','h','at','bw','opp','done','log','fresh','eye','run','saw','bat','mile','sl','how','fow','fig','hot','row','lit','errs'])delete G[k];G=null;ph='idle';note='';res=null;M.ph=M.ch||result(M)?'done':'break';keep();flow();
+ /* the screen comes up by itself, so a late tap meant for the game must not press its buttons */
+ $('acts').inert=true;setTimeout(()=>$('acts').inert=false,600)}
 function step(dt){for(const c of bits){c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy+=700*dt}bits=bits.filter(c=>c.y<H+20);if(paused||ph=='idle')return;t+=dt;if(shot)shot.age+=dt;if(ph=='field')follow(dt);
  if(ph=='set'){if(t>wait){ph='run';t=0}}
  else if(ph=='run'&&t>RUNUP){ph='fly';t=0;note=sub=''}
@@ -1310,7 +1341,7 @@ function step(dt){for(const c of bits){c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy+=700*dt}bi
  else if(ph=='field'&&t>=playEnd(res)){if(res.tt!=null&&!res.block)snd(700,.07,.25,1);if(res.out)done('Out!',say(res.dive?'Diving catch! ':'Caught. '),0,1);else done(res.runs==6?'Six! '+sixDist(res)+' m':res.runs==4?'Four!':res.runs?res.runs+(res.runs==1?' run':' runs'):res.block?'Blocked':'No run',say(res.dropped?'':res.dive?'Diving stop! ':res.short?'Bounced just short. ':res.past&&res.runs<6?'Past the dive! ':''),res.runs)}
  else if(ph=='over'&&t>(res&&res.k?2:1.25)){if(G.mile)salute();else onward()}
  else if(ph=='mile'&&t>3.4)onward()}
-const onward=()=>{G.mile=null;if(!G.nets&&(isOver()||G.b%6==0))overCard();else next()};
+const onward=()=>{G.mile=null;if(G.nets||!end()&&G.b%6)next();else if(G)overCard()};
 function salute(){const m=G.mile,x=ours()[m.k%11];ph='mile';t=0;shot=res=null;bowled=false;mile=m;note=m.m==50?'Fifty!':m.m==100?'Hundred!':m.m+'!';sub=x.n+' '+x.s+', '+m.r+' from '+m.b+(m.b==1?' ball':' balls');
  if(!cry(m.m>=100?'cheer':'four',1,.35))snd(660,.5,.15);if(!still)for(let i=0;i<(m.m>=100?90:46);i++)bits.push({x:rnd(0,W),y:rnd(-H*.25,H*.1),vx:rnd(-50,50),vy:rnd(-60,60),c:pick(['#ff6b4a','#ffd84d','#fff','#7fd3e6'])})}
 /* typical gap between frames over the last second and a half of play */
@@ -1323,7 +1354,7 @@ cv.addEventListener('pointermove',e=>{if(!down||down.id!=e.pointerId)return;cons
  if(!down.used&&L>38){down.used=1;const v=L/Math.max(16,e.timeStamp-down.at);play(Math.atan2(dx,-dy),Math.max(0,Math.min(1,(v-.15)/1.1)))}});
 cv.addEventListener('pointerup',e=>{const d=down;down=null;if(d&&d.id==e.pointerId&&!d.used&&d.ft!=null&&d.b==b)block(d.ft)});
 cv.addEventListener('pointercancel',()=>{down=null});
-addEventListener('keydown',e=>{if(e.key==' '&&!paused){e.preventDefault();if(ph=='card')proceed();else if(ph=='mile')onward();else if(ph=='set')t=Math.max(t,wait-.35);else if(!e.repeat)block(t);return}
+addEventListener('keydown',e=>{if(e.key==' '&&!paused&&e.target.id!='sheet'){e.preventDefault();if(ph=='card')proceed();else if(ph=='mile')onward();else if(ph=='set')t=Math.max(t,wait-.35);else if(!e.repeat)block(t);return}
  const a={ArrowUp:0,ArrowRight:1.3,ArrowLeft:-1.3,ArrowDown:2.6}[e.key];if(a!=null&&!paused){e.preventDefault();if(ph=='set')t=Math.max(t,wait-.35);else play(a,e.shiftKey?.3:.9)}});
 
 /* one card, two uses: the home menu, or a match screen with its own buttons */
@@ -1390,7 +1421,7 @@ function verdict(c,me){const a=tally(c.a.l),b=tally(c.b.l),A=c.a.n||'Your friend
  if(b.r>a.r)return [me=='b'?`You beat ${A}!`:me=='a'?`${B} beat you`:`${B} beat ${A}`,`${me=='b'?'You':B} passed ${me=='a'?'your ':''}${a.r} with ${left?plural(left,'ball')+' to spare':'the last ball'}.`];
  return [me=='a'?`You beat ${B}!`:me=='b'?`${A} beat you`:`${A} beat ${B}`,`${me=='b'?'You':B} finished ${plural(a.r-b.r,'run')} short of ${me=='a'?'your ':''}${a.r}.`]}
 const chRows=(c,me)=>[[me=='a'?'You':c.a.n||'Your friend',score(tally(c.a.l))]].concat(c.b?[[me=='b'?'You':c.b.n||'Your friend',score(tally(c.b.l))]]:[]);
-async function send(c,text){const o=/github\.io$|^localhost$/.test(location.hostname)?location.origin+location.pathname:SITE,url=o+'#c='+pack(c),say=x=>{$('fnote').textContent=x;$('fnote').hidden=false};
+async function send(c,text){const o=/github\.io$|^localhost$/.test(location.hostname)?location.origin+location.pathname:SITE,url=o+'#c='+pack(c),say=x=>{$('fnote').textContent=x;$('fnote').hidden=false;$('fnote').scrollIntoView({block:'nearest'})};
  if(navigator.share)try{await navigator.share({title:'Super Awesome Cricket',text,url});return}catch(e){if(e&&e.name=='AbortError')return}
  try{await navigator.clipboard.writeText(text+' '+url);say('Link copied. Paste it into a message to your friend.')}catch(e){say('Copy this link and send it to your friend: '+url);$('fnote').style.cssText='user-select:text;-webkit-user-select:text;overflow-wrap:anywhere'}}
 function myName(){save.name=tidy($('name').value);keep();return save.name}
@@ -1398,15 +1429,16 @@ function askName(){$('me').hidden=false;$('name').value=save.name||''}
 function flowCh(){const c=M.ch,I=M.inn[M.inn.length-1];
  if(M.ph=='ready')return panel('5 over challenge',`${M.tm==null?'':OPPS[M.tm]+' against '+OPPS[M.opp]+'. '}You have 5 overs and 10 wickets on ${DIFFS[M.d].n} level. Your friend will face the same bowlers and the same balls, so set a big target.`,[['Start batting',()=>{M.ph='bat';keep();flow()}],['Main menu',leave,1]]);
  const l=I.l||'';
- if(!c.a){panel(`You made ${I.w>=10?I.r+' all out':I.r+'/'+I.w}`,'Send it to a friend and see if they can beat it.',[['Send challenge',()=>{const n=myName();save.sent=[...(save.sent||[]).filter(x=>x!=c.s),c.s].slice(-40);keep();send({s:c.s,d:M.d,opp:M.opp,tm:M.tm,a:{n,l}},`I made ${I.r}/${I.w} in 5 overs of Super Awesome Cricket. Can you beat it?`)}],['Bat again',()=>newCh(M.d),1],['Main menu',leave,1]],rows());return askName()}
+ if(!c.a){panel(`You made ${I.w>=10?I.r+' all out':I.r+'/'+I.w}`,'Send it to a friend and see if they can beat it.',[['Send challenge',()=>{const n=myName();save.sent=[...(save.sent||[]).filter(x=>x!=c.s),c.s].slice(-40);keep();send({s:c.s,d:M.d,opp:M.opp,tm:M.tm,a:{n,l}},`I made ${I.r}/${I.w} in 5 overs of Super Awesome Cricket. Can you beat it?`)}],['Bat again',()=>newCh(M.d),1],['Main menu',leave,1]]);scoreTabs(M);return askName()}
  const full=n=>({s:c.s,d:M.d,opp:M.opp,tm:M.tm,a:c.a,b:{n,l},k:c.k}),v=verdict(full(''),'b'),A=c.a.n||'your friend';
- panel(v[0],v[1]+(c.k>1?` That was your ${nth(c.k)} try.`:''),[['Send your result',()=>{const n=myName(),a=tally(c.a.l);send(full(n),I.r>a.r?`I beat your ${a.r}! I made ${I.r}/${I.w} in Super Awesome Cricket.`:I.r==a.r?`We tied on ${a.r} in Super Awesome Cricket.`:`I made ${I.r}/${I.w} chasing your ${a.r} in Super Awesome Cricket.`)}],['Set '+A+' a new target',()=>newCh(M.d),1],['Main menu',leave,1]],rows());askName()}
+ panel(v[0],v[1]+(c.k>1?` That was your ${nth(c.k)} try.`:''),[['Send your result',()=>{const n=myName(),a=tally(c.a.l);send(full(n),I.r>a.r?`I beat your ${a.r}! I made ${I.r}/${I.w} in Super Awesome Cricket.`:I.r==a.r?`We tied on ${a.r} in Super Awesome Cricket.`:`I made ${I.r}/${I.w} chasing your ${a.r} in Super Awesome Cricket.`)}],['Set '+A+' a new target',()=>newCh(M.d),1],['Main menu',leave,1]]);scoreTabs(M);askName()}
 /* the screen for a challenge or a result that arrived by link */
 function invite(c){const mine=(save.sent||[]).includes(c.s),a=tally(c.a.l),A=c.a.n||'Your friend',k=(save.tries||{})[c.s]||0,back=['Not now',()=>menu(),1];
- if(c.b){const me=mine?'a':'',v=verdict(c,me);return panel(v[0],v[1]+(c.k>1?` It was their ${nth(c.k)} try.`:''),[['Set a new target',()=>newCh(c.d)],['Main menu',()=>menu(),1]],chRows(c,me))}
+ if(c.b){const me=mine?'a':'',v=verdict(c,me);panel(v[0],v[1]+(c.k>1?` It was their ${nth(c.k)} try.`:''),[['Set a new target',()=>newCh(c.d)],['Main menu',()=>menu(),1]]);
+  return scoreTabs({f:'ch',tm:c.tm,opp:c.opp,out:c.tm==null?null:chOut(c.s,c.tm,c.opp),ch:{s:c.s,a:c.a},names:{ai:mine?'You':A,you:c.b.n||'Your friend'},inn:[{who:'ai',...tally(c.a.l)},{who:'you',...tally(c.b.l),l:c.b.l}]})}
  if(M&&M.ch&&M.ch.s==c.s&&M.ch.a&&M.ph!="done")return flow();
  panel(mine?'This is your own challenge':A+' has challenged you',(mine?'You can chase your own score, but you have already seen these balls. ':'')+`Score ${a.r+1} from 5 overs to win. You'll face the same bowlers and the same balls, on ${DIFFS[c.d].n} level.`+(c.tm==null?'':` You bat for ${OPPS[c.tm]} against ${OPPS[c.opp]}.`)+(k&&!mine?` You have already had a go, so your result will say this was your ${nth(k+1)} try.`:''),[['Take the challenge',()=>takeCh(c)],back],chRows(c,mine?'a':''))}
-function readLink(){const m=/^#c=([\w-]+)$/.exec(location.hash);if(!m)return false;after=null;$('board').hidden=true;$('bl').hidden=false;history.replaceState(null,'',location.pathname+location.search);const c=unpack(m[1]);ph=='over'&&G&&end();
+function readLink(){const m=/^#c=([\w-]+)$/.exec(location.hash);if(!m)return false;$('board').hidden=true;history.replaceState(null,'',location.pathname+location.search);const c=unpack(m[1]);ph=='over'&&G&&end();
  if(!c){panel('That link did not work','It may have been cut short when it was sent. Ask your friend to send it again.',[['Main menu',()=>menu()]]);return true}
  if(!c.b)save.inv=c;keep();settle();invite(c);return true}
 addEventListener('hashchange',readLink);
@@ -1414,19 +1446,19 @@ $('chal').onclick=()=>M&&M.ch&&M.ph!='done'?sure($('chal'),'Tap again to drop yo
 $('inv').onclick=()=>save.inv&&invite(save.inv);
 function newMatch(f){pickTeams(FMT[f].n,(tm,opp)=>startMatch(f,tm,opp,{gd:save.gd||0,tod:timeOf(f)}),null,f)}
 function startMatch(f,tm,opp,more){save.hold=null;G=null;ph='idle';shot=res=null;M={f,d:save.diff,tm,opp,...(f=='test'?{len:save.len=='full'?'full':'quick',wear:save.wear!==false}:{}),...more,out:[twelfth(tm),twelfth(opp)],won:Math.random()<.5,pick:Math.random()<.5?'bat':'bowl',first:null,inn:[],ph:'toss'};keep();flow()}
-function flow(){if(M.ch&&M.ph!='bat')return flowCh();const theirs2=M.inn.filter(x=>x.card).pop(),again=theirs2?[[OPPS[M.opp]+' scorecard',()=>theirCard(theirs2,flow),1]]:[];const o=OPPS[M.opp],f=FMT[M.f],name=M.cup?M.stage:f.n,cap=x=>x[0].toUpperCase()+x.slice(1),where=atGround(M.gd),off=M.tm==null?'':` ${squad(M.tm)[M.out[0]].n} ${squad(M.tm)[M.out[0]].s} is 12th man for ${OPPS[M.tm]}.`,toss=who=>()=>{M.first=who;nextInn()};
+function flow(){if(M.ch&&M.ph!='bat')return flowCh();const again=M.inn.some(x=>x.b)?[['Scorecard',()=>scorePage(flow),1]]:[],full=(...q)=>{panel(...q);scoreTabs(M)};const o=OPPS[M.opp],f=FMT[M.f],name=M.cup?M.stage:f.n,cap=x=>x[0].toUpperCase()+x.slice(1),where=atGround(M.gd),off=M.tm==null?'':` ${squad(M.tm)[M.out[0]].n} ${squad(M.tm)[M.out[0]].s} is 12th man for ${OPPS[M.tm]}.`,toss=who=>()=>{M.first=who;nextInn()};
  if(M.ph=='toss')return M.won?panel('You won the toss',`${cap(name)} against ${o}${where}. What will you do?`+off,[['Bat first',toss('you')],['Bowl first',toss('ai')]]):panel(o+' won the toss',`They chose to ${M.pick} first in this ${name}${where}.`+off,[['Continue',toss(M.pick=='bat'?'ai':'you')]]);
  if(M.ph=='bat'){G=M.inn[M.inn.length-1];if(!end())go();return}
  const i=M.inn.length,back=['Main menu',()=>menu(),1];
  if(M.ph=='ready'){const k=i-1,tg=target(M,k),l=limit(M,k);return panel('Your innings',tg?`You need ${tg} to win${f.o?' from '+f.o+' overs':', with '+overs(l)+' overs left in the match'}.`:f.o?`You have ${f.o} overs and 10 wickets.`:`Day ${clock(M,usedBy(M,k)).day}, session ${clock(M,usedBy(M,k)).s+1}. You have 10 wickets. You can declare from the menu.${wearAt(M,usedBy(M,k))?' The pitch is '+(wearAt(M,usedBy(M,k))<.5?'starting to wear.':'worn, so watch the spin.'):''}`,[['Start batting',()=>{M.ph='bat';keep();flow()}],...again,back],rows())}
- if(M.ph=='done'){const x=result(M);if(M.cup&&M.booked){const won=(x.w||M.tied)=='you';return panel(M.stage=='final'&&won?'Champions!':x.w=='you'?'You won!':x.w=='ai'?'You lost':'Match tied',x.t+(M.tied?` ${won?'You':o} ${M.stage=='final'?'win the trophy':'go through'} with the better group record.`:''),[['Tournament table',()=>{M=null;keep();cupPage()}],...again],rows())}
-  return panel(x.w=='you'?'You won!':x.w=='ai'?'You lost':/tied/.test(x.t)?'Match tied':'Match drawn',x.t,[['Play again',()=>newMatch(M.f)],...again,['Main menu',()=>{M=null;keep();menu()},1]],rows())}
+ if(M.ph=='done'){const x=result(M);if(M.cup&&M.booked){const won=(x.w||M.tied)=='you';return full(M.stage=='final'&&won?'Champions!':x.w=='you'?'You won!':x.w=='ai'?'You lost':'Match tied',x.t+(M.tied?` ${won?'You':o} ${M.stage=='final'?'win the trophy':'go through'} with the better group record.`:''),[['Tournament table',()=>{M=null;keep();cupPage()}]])}
+  return full(x.w=='you'?'You won!':x.w=='ai'?'You lost':/tied/.test(x.t)?'Match tied':'Match drawn',x.t,[['Play again',()=>newMatch(M.f)],['Main menu',()=>{M=null;keep();menu()},1]])}
  const l=M.inn[i-1],nx=whoBats(M,i),used=usedBy(M,i),C=clock(M,used);
- panel('End of innings',(M.f=='test'?`Day ${C.day}, session ${C.s+1}. `:'')+(nx=='you'?'You bat next.':o+' bat next.'),[['Continue',nextInn],...again,back],rows())}
+ full('End of innings',(M.f=='test'?`Day ${C.day}, session ${C.s+1}. `:'')+(nx=='you'?'You bat next.':o+' bat next.'),[['Continue',nextInn],back])}
 function nextInn(){const i=M.inn.length;if(whoBats(M,i)=='you'){M.inn.push({who:'you',r:0,w:0,b:0});M.ph='ready';keep();flow();return}
  const s=simInn(M,theirs(),ours());bookBowl(s);const tg=target(M,i);M.inn.push({who:'ai',r:s.r,w:s.w,b:s.b,dec:s.dec,card:s.card});M.ph=result(M)?'done':'break';keep();watch(s,tg)}
 /* plays a finished simulated innings back in a few seconds */
-let tick=0;function watch(s,tg){clearInterval(tick);const I=M.inn[M.inn.length-1],intro=tg?`They need ${tg} to win.`:'',stop=()=>{clearInterval(tick);theirCard(I,flow)};let on=false;panel(OPPS[M.opp]+' batting',intro,[['Carry on',()=>{if(!on)return stop();$('act0').hidden=true;$('blurb').textContent=intro;$('blurb').hidden=!intro;on=false;run()}],['Skip to the end',stop,1]]);$('act0').hidden=true;hud();$('sim').hidden=false;
+let tick=0;function watch(s,tg){clearInterval(tick);const I=M.inn[M.inn.length-1],intro=tg?`They need ${tg} to win.`:'',stop=()=>{clearInterval(tick);flow()};let on=false;panel(OPPS[M.opp]+' batting',intro,[['Carry on',()=>{if(!on)return stop();$('act0').hidden=true;$('blurb').textContent=intro;$('blurb').hidden=!intro;on=false;run()}],['Skip to the end',stop,1]]);$('act0').hidden=true;hud();$('sim').hidden=false;
  const n=s.ov.length,g=Math.ceil(n/50),bars=[];for(let i=0;i<n;i+=g){const e=s.ov[Math.min(n,i+g)-1],q=i?s.ov[i-1]:[0,0];bars.push([e[0]-q[0],e[1]>q[1]])}
  const top=Math.max(1,...bars.map(x=>x[0]));$('bars').innerHTML=bars.map(x=>`<i class="${x[1]?'w':''}" style="height:${Math.round(x[0]/top*100)}%;visibility:hidden"></i>`).join('');
  let at=0,seen=[0,0];const by=Math.max(1,n/60),el=$('bars').children,u0=M.f=='test'?usedBy(M,M.inn.length-1):0,stops=M.f=='test'?s.ov.map((x,i)=>i+1).filter(k=>k<n&&breakAt(M,u0+k*6)):[];
@@ -1447,6 +1479,7 @@ function go(){wake();if(save.full)goFull();paused=false;$('menu').hidden=true;bi
 $('levels').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;const f=x.id.slice(2);wake();if(f=='nets'){const tm=save.team,opp=rival(tm);G={nets:1,tm,opp,out:[twelfth(tm),twelfth(opp)],r:0,w:0,b:0};go();return}if(save.full)goFull();if(M)sure(x,save.hold?'Tap again to drop both matches':'Tap again to drop your current match',()=>newMatch(f));else newMatch(f)});
 $('resume').onclick=()=>G?go():flow();$('cont').onclick=()=>{if(M&&M.ch&&save.hold)return M.ph=='done'?leave():sure($('cont'),'Tap again to drop your challenge',leave);G=null;flow()};
 $('board').onclick=proceed;
+$('sheet').onclick=e=>{e.stopPropagation();if(ph=='card'&&!paused&&t>.4)scorePage(()=>{$('menu').hidden=true;$('board').hidden=false;paused=false})};
 $('career').onclick=()=>statsPage();
 $('cup').onclick=()=>{wake();if(save.full)goFull();save.cup&&save.cup.won==null?cupPage():cupStart()};
 $('dec').onclick=()=>sure($('dec'),'Tap again to declare',()=>{G.dec=true;finish()});
@@ -1456,11 +1489,11 @@ $('diff').onclick=()=>{const q=playing(),say=x=>{$('fnote').textContent=x;$('fno
  if(!q){save.diff=save.diff%3+1;$('diff').textContent=diffLab();keep();if(save.cup&&save.cup.won==null)say('This is for your other matches. Your tournament stays on '+DIFFS[save.cup.d].n+'.');return}
  if(locked())return say(q.cup?'Your tournament stays on '+DIFFS[q.d].n+' level, which was set when the draw was made.':'This challenge stays on '+DIFFS[q.d].n+' level, so you and your friend get the same game.');
  const begun=q.inn.some(x=>x.b),back=()=>{if(G&&!G.nets)go();else menu()};panel('Change the level?',`This ${FMT[q.f].n} is on ${DIFFS[q.d].n} level. To change it, the match has to start again${begun?', and you will lose your score so far':''}.`,[['Keep playing on '+DIFFS[q.d].n,back],...DIFFS.map((x,i)=>[i,x.n]).filter(([i])=>i!=q.d&&LEVELS.includes(i)).map(([i,n])=>['Restart on '+n,()=>{save.diff=i;q.tm==null?newMatch(q.f):startMatch(q.f,q.tm,q.opp,{gd:q.gd||0,tod:q.tod||'day',...(q.f=='test'?{len:q.len||'full',wear:!!q.wear}:{})})},1])])};
-$('pause').onclick=()=>{if(after)return cardDone();if(!paused){/* a ball already hit counts, so a challenge can't be replayed by pausing */if(inCh()&&shot)for(let i=0;i<2000&&['fly','hit','field','edge'].includes(ph);i++)step(.02);if((ph=='over'||ph=='mile'||ph=='card')&&end())return;settle();menu('Paused')}};
+$('pause').onclick=()=>{if(!paused){/* a ball already hit counts, so a challenge can't be replayed by pausing */if(inCh()&&shot)for(let i=0;i<2000&&['fly','hit','field','edge'].includes(ph);i++)step(.02);if((ph=='over'||ph=='mile'||ph=='card')&&end())return;settle();menu('Paused')}};
 const lab=()=>$('snd').textContent=save.sound?'Sound on':'Sound off';$('snd').onclick=()=>{save.sound=!save.sound;if(!save.sound)settle();wake();lab();keep()};lab();
 const crlab=()=>{$('crowd').textContent=save.crowd?'Crowd on':'Crowd off'};$('crowd').onclick=()=>{save.crowd=!save.crowd;if(!save.crowd)settle();crlab();keep();wake()};
 const fxlab=()=>$('fx').textContent=still?'Effects off':'Effects on: confetti and movement';$('fx').onclick=()=>{still=!still;save.fx=!still;document.documentElement.classList.toggle('still',still);if(still)bits=[];fxlab();keep()};fxlab();
-document.addEventListener('visibilitychange',()=>{if(document.hidden){settle(.05);crowdTick()}if(document.hidden&&!paused&&!after)$('pause').onclick()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){settle(.05);crowdTick()}if(document.hidden&&!paused)$('pause').onclick()});
 const ro=new ResizeObserver(size);ro.observe(cv);size();
 {const m=save.m;if(m&&FMT[m.f]&&DIFFS[m.d]&&Array.isArray(m.inn))M=m;if(!GROUNDS[save.gd])save.gd=0;if(!LEVELS.includes(save.diff))save.diff=1;if(!TEAMS[save.team-OLD])save.team=OLD;if(save.vs!=-1&&!TEAMS[save.vs-OLD])save.vs=-1;delete save.comm;delete save.hand;crlab();if(!save.seed)save.seed=100+Math.floor(Math.random()*1e5);delete save.game;delete save.open;if(save.cup&&!(Array.isArray(save.cup.x)&&TEAMS[save.cup.tm-OLD]&&(save.cup.won!=null||cupMine(save.cup))))save.cup=null}
 /* the title screen goes by itself after a moment, or straight away with a tap */

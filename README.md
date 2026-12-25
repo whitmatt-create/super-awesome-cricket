@@ -83,7 +83,9 @@ The first six names in `OPPS` are from before there were teams. They stay so tha
 
 Play a T20, a 50 over match or a two-innings Test. You bat every ball of your innings. The other team's innings are simulated ball by ball, and it makes about the same total whether it bats first or chases (`AI`). Matches save after each ball.
 
-The bowler changes every six balls, and a full scorecard shows after each over and at the end of the innings. It waits for a tap. The other team's scorecard shows when its innings ends, and there is a button to see it again.
+The bowler changes every six balls. A short summary shows after each over (`overCard`): both batters, their partnership and the bowler who has just finished. It waits for a tap, and its **Full scorecard** button opens the whole match.
+
+The full scorecard (`scoreTabs`) has a tab for each team, and a Test shows both innings of a team with the latest first. It also shows at the end of each innings, and at the end of the match under the result. `cardOf` gives the figures of any innings. They are kept in `card` on each innings when it ends. In a challenge the friend's figures are worked out from the link (`replay`), which doesn't say how anyone got out.
 
 Fielders dive for balls up to 2 metres out of reach. The longer the dive, the less likely they are to catch or stop it.
 
