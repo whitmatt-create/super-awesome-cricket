@@ -26,6 +26,10 @@ Nets have their own venue (`netScene`) with only the batter and the bowler. Ther
 
 Eight teams play T20s in two groups of four. The top two in each group go into the semi-finals. A win is worth 2 points and a tie 1, and net run rate splits teams level on points. A tied knockout goes to the side with the better group record. The difficulty is fixed when the draw is made. The other matches are simulated when you finish yours (`cupOn`). It is saved in `save.cup`, separately from the match being played, and trophies are counted in `save.cups`.
 
+## Player ability
+
+Batters and keepers have a wider timing window than all-rounders, and bowlers a slightly narrower one. Batters also get their eye in soonest. The numbers are in `SKILL`, which the computer's batters use too. Nets ignore it.
+
 ## Challenges
 
 One player bats 5 overs and sends a link. The link holds their score, ball by ball, and the seed that decides the bowlers, fields and deliveries, so the other player faces the same balls. They can send a result back the same way. There is no server. A short check at the end of the link catches ones that were cut off. It does not stop someone determined from faking a score. `pack` and `unpack` in index.html write and read the links.
@@ -46,7 +50,7 @@ The first six names in `OPPS` are from before there were teams. They stay so tha
 
 Play a T20, a 50 over match or a two-innings Test. You bat every ball of your innings. The other team's innings are simulated ball by ball, and it makes about the same total whether it bats first or chases (`AI`). Matches save after each ball.
 
-The bowler changes every six balls, and a full scorecard shows after each over and at the end of the innings. It waits for a tap.
+The bowler changes every six balls, and a full scorecard shows after each over and at the end of the innings. It waits for a tap. The other team's scorecard shows when its innings ends, and there is a button to see it again.
 
 Fielders dive for balls up to 2 metres out of reach. The longer the dive, the less likely they are to catch or stop it.
 
@@ -64,7 +68,7 @@ Fielders move to the areas where you keep scoring, but never within `GAP` metres
 
 ## Player stats
 
-Career batting and bowling for each team you play as, kept by format in `save.careers`, and added when an innings ends. Nets and challenges don't count. The other team's innings are simulated, so its overs are shared out among your bowlers. `save.stats` holds the original players from before there were teams.
+Career batting and bowling for each team you play as, kept by format in `save.careers`, and added when an innings ends. Nets and challenges don't count. The other team's innings are simulated, and your bowlers get the figures on its scorecard. `save.stats` holds the original players from before there were teams.
 
 ## Title screen and icon
 
