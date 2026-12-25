@@ -45,11 +45,11 @@ There are four, listed in `GROUNDS`. You pick one before each match, and it is k
 
 A metre or two on the rope changes the number of sixes a lot, because the best normal hit carries 78 metres. `four` and `six` change how often the computer hits them, so its totals suit the ground. The fields are written for the Home Ground, and `fitField` moves the outfielders with the rope. `LOOKS` draws each ground from the pitch and `stadium` draws it from above.
 
-Challenges and tournaments are always at the Home Ground in daylight, and it must keep its size and stay first in the list, so that challenge links already sent play the same. Matches from before there was a choice are there too.
+Challenges and tournaments are always at the Home Ground, and it must keep its size and stay first in the list, so that challenge links already sent play the same. Matches from before there was a choice are there too.
 
 ## Night games
 
-`M.tod` is `day`, `night` (T20s) or `dn`, day into night (50 over matches and Tests). `darkness` gives the light at each over from 0 to 1, and `venue` redraws the ground when it changes, only between overs. A 50 over match reaches sunset at the end of the first innings, and the second innings is all at night. In a Test the sun goes down in the second session of each day, and the third is all at night. The floodlights come on at `LAMPS`. Light changes how the game looks but not how it plays.
+`M.tod` is `day`, `night` (T20s) or `dn`, day into night (50 over matches and Tests). `darkness` gives the light at each over from 0 to 1, and `venue` redraws the ground when it changes, only between overs. A 50 over match reaches sunset at the end of the first innings, and the second innings is all at night. In a Test the sun goes down in the second session of each day, and the third is all at night. Challenges are always in daylight. In a tournament the first and third group matches are day games, and the second, the semi-finals and the final are at night (`CUP_TIME`). The floodlights come on at `LAMPS`. Light changes how the game looks but not how it plays.
 
 ## Tournament
 
