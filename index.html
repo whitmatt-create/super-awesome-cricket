@@ -113,7 +113,7 @@ header{display:flex;gap:6px 28px;padding:6px 16px;min-height:58px}#need{flex:1 1
 <div id="how" hidden><h2>Batting</h2><ul><li><b>Swipe</b> as the ball reaches you</li><li><b>Aim:</b> up is straight, down is behind you, left and right are square</li><li><b>Quick flick:</b> hits it in the air</li><li><b>Slower swipe:</b> keeps it on the ground</li><li><b>Tap:</b> blocks</li></ul>
 <h2>Pick your shot</h2><ul><li><b>Short ball:</b> hit it left, right or behind you</li><li><b>Full ball:</b> drive it straight</li></ul>
 <h2>Build your innings</h2><ul><li><b>Eye in:</b> time at the crease makes timing easier</li><li><b>On Fire:</b> with your eye in, two boundaries in a row mean six balls of bigger hits</li></ul>
-<div id="howpc" hidden><h2>On a computer</h2><ul><li><b>Controller:</b> flick either stick to swing, the same way as a swipe. Push it slowly to keep the ball on the ground</li><li><b>Cross</b> blocks, and starts the next over. <b>Options</b> opens the menu</li><li><b>Mouse:</b> hold the button and drag to swing, or click to block</li><li><b>Keyboard:</b> arrow keys to swing, with Shift to keep it down, and space to block</li></ul></div>
+<div id="howpc" hidden><h2>On a computer</h2><ul><li><b>Controller:</b> flick either stick to swing, the same way as a swipe. It goes in the air, or along the ground if you hold <b>L1</b></li><li><b>Cross</b> blocks, and starts the next over. <b>Options</b> opens the menu</li><li><b>Mouse:</b> hold the button and drag to swing, or click to block</li><li><b>Keyboard:</b> arrow keys to swing, with Shift to keep it down, and space to block</li></ul></div>
 <label><input type="checkbox" id="nohow"> Don't show this again</label><button id="howok">Got it</button></div>
 <div id="set" hidden><button id="snd" class="quiet">Sound on</button><button id="crowd" class="quiet">Crowd on</button><button id="fx" class="quiet">Effects on</button><button id="full" class="quiet">Go full screen</button><button id="setok">Done</button></div>
 <div id="home"><button id="resume" hidden>Resume innings</button><button id="cont" hidden></button><button id="dec" class="quiet" hidden>Declare innings</button>
@@ -1422,14 +1422,14 @@ addEventListener('keydown',e=>{if(e.key==' '&&!paused&&e.target.id!='sheet'){e.p
  const a={ArrowUp:0,ArrowRight:1.3,ArrowLeft:-1.3,ArrowDown:2.6}[e.key];if(a!=null&&!paused){e.preventDefault();if(ph=='set')t=Math.max(t,wait-.35);else play(a,e.shiftKey?.3:.9)}});
 
 /* ---------- controllers ---------- */
-/* a stick swings like a swipe. rest: how far from the middle still counts as let go, hit: how far out the swing happens. The time between the two sets the power, from fast or quicker (full) to slow (none), in milliseconds.
- Browsers number the buttons of a DualShock, DualSense or Xbox controller the same way: 0 cross, 1 circle, 2 square, 3 triangle, 9 options, 12 to 15 the d-pad */
-const PAD={rest:.3,hit:.72,fast:35,slow:190,tick:4,first:380,again:130},sticks=[0,1].map(()=>({at:0,out:true}));
+/* a stick swings like a swipe. rest: how far from the middle still counts as let go, hit: how far out the swing happens. How fast it moves makes no difference, because that is hard to control on a stick: air is the power of a swing, and low the power with L1 held, which keeps the ball on the ground.
+ Browsers number the buttons of a DualShock, DualSense or Xbox controller the same way: 0 cross, 1 circle, 2 square, 3 triangle, 4 L1, 9 options, 12 to 15 the d-pad */
+const PAD={rest:.3,hit:.72,air:1,low:.3,tick:4,first:380,again:130},sticks=[0,1].map(()=>({out:true}));
 let padOn=0,held=[],go4=null,goAt=0;
 function pads(){if(document.hidden||!navigator.getGamepads)return null;let q;try{q=[...navigator.getGamepads()].filter(p=>p&&p.connected&&p.axes.length>1)}catch(e){return null}/* the one used last */return q.sort((a,b)=>b.timestamp-a.timestamp)[0]||null}
 /* what to do with each button during play. Same as a tap */
 function padTap(){if(ph=='card')proceed();else if(ph=='mile'){if(t>.6)onward()}else if(ph=='set')t=Math.max(t,wait-.35);else block(t)}
-function padSwing(x,y,ms){if(ph=='set'){t=Math.max(t,wait-.35);return}play(Math.atan2(x,-y),clamp((PAD.slow-ms)/(PAD.slow-PAD.fast)))}
+function padSwing(x,y,low){if(ph=='set'){t=Math.max(t,wait-.35);return}play(Math.atan2(x,-y),low?PAD.low:PAD.air)}
 /* the buttons and fields showing in the menu, and moving between them by where they are on the screen */
 const picks=()=>[...$('card').querySelectorAll('button,select,input')].filter(e=>!e.disabled&&e.offsetParent);
 /* the button to start on: the main one on the page if there is one, otherwise the first */
@@ -1446,7 +1446,7 @@ function padBack(){for(const i of ['setok','howok','frb','resume'])if($(i).offse
 function padTick(){const p=pads();if(!p)return;const now=performance.now(),ax=p.axes,std=p.mapping=='standard',two=std?[[ax[0],ax[1]],[ax[2],ax[3]]]:[[ax[0],ax[1]]],b0=p.buttons.map(q=>q.pressed),fresh=i=>b0[i]&&!held[i],used=b0.some((v,i)=>v&&!held[i])||two.some(([x,y])=>Math.hypot(x,y)>PAD.hit);
  if(used){if(!padOn){padOn=1;document.documentElement.classList.add('pad');wake()}touched()}
  const title=$('splash'),menuUp=!$('menu').hidden,live=!menuUp&&!paused&&!title;
- two.forEach(([x=0,y=0],i)=>{const s=sticks[i],m=Math.hypot(x,y);if(m<PAD.rest){s.at=now;s.out=false}else if(!s.out&&m>=PAD.hit){s.out=true;if(live)padSwing(x,y,now-s.at)}});
+ two.forEach(([x=0,y=0],i)=>{const s=sticks[i],m=Math.hypot(x,y);if(m<PAD.rest)s.out=false;else if(!s.out&&m>=PAD.hit){s.out=true;if(live)padSwing(x,y,b0[4])}});
  if(title){if(b0.some((v,i)=>v&&!held[i]))title.click()}
  else if(menuUp){
   const [x=0,y=0]=two[0],k=b0[12]||y<-.6?'up':b0[13]||y>.6?'down':b0[14]||x<-.6?'left':b0[15]||x>.6?'right':null;
@@ -1459,7 +1459,7 @@ function padTick(){const p=pads();if(!p)return;const now=performance.now(),ax=p.
  if(padOn&&!$('menu').hidden&&!$('splash')){const a=document.activeElement;if(!a||a==document.body||!a.offsetParent||!$('menu').contains(a))padHome()}}
 /* read more often than the screen is drawn, so the speed of a flick is measured properly */
 let padTimer=0;const padWatch=()=>{const any=!!pads();if(any&&!padTimer)padTimer=setInterval(padTick,PAD.tick);else if(!any&&padTimer&&!document.hidden){clearInterval(padTimer);padTimer=0;held=[];padOn=0;document.documentElement.classList.remove('pad')}};
-addEventListener('gamepadconnected',()=>{padWatch();if(!$('menu').hidden){$('fnote').textContent='Controller connected. Flick a stick to swing, and press Cross to block.';$('fnote').hidden=false}});
+addEventListener('gamepadconnected',()=>{padWatch();if(!$('menu').hidden){$('fnote').textContent='Controller connected. Flick a stick to swing, hold L1 to keep it on the ground, and press Cross to block.';$('fnote').hidden=false}});
 addEventListener('gamepaddisconnected',()=>{padWatch();if(!paused)$('pause').click()});
 for(const x of ['pointerdown','keydown'])addEventListener(x,()=>{if(padOn){padOn=0;document.documentElement.classList.remove('pad')}},true);
 
