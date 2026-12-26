@@ -1560,11 +1560,13 @@ function liveBall(c,n,s){const S=MP&&MP.S;if(!S||S.g!=M.live)return;S.inn[M.inn.
 /* ---- away from the game. The batter's own phone closes the innings after LIVE.away seconds without a touch. If the phones have lost each other, the other player can do it after as long ---- */
 let lastIn=Date.now();const touched=()=>{lastIn=Date.now()};for(const x of ['pointerdown','keydown'])addEventListener(x,touched,true);
 const myGo=()=>{const S=MP&&MP.S;return !!S&&MP.view!='room'&&!liveOver(S)&&(S.first==null?S.toss:liveBat(S,liveAt(S)))==MP.k};
+/* the clock starts afresh when it becomes this player's go. Until then he may have been watching for a long time without a touch */
+function newGo(){const S=MP.S,k=myGo()?S.g+' '+(S.first==null?'toss':liveAt(S)):'';if(k!=MP.go){MP.go=k;touched()}}
 const awayFor=()=>(Date.now()-lastIn)/1000,quietFor=()=>(MP.idle||0)+(Date.now()-MP.quiet)/1000;
 function timeUp(){const S=MP.S;if(S.first==null)S.first=1-MP.k;else S.inn[liveAt(S)].end='time';if(G){G=null;ph='idle';shot=res=null;note='';bits=[]}syncM();share();liveFlow()}
 function closeOut(){const S=MP.S;if(!S||liveOver(S)||myGo()||MP.up||quietFor()<LIVE.away)return;touched();if(S.first==null)S.first=MP.k;else S.inn[liveAt(S)].end='lost';syncM();share();liveFlow()}
 /* the line about time running out or a lost connection, over the game or at the top of the panel */
-function strip(){if(!MP)return;const S=MP.S,N=mateName(),left=s=>{s=Math.max(0,Math.ceil(LIVE.away-s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};let x='',go='';
+function strip(){if(!MP)return;newGo();const S=MP.S,N=mateName(),left=s=>{s=Math.max(0,Math.ceil(LIVE.away-s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};let x='',go='';
  if(!S||MP.view=='room'||liveOver(S)){if(MP.room&&!MP.up&&!MP.gone&&!MP.host)x='Lost contact with the host. Reconnecting\u2026'}
  else{const i=S.first==null?-1:liveAt(S);if(myGo()){if(awayFor()>LIVE.away/2)x='Still there? '+(i<0?N+' gets to bat first in ':'Your innings closes in ')+left(awayFor());else if(!MP.up)x=`Lost contact with ${N}. Reconnecting\u2026 You can carry on.`}
   else if(!MP.up){const q=quietFor();if(q<LIVE.away)x=`Lost contact with ${N}. Reconnecting\u2026 If they aren't back in ${left(q)}, you can go on without them.`;else{x=`${N} has been out of contact for 2 minutes. Keep waiting, or go on without them.`;go=i<0?'Bat first':i?'End the match':'Close their innings and bat'}}
@@ -1575,7 +1577,7 @@ $('lpb').onclick=()=>closeOut();
 async function awake(){const X=MP;try{const l=await navigator.wakeLock.request('screen');if(MP==X)X.lock=l;else l.release()}catch(e){}}
 let lastTick=0;function mpTick(){if(!MP)return;const n=Date.now(),gap=n-lastTick,X=MP,L=X.host?[...X.lines.values()]:X.line?[X.line]:[];
  /* this phone was asleep: time that passed here doesn't count against anyone */
- if(lastTick&&gap>4000){for(const l of L)l.seen=n;lastIn+=gap;X.quiet+=gap}lastTick=n;
+ if(lastTick&&gap>4000){for(const l of L)l.seen=n;lastIn+=gap;X.quiet+=gap}lastTick=n;newGo();
  for(const l of L){if(n-l.seen>(l.up?10000:20000))l.end();else l.say({t:'ping',idle:myGo()?Math.floor(awayFor()):0})}if(MP!=X)return;
  if(!X.gone){if(!X.br&&(X.host||!X.up)&&n>(X.again||0))X.host?listen():dial();else if(!X.host&&!X.up&&!X.line&&n-X.since>12000)X.lost()}if(MP!=X)return;
  if(myGo()&&awayFor()>=LIVE.away)return timeUp();if(myGo()&&Math.floor(awayFor())==LIVE.away/2)snd(660,.4,.25);strip()}
