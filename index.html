@@ -174,8 +174,8 @@ const FIELDS=[
 const CIRCLE=27.43,fromMid=(x,z)=>Math.hypot(x,z<0?z:z>20?z-20:0),isOut=p=>fromMid(p[0],p[1])>CIRCLE;
 /* the point s metres around the circle, moved o metres outwards */
 const ringPt=(s,o=0)=>{const A=Math.PI*CIRCLE,q=CIRCLE+o,at=(a,z)=>[Math.cos(a)*q,z+Math.sin(a)*q];return s<A?at(s/CIRCLE,20):s<A+20?[-q,20-(s-A)]:s<2*A+20?at((s-20)/CIRCLE,0):[q,s-2*A-20]},RING=2*Math.PI*CIRCLE+40;
-/* the most fielders allowed outside it, as [up to this over, how many]. Test matches, challenges and 10 over live matches have no limit */
-const LIMITS={t20:[[6,2],[20,5]],l5:[[1,2],[5,5]],l20:[[6,2],[20,5]],odi:[[10,2],[40,4],[50,5]]};
+/* the most fielders allowed outside it, as [up to this over, how many]. Test matches and challenges have no limit */
+const LIMITS={t20:[[6,2],[20,5]],l5:[[1,2],[5,5]],l10:[[3,2],[10,5]],l20:[[6,2],[20,5]],odi:[[10,2],[40,4],[50,5]]};
 /* the stage of the innings after b balls: {n which stage, cap the limit, start its first ball}, or null */
 function stage(f,b){const L=LIMITS[f];if(!L)return null;let n=L.findIndex(q=>b<q[0]*6);if(n<0)n=L.length-1;return {n,cap:L[n][1],start:n?L[n-1][0]*6:0}}
 /* no more than 5 fielders on the leg side, and 2 of them behind square */
