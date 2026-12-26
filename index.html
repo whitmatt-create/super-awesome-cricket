@@ -143,9 +143,9 @@ const rim=(x,z,o=0)=>Math.hypot(x/(GR.a+o),(z-GR.c)/(GR.b+o));
 const toRope=(a,q=GR)=>{const x=Math.sin(a)/q.a,z=Math.cos(a)/q.b,k=q.c/q.b,A=x*x+z*z;return (z*k+Math.sqrt(z*z*k*k+A*(1-k*k)))/A};
 /* the boundary counts from the inside edge of the painted line, LINE metres in from its middle, so a ball landing on the line or past it is a six */
 const LINE=-.35;
-/* the first level is the Easy from before the levels moved down one. It can't be picked now, but it keeps its place so that old matches and challenge links play exactly as they did.
+/* the first two levels are the Easy from before each time the levels got harder. They can't be picked now, but they keep their places so that old matches and challenge links play exactly as they did.
  fine: how wide the band for perfect timing is, for the message, the fireball and how far the ball carries. 1 unless given */
-const DIFFS=[{n:'Old Easy',ease:1.25,T:[1.05,1.3],ai:.86},{n:'Easy',ease:1.05,T:[.9,1.2],ai:1},{n:'Medium',ease:.88,T:[.7,1.02],ai:1.12},{n:'Hard',ease:.88,T:[.7,1.02],ai:1.12,fine:.63}],LEVELS=[1,2,3];
+const DIFFS=[{n:'Old Easy',ease:1.25,T:[1.05,1.3],ai:.86},{n:'Old Easy',ease:1.05,T:[.9,1.2],ai:1},{n:'Easy',ease:.88,T:[.7,1.02],ai:1.12},{n:'Medium',ease:.88,T:[.7,1.02],ai:1.12,fine:.63},{n:'Hard',ease:.74,T:[.7,1.02],ai:1.12,fine:.5}],LEVELS=[2,3,4];
 /* the eight teams. c: colours for shirt, trousers, trim and cap. p: a squad of 12 in batting order, as Name|letters. L bats left-handed, k keeps wicket, f w s bowls fast, swing or spin, a bowls with the left arm.
  Each squad needs one keeper and at least six bowlers, because one player at random misses each match. Surnames are different from team to team */
 const TEAMS=[
@@ -499,8 +499,8 @@ function liveTidy(S){const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<b;try{const
 /*END*/
 {
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),TAU=Math.PI*2;
-let W=0,H=0,bg,ov,save={sound:true,crowd:true,full:true,diff:1,seed:0,team:OLD,vs:-1,m:null};
-try{save={...save,...JSON.parse(localStorage.getItem('swipe-cricket')||'{}')}}catch(e){}
+let W=0,H=0,bg,ov,save={sound:true,crowd:true,full:true,diff:LEVELS[0],lv:0,seed:0,team:OLD,vs:-1,m:null};
+let had=false;try{const k=localStorage.getItem('swipe-cricket');save={...save,...JSON.parse(k||'{}')};had=!!k}catch(e){}
 /* effects: confetti, the title screen and other movement. On unless switched off in the menu. Some Android phones report 'remove animations' to every page, which used to hide them without saying why */
 let still=save.fx===false;document.documentElement.classList.toggle('still',still);
 let side=1,mate=1,rx=.5,bw={i:5,arm:'R',type:'fast',R:1,L:1};
@@ -789,7 +789,7 @@ function netBall(r,v){const c=shot.c,s=[c[0]*side,c[1],HIT];if(!r.nv){const q=r.
  const h=r.hitAt,u=Math.min(v,h),[a,b,k]=r.nv,fall=y=>Math.max(.05,y),e=[s[0]+a*u,fall(s[1]+b*u-4.9*u*u),s[2]+k*u];if(v<=h)return {x:e[0],y:e[1],z:e[2]};
  const w=v-h,m=1-Math.exp(-w*4);return {x:e[0]-Math.sign(e[0])*.3*m,y:fall(e[1]-4.9*w*w),z:e[2]+k*.05*m}}
 /* Easy level shows the timing bar from the nets during matches too */
-const easy=()=>!!(M&&M.d<=1&&!(G&&(G.nets||G.view)));
+const easy=()=>!!(M&&M.d<=LEVELS[0]&&!(G&&(G.nets||G.view)));
 /* the last ten swings on a line from early to late, newest brightest */
 const meterW=()=>WIDE?Math.min(W/UI-24,460):W-24;
 function meter(){panelled(drawMeter)}
@@ -1582,8 +1582,8 @@ $('inv').onclick=()=>save.inv&&invite(save.inv);
 /* ---------- live matches ----------
  Two phones, one batting at a time. The other sees every ball. The phones talk straight to each other over WebRTC, the way Super Awesome Golf does it: PeerJS's free public server only introduces them, and its relays help when they can't reach each other.
  MP: {host, code, token, k: 0 for the host or 1, room: {o, wear, d, gd, tod, p: the two players}, met: whether they have been in touch since the game was opened, S: the match (see liveNew), line, up: connected, view: 'room' while in the lobby, on: the screen now showing, key: what it was drawn for}
- VER: two phones only play together if this matches. Raise it when the messages, the teams or the grounds change */
-const VER=2,NET={broker:'wss://0.peerjs.com/peerjs?key=peerjs&version=1.5.5',name:'super-awesome-cricket-',ice:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]},
+ VER: two phones only play together if this matches. Raise it when the messages, the teams, the grounds or the levels change */
+const VER=3,NET={broker:'wss://0.peerjs.com/peerjs?key=peerjs&version=1.5.5',name:'super-awesome-cricket-',ice:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]},
  uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),v=>(v%36).toString(36)).join(''),gameCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(4)),v=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[v%32]).join(''),codeOf=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4),
  el=(t,x,k)=>{const e=document.createElement(t);if(x!=null)e.append(x);if(k)e.className=k;return e};
 if(!save.id)save.id=uid();
@@ -1608,7 +1608,7 @@ function peerLine(post,open,hear,gone){let id='dc_'+uid();const send=(t,q)=>post
 /* ---- the host's side ---- */
 const quietNow=()=>{if(G){G=null;ph='idle';shot=res=null;note=''}settle()};
 function hostGame(old){quietNow();opening(old);MP={met:!old||!old.M&&old.met!==false,M:old&&old.M,host:true,k:0,code:old?old.code:gameCode(),token:old?old.token:uid(),lines:new Map(),line:null,up:false,ready:false,S:old?old.S:null,view:old&&old.S?'':'room',
-  room:old?old.room:{o:5,wear:1,d:Math.max(1,save.diff),gd:save.gd||0,tod:timeOf('t20'),p:[{n:save.name||'Host',tm:save.team}]}};MP.quiet=Date.now();touched();awake();listen();keep();liveFlow()}
+  room:old?old.room:{o:5,wear:1,d:save.diff,gd:save.gd||0,tod:timeOf('t20'),p:[{n:save.name||'Host',tm:save.team}]}};MP.quiet=Date.now();touched();awake();listen();keep();liveFlow()}
 function listen(){const X=MP;let br;try{br=broker(NET.name+X.code,X.token,(type,src,p)=>{if(MP!=X||X.br!=br)return;
   if(type=='READY'){X.ready=true;return changed()}
   if(type=='SHUT'||type=='ERROR'||type=='ID-TAKEN'){X.br=null;X.ready=false;X.again=Date.now()+3000;if(type=='ID-TAKEN'&&!X.S&&!X.room.p[1]){X.code=gameCode();X.again=0;keep()}return changed()}
@@ -1847,7 +1847,7 @@ $('dec').onclick=()=>sure($('dec'),'Tap again to declare',()=>{G.dec=true;finish
 /* a match keeps the level it began on. Tournament matches and challenges can't change it at all, and any other match has to start again */
 const playing=()=>M&&M.ph!='done'?M:null,locked=()=>{const q=playing();return !!(q&&(q.cup||q.ch||q.live))},diffLab=()=>DIFFS[playing()?M.d:save.diff].n+(locked()?' level, locked':' level');
 $('diff').onclick=()=>{const q=playing(),say=x=>{$('fnote').textContent=x;$('fnote').hidden=false;$('fnote').scrollIntoView({block:'nearest'})};
- if(!q){save.diff=save.diff%3+1;$('diff').textContent=diffLab();keep();if(save.cup&&save.cup.won==null)say('This is for your other matches. Your tournament stays on '+DIFFS[save.cup.d].n+'.');return}
+ if(!q){save.diff=LEVELS[(LEVELS.indexOf(save.diff)+1)%LEVELS.length];$('diff').textContent=diffLab();keep();if(save.cup&&save.cup.won==null)say('This is for your other matches. Your tournament stays on '+DIFFS[save.cup.d].n+'.');return}
  if(locked())return say(q.cup?'Your tournament stays on '+DIFFS[q.d].n+' level, which was set when the draw was made.':'This '+(q.live?'live match':'challenge')+' stays on '+DIFFS[q.d].n+' level, so you and your friend get the same game.');
  const begun=q.inn.some(x=>x.b),back=()=>{if(G&&!G.nets)go();else menu()};panel('Change the level?',`This ${FMT[q.f].n} is on ${DIFFS[q.d].n} level. To change it, the match has to start again${begun?', and you will lose your score so far':''}.`,[['Keep playing on '+DIFFS[q.d].n,back],...DIFFS.map((x,i)=>[i,x.n]).filter(([i])=>i!=q.d&&LEVELS.includes(i)).map(([i,n])=>['Restart on '+n,()=>{save.diff=i;q.tm==null?newMatch(q.f):startMatch(q.f,q.tm,q.opp,{gd:q.gd||0,tod:q.tod||'day',...(q.f=='test'?{len:q.len||'full',wear:!!q.wear}:{})})},1])])};
 $('pause').onclick=()=>{if(!paused&&G&&G.view)return viewOnly(0);if(!paused){/* a ball already hit counts, so a challenge can't be replayed by pausing */if((inCh()||M&&M.live)&&shot)for(let i=0;i<2000&&['fly','hit','field','edge','head'].includes(ph);i++)step(.02);if((ph=='over'||ph=='mile'||ph=='card')&&end())return;settle();menu('Paused')}};
@@ -1856,7 +1856,7 @@ const crlab=()=>{$('crowd').textContent=save.crowd?'Crowd on':'Crowd off'};$('cr
 const fxlab=()=>$('fx').textContent=still?'Effects off':'Effects on: confetti and movement';$('fx').onclick=()=>{still=!still;save.fx=!still;document.documentElement.classList.toggle('still',still);if(still)bits=[];fxlab();keep()};fxlab();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){settle(.05);crowdTick()}if(document.hidden&&!paused&&!(G&&G.view))$('pause').onclick()});
 const ro=new ResizeObserver(size);ro.observe(cv);size();
-{const m=save.m;if(m&&FMT[m.f]&&DIFFS[m.d]&&Array.isArray(m.inn))M=m;if(!GROUNDS[save.gd])save.gd=0;if(!LEVELS.includes(save.diff))save.diff=1;if(!TEAMS[save.team-OLD])save.team=OLD;if(save.vs!=-1&&!TEAMS[save.vs-OLD])save.vs=-1;delete save.comm;delete save.hand;crlab();if(!save.seed)save.seed=100+Math.floor(Math.random()*1e5);delete save.game;delete save.open;if(save.cup&&!(Array.isArray(save.cup.x)&&TEAMS[save.cup.tm-OLD]&&(save.cup.won!=null||cupMine(save.cup))))save.cup=null}
+{const m=save.m;if(m&&FMT[m.f]&&DIFFS[m.d]&&Array.isArray(m.inn))M=m;if(!GROUNDS[save.gd])save.gd=0;/* lv: 1 once a choice saved before the levels moved along one has moved with them, so Hard stays Hard */if(!save.lv){save.lv=1;if(had)save.diff++}if(!LEVELS.includes(save.diff))save.diff=LEVELS[0];if(!TEAMS[save.team-OLD])save.team=OLD;if(save.vs!=-1&&!TEAMS[save.vs-OLD])save.vs=-1;delete save.comm;delete save.hand;crlab();if(!save.seed)save.seed=100+Math.floor(Math.random()*1e5);delete save.game;delete save.open;if(save.cup&&!(Array.isArray(save.cup.x)&&TEAMS[save.cup.tm-OLD]&&(save.cup.won!=null||cupMine(save.cup))))save.cup=null}
 /* the title screen goes by itself after a moment, or straight away with a tap */
 {const x=$('splash'),off=()=>{x.classList.add('off');setTimeout(()=>x.remove(),400)},n=setTimeout(off,4300);x.onclick=()=>{clearTimeout(n);wake();off()}}
 if(M&&M.live&&(M.ph=='done'||!save.mp||!save.mp.S||save.mp.S.g!=M.live||!fresh(save.mp))){save.mp=null;M=save.hold||null;save.hold=null}

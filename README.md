@@ -26,7 +26,9 @@ On a keyboard, the arrow keys swing, Shift keeps the ball down and space blocks.
 
 ## Levels
 
-Easy, Medium and Hard. Hard is Medium with a narrower band for perfect timing (`fine` in `DIFFS`), which also makes sixes harder. The first entry in `DIFFS` is an older, easier level that can't be picked now. It stays so that old matches and challenge links keep working, so don't remove it.
+Easy, Medium and Hard. Medium is Easy with a narrower band for perfect timing (`fine` in `DIFFS`), which also makes sixes harder. Hard narrows that band again, and the whole timing window (`ease`) with it, for blocks as well as shots. The bowling and the computer's batting are the same on all three.
+
+The levels have moved along one twice, so the first two entries in `DIFFS` are older, easier levels that can't be picked now. They stay so that old matches and challenge links keep working, so don't remove them. A level that was already chosen keeps its name (`save.lv`).
 
 A match keeps the level it began on. Changing the level during a match offers to start it again. Tournament matches and challenges are locked.
 
@@ -81,7 +83,7 @@ A live Test follows the same rules as one against the computer (`liveCore` puts 
 
 A batter who doesn't touch the screen for 2 minutes (`LIVE.away`) has the innings closed where it is, after a warning for the last minute. The other player still gets to bat, or wins if it was the chase. If the phones lose each other, the batter can carry on and it catches up later. After 2 minutes without contact the other player can go on without them, or keep waiting. A phone that drops out keeps trying, and a closed page can rejoin with **Resume live match**, for 2 hours in a short match and 30 days in a Test (`LIVE.keep`). Leaving a match gives it to the other player.
 
-The connection works as in Super Awesome Golf: the phones talk to each other directly over WebRTC (`peerLine`), and PeerJS's free public server introduces them (`broker`). The addresses are in `NET`. That service has no guarantee, and its relays may not be running, so some pairs of devices can't connect: behind a VPN or a strict firewall, or on the same Wi-Fi when the router keeps its devices apart. Moving one to mobile data gets round that last one. `blocked` words the advice, and knows it is the same network when both phones have the same public address. A guest keeps looking for 20 seconds when the host can't be found, and the messages say how far the connection got. Raise `VER` when the messages, teams or grounds change, because two phones only play together if it matches.
+The connection works as in Super Awesome Golf: the phones talk to each other directly over WebRTC (`peerLine`), and PeerJS's free public server introduces them (`broker`). The addresses are in `NET`. That service has no guarantee, and its relays may not be running, so some pairs of devices can't connect: behind a VPN or a strict firewall, or on the same Wi-Fi when the router keeps its devices apart. Moving one to mobile data gets round that last one. `blocked` words the advice, and knows it is the same network when both phones have the same public address. A guest keeps looking for 20 seconds when the host can't be found, and the messages say how far the connection got. Raise `VER` when the messages, teams, grounds or levels change, because two phones only play together if it matches.
 
 A normal match in progress is put aside (`save.hold`) and comes back afterwards. Live matches don't count in player stats.
 
