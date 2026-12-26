@@ -1,6 +1,6 @@
 # Super Awesome Cricket
 
-A batting-only cricket game for phones. It is one HTML page with no build step or game library.
+A batting-only cricket game for phones, which also plays on a computer. It is one HTML page with no build step or game library.
 
 Swipe as the ball reaches you:
 
@@ -13,6 +13,14 @@ Tap to block. A block rarely scores but is the safest way to keep your wicket.
 Each batter gets their eye in by spending time at the crease. Every ball survived counts, including blocks, leaves and singles, and well timed shots, fours and sixes add extra. The bar at the top left shows how set they are. A full bar makes the timing window 30% wider and the perfect timing window 50% wider. A scrappy shot or a miss sets it back slightly, by less than one safe ball earns. A new batter starts from nothing. The numbers are in `EYE` in index.html.
 
 Two boundaries in a row with your eye in set a batter on fire for his next six balls. Before his eye is in, two in a row have a 5% chance of getting it in straight away, including a 1% chance of setting him on fire too. Shots carry further, sixes land deeper and ground shots are quicker. The numbers are in `HOT`.
+
+## Computers and controllers
+
+On a window wider than it is tall, and at least 480 pixels high, the game fills the whole window (`WIDE`) and the score, batters and bowler share one line along the top. The camera shows the same height as on a phone and more to each side. `UI` makes the panels and words bigger on tall windows. Phones and upright tablets keep the original layout. The same rule is in the style sheet and in `wideQ`, so change both together.
+
+A controller such as a DualShock works through the browser's Gamepad API (`padTick`). Flicking either stick out from the middle is a swipe: the direction aims, and the time from `PAD.rest` to `PAD.hit` sets the power. Cross blocks and starts the next over, triangle or square opens the scorecard after an over, and Options opens the menu. In menus the left stick or d-pad moves, Cross presses, Circle goes back and the right stick scrolls. Unplugging it pauses the game. Browsers only show a controller to the page after one of its buttons is pressed, and only allow full screen and sound after a click, tap or key press.
+
+On a keyboard, the arrow keys swing, Shift keeps the ball down and space blocks.
 
 ## Levels
 

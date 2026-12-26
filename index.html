@@ -69,7 +69,7 @@ p{margin:0}
 #bars{display:flex;align-items:flex-end;gap:2px;height:90px;margin-top:10px;border-bottom:2px solid #24594a}
 #bars i{flex:1;background:var(--sun);border-radius:2px 2px 0 0}
 #bars i.w{background:var(--hot)}
-#set,#how{display:grid;gap:12px}#how h2{font:700 18px Barlow,system-ui,sans-serif;color:var(--sun);margin:4px 0 -6px}#how ul{margin:0;padding-left:20px;display:grid;gap:7px;line-height:1.35}#how label{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700}#how input{width:22px;height:22px;accent-color:var(--sun)}
+#set,#how,#howpc{display:grid;gap:12px}#how h2{font:700 18px Barlow,system-ui,sans-serif;color:var(--sun);margin:4px 0 -6px}#how ul{margin:0;padding-left:20px;display:grid;gap:7px;line-height:1.35}#how label{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700}#how input{width:22px;height:22px;accent-color:var(--sun)}
 #row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 /* title screen: the three words land one after another, then the ball smacks into the last one */
 #splash{position:absolute;inset:0;z-index:9;overflow:hidden;display:grid;place-items:center;background:#1c6b45;cursor:pointer;container-type:size;transition:opacity .35s,transform .35s}
@@ -86,6 +86,15 @@ p{margin:0}
 @keyframes spin{to{transform:rotate(1turn)}}@keyframes land{0%{opacity:0;transform:scale(3.2)}60%{opacity:1}100%{transform:none}}@keyframes smack{0%{opacity:0;transform:translate(90cqw,-60cqh) scale(3)}10%{opacity:1}100%{transform:none}}
 @keyframes jolt{0%,100%{transform:rotate(-6deg)}25%{transform:rotate(-3deg) translate(-3cqw,1.5cqw) scale(1.05)}60%{transform:rotate(-7.5deg) translate(1.5cqw,-1cqw)}}
 .still #splash *,.still #splash .rays{animation:none!important}
+/* a computer or TV: the game fills the window, and the score, batters and bowler share one line along the top. WIDE in the script uses the same rule */
+@media (min-aspect-ratio:11/10) and (min-height:480px){
+main{max-width:none}
+header{display:flex;gap:6px 28px;padding:6px 16px;min-height:58px}#need{flex:1 1 auto}#pair{display:flex;gap:24px;flex:0 1 auto}#ball{flex:0 1 auto}#pause{order:1;flex:none}#pair:empty,#ball:empty{display:none}
+}
+@media (min-aspect-ratio:11/10) and (min-height:480px) and (max-width:1100px){#ball i{display:none}header{gap:6px 18px}}
+@media (min-aspect-ratio:11/10) and (min-height:850px){#score{font-size:46px}#need,#pair,#ball{font-size:20px;line-height:28px;height:28px}#ball i{font-size:21px}#pair div:nth-child(n){line-height:28px}#card,#board{zoom:1.25}#lv{font-size:20px;max-width:640px}}
+/* the button a controller is on */
+.pad #menu :is(button,select,input):focus{outline:4px solid var(--sun);outline-offset:2px}
 </style></head><body>
 <main>
 <header><div id="score">0/0</div><div id="need" aria-live="polite">Pick a match to start</div><button id="pause" class="quiet">Menu</button><div id="pair"></div><div id="ball"></div></header>
@@ -104,6 +113,7 @@ p{margin:0}
 <div id="how" hidden><h2>Batting</h2><ul><li><b>Swipe</b> as the ball reaches you</li><li><b>Aim:</b> up is straight, down is behind you, left and right are square</li><li><b>Quick flick:</b> hits it in the air</li><li><b>Slower swipe:</b> keeps it on the ground</li><li><b>Tap:</b> blocks</li></ul>
 <h2>Pick your shot</h2><ul><li><b>Short ball:</b> hit it left, right or behind you</li><li><b>Full ball:</b> drive it straight</li></ul>
 <h2>Build your innings</h2><ul><li><b>Eye in:</b> time at the crease makes timing easier</li><li><b>On Fire:</b> with your eye in, two boundaries in a row mean six balls of bigger hits</li></ul>
+<div id="howpc" hidden><h2>On a computer</h2><ul><li><b>Controller:</b> flick either stick to swing, the same way as a swipe. Push it slowly to keep the ball on the ground</li><li><b>Cross</b> blocks, and starts the next over. <b>Options</b> opens the menu</li><li><b>Mouse:</b> hold the button and drag to swing, or click to block</li><li><b>Keyboard:</b> arrow keys to swing, with Shift to keep it down, and space to block</li></ul></div>
 <label><input type="checkbox" id="nohow"> Don't show this again</label><button id="howok">Got it</button></div>
 <div id="set" hidden><button id="snd" class="quiet">Sound on</button><button id="crowd" class="quiet">Crowd on</button><button id="fx" class="quiet">Effects on</button><button id="full" class="quiet">Go full screen</button><button id="setok">Done</button></div>
 <div id="home"><button id="resume" hidden>Resume innings</button><button id="cont" hidden></button><button id="dec" class="quiet" hidden>Declare innings</button>
@@ -653,7 +663,11 @@ function paintRing(put,w,ds,k){for(let s=0,i=0;s<RING;s+=ds,i++)for(let j=0;j<k;
 function mapRing(put,w){g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=w;g.beginPath();for(let i=0;i<60;i++){const q=put(...ringPt(i/60*RING));i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])}g.closePath();g.stroke()}
 /* the same noise as see-through light and dark flecks, for the overhead view */
 let FLECK;function fleck(){if(FLECK)return FLECK;const o=document.createElement('canvas');o.width=o.height=TN;const c=o.getContext('2d'),m=c.createImageData(TN,TN);for(let i=0;i<TN*TN;i++){const v=NOISE[i],l=v>0;m.data.set(l?[206,226,120,Math.min(90,v*62)]:[14,58,16,Math.min(110,-v*78)],i*4)}c.putImageData(m,0,0);return FLECK=o}
-function size(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);if(!r.width||!r.height)return;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(cv.width/W,0,0,cv.height/H,0,0);
+/* WIDE: the window is the shape of a computer or TV screen. UI: how much bigger the panels and words drawn over the game are on a tall window. Always 1 on a phone. PIX: the most pixels drawn, so a 4K screen doesn't slow the game down */
+const wideQ=matchMedia('(min-aspect-ratio:11/10) and (min-height:480px)'),PIX=4e6;let WIDE=false,UI=1;
+/* draws a panel at that size. fn gets the width of the screen in the panel's own units */
+const panelled=fn=>{g.save();g.scale(UI,UI);fn(W/UI);g.restore()};
+function size(){const r=cv.getBoundingClientRect();if(!r.width||!r.height)return;W=r.width;H=r.height;const d=Math.min(devicePixelRatio||1,2,Math.sqrt(PIX/(W*H)));WIDE=wideQ.matches;UI=WIDE?clamp(H/620,1,1.7):1;cv.width=W*d;cv.height=H*d;g.setTransform(cv.width/W,0,0,cv.height/H,0,0);
  REV.f=clamp(4.3*W/H,1.5,2.6);REV.near=REV.h*REV.f/(1-REV.hz);REV.x=.55;REV.fk=(REV.x-.4)*H*REV.f/17;paint()}
 /* light: only the light has changed, so the grass and the view from above are kept */
 function paint(light){if(!light){lawns={};ov=null}bg=scene();bg2=bg3=null;clearTimeout(bgt);bgt=setTimeout(()=>bg2=bg2||reverse(),500);ov=ov||stadium()}
@@ -736,7 +750,7 @@ const scene=()=>layer(c=>{const hz=H*V.hz,back=V.s<0,by=P(0,0,back?GR.c-GR.b:GR.
 /* ---------- the practice nets ---------- */
 /* in metres. x: how far each side net is from the middle, y: roof, a and z: where the netting starts and ends, back: the net behind the batter */
 const CAGE={x:1.95,y:4.2,a:-3.6,z:21.6,back:-3};
-const netScene=()=>layer(c=>{const hz=H*V.hz,N=CAGE,line=(a,b,w,col)=>{const p=P(...a),q=P(...b);c.lineWidth=w;c.strokeStyle=col;c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(q[0],q[1]);c.stroke()},
+const netScene=()=>layer(c=>{const hz=H*V.hz,N=WIDE?{...CAGE,a:-5.5}:CAGE,/* a wide screen sees further back along the nets */line=(a,b,w,col)=>{const p=P(...a),q=P(...b);c.lineWidth=w;c.strokeStyle=col;c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(q[0],q[1]);c.stroke()},
   quad=(q,col)=>poly(c,q.map(v=>P(...v)),col);let n=31;const rand=()=>(n=n*16807%2147483647)/2147483647;
   let k=c.createLinearGradient(0,0,0,hz);k.addColorStop(0,'#4aa9da');k.addColorStop(1,'#d3eef2');c.fillStyle=k;c.fillRect(0,0,W,H);
   /* gum trees along the boundary, a clubhouse and a white fence */
@@ -771,7 +785,9 @@ function netBall(r,v){const c=shot.c,s=[c[0]*side,c[1],HIT];if(!r.nv){const q=r.
 /* Easy level shows the timing bar from the nets during matches too */
 const easy=()=>!!(M&&M.d<=1&&!(G&&G.nets));
 /* the last ten swings on a line from early to late, newest brightest */
-function meter(){const E=G.errs||[],x=12,w=W-24,y=12,X=e=>x+w/2+clamp(e/.2,-1,1)*(w/2-14),z=(a,col)=>rr(g,X(-a),y+27,X(a)-X(-a),14,3,col);g.globalAlpha=.9;rr(g,x,y,w,50,9,'#12382c');g.globalAlpha=1;
+const meterW=()=>WIDE?Math.min(W/UI-24,460):W-24;
+function meter(){panelled(drawMeter)}
+function drawMeter(sw){const E=G.errs||[],w=meterW(),x=(sw-w)/2,y=12,X=e=>x+w/2+clamp(e/.2,-1,1)*(w/2-14),z=(a,col)=>rr(g,X(-a),y+27,X(a)-X(-a),14,3,col);g.globalAlpha=.9;rr(g,x,y,w,50,9,'#12382c');g.globalAlpha=1;
  g.font='700 15px Barlow,sans-serif';g.fillStyle='#fff';g.textAlign='left';g.fillText('Early',x+12,y+18);g.textAlign='right';g.fillText('Late',x+w-12,y+18);g.textAlign='center';g.fillStyle='#ffd84d';g.fillText('Perfect',x+w/2,y+18);
  z(.2,'#24594a');z(.09,'#3f8f73');z(.035,'#ffd84d');E.forEach((e,i)=>{const l=i==E.length-1;g.globalAlpha=l?1:.25+.4*i/E.length;oval(g,X(e),y+34,l?8:4.5,l?8:4.5,'#12382c');oval(g,X(e),y+34,l?6:3.5,l?6:3.5,l?'#ff6b4a':'#fff')});g.globalAlpha=1}
 
@@ -1109,7 +1125,7 @@ const mine=k=>side0()||G?ours()[k%11]:null,yours=j=>{if(!side0())return null;con
  batMood=()=>ph=='run'||ph=='fly'?3:ph=='over'&&react?react.mood:0,bowlMood=()=>ph=='over'&&react?({1:2,2:1})[react.mood]||0:ph=='run'||ph=='fly'?3:0;
 /* the batter's face, close up in the corner, when something happens. react: {x player, mood, side} */
 let react=null;
-function badge(){if(!react||!FIG.on)return;const R0=Math.min(58,W*.155),x=R0+12,y=H-R0-34,u=still?1:ease(clamp(t/.18)),q=react.mood==2?0:Math.abs(Math.sin(t*9))*.02;g.save();g.translate(x,y);g.scale(u,u);g.translate(-x,-y);oval(g,x,y,R0+4,R0+4,'#0c2b21');oval(g,x,y,R0,R0,react.mood==2?'#d9583c':react.mood==4?'#7fd3e6':'#ffd84d');g.beginPath();g.arc(x,y,R0,0,TAU);g.clip();
+function badge(){if(!react||!FIG.on)return;const R0=Math.min(58*UI,W*.155),x=R0+12,y=H-R0-34,u=still?1:ease(clamp(t/.18)),q=react.mood==2?0:Math.abs(Math.sin(t*9))*.02;g.save();g.translate(x,y);g.scale(u,u);g.translate(-x,-y);oval(g,x,y,R0+4,R0+4,'#0c2b21');oval(g,x,y,R0,R0,react.mood==2?'#d9583c':react.mood==4?'#7fd3e6':'#ffd84d');g.beginPath();g.arc(x,y,R0,0,TAU);g.clip();
  const D=4,f=R0/.27,o=V;V={s:-1,o:D,f:f*D/H,h:1.72,hz:(y-R0*.02)/H,near:1,x:0,fk:(W/2-x)/1};V.fk=-(x-W/2);const by=still?0:q;man([0,0],{...STAND,yaw:YK,roll:react.mood==2?.05:0,hip:[0,.92+by,0],chest:[0,1.4+by,0],head:[0,1.7+by,.02],F:[-.12,0,0],B:[.12,0,0],L:[-.26,.9,0],R:[.26,.9,0]},{...as(batKit(),react.x,react.mood),thin:1},0,1,YK-.18,0);try{FIG.flush()}finally{V=o}g.restore();
  g.font='700 15px Barlow,sans-serif';const n=react.x.d,w=g.measureText(n).width+20;rr(g,x-w/2,y+R0-8,w,24,12,'#0c2b21');g.fillStyle='#fff';g.textAlign='center';g.fillText(n,x,y+R0+9)}
 /* everyone else you can see from behind the stumps, furthest first */
@@ -1187,7 +1203,7 @@ function fieldView(){const over=ph=='over',v=over?playEnd(res)+(res.runs>=4?t:0)
  oval(g,bp[0]+p[2]*K*.12,bp[1],K*.5,K*.36,'rgba(15,40,10,.45)');const r=K*.52+p[2]*.3,by=bp[1]-p[2]*K*.9;
  if(res.fire&&v<=res.tf+.02){const q=[];for(let j=Math.max(0,i-16);j<=i;j++){const h=res.path[j],o=O(h[0],h[1]);q.push([o[0],o[1]-h[2]*K*.9,K*.55+h[2]*.3])}comet(q,res.loft)}else{sphere(bp[0],by,r)}
  /* whole ground in the corner */
- const m=Math.min(46,W*.12),mx=W-m-10,my=H-m-14,R=Math.max(GR.a,GR.b),put=(x,z)=>[mx+x/R*m*.94,my-(z-GR.c)/R*m*.94];g.globalAlpha=.85;oval(g,mx,my,m*(.06+.94*GR.a/R),m*(.06+.94*GR.b/R),'#12382c');g.globalAlpha=1;mapRing(put,1);g.fillStyle='#e8d09a';const a=put(-1.6,21);g.fillRect(a[0],a[1],3.2/R*m,22/R*m);res.all.forEach((f,j)=>{const q=put(...fieldPos(res,j,v));oval(g,q[0],q[1],2.4,2.4,'#ffd84d')});const e=put(p[0],p[1]);oval(g,e[0],e[1],3.4,3.4,'#ff6b4a')}
+ const m=Math.min(46*UI,W*.12),mx=W-m-10,my=H-m-14,R=Math.max(GR.a,GR.b),put=(x,z)=>[mx+x/R*m*.94,my-(z-GR.c)/R*m*.94];g.globalAlpha=.85;oval(g,mx,my,m*(.06+.94*GR.a/R),m*(.06+.94*GR.b/R),'#12382c');g.globalAlpha=1;mapRing(put,1);g.fillStyle='#e8d09a';const a=put(-1.6,21);g.fillRect(a[0],a[1],3.2/R*m,22/R*m);res.all.forEach((f,j)=>{const q=put(...fieldPos(res,j,v));oval(g,q[0],q[1],2.4*UI,2.4*UI,'#ffd84d')});const e=put(p[0],p[1]);oval(g,e[0],e[1],3.4*UI,3.4*UI,'#ff6b4a')}
 
 /* perfectly timed shots: a burning ball with a comet tail. pts: screen points [x, y, radius], oldest first, ball last */
 function comet(pts,air){const n=pts.length,e=pts[n-1];if(n<2)return;const C=air?['235,20,15','255,62,22','255,196,90']:['190,225,255','235,246,255','255,255,255'],now=performance.now()/60;
@@ -1201,15 +1217,16 @@ const RED=['#d9213b','#ff8d9a',''],WHITE=['#f6f6f1','#ffffff','#2b3a35'],PINK=['
 function sphere(x,y,r){const [c,s,e]=ballCol();if(e)oval(g,x,y,r+Math.max(.9,r*.14),r+Math.max(.9,r*.14),e);oval(g,x,y,r,r,c);oval(g,x-r*.3,y-r*.3,r*.35,r*.35,s)}
 function drawBall(p){const q=P(p.x,p.y,p.z),s=P(p.x,0,p.z);oval(g,s[0],s[1],s[2]*.09,s[2]*.03,'rgba(60,40,10,.45)');const r=Math.max(3.2,q[2]*.062);sphere(q[0],q[1],r)}
 function mini(){/* large and central while the field is set, then shrinks into the corner */
- const R=Math.max(GR.a,GR.b),u=ph!='set'?0:still?1:Math.min(1,Math.max(0,(wait-t)/.35)),mix=(a,b)=>a+(b-a)*u,r0=Math.min(42,W*.11),r=mix(r0,Math.min(W*.42,H*.27)),x=mix(W-r0-10,W/2),y=mix(H*.28+r0*1.5,H*.5),dot=Math.max(2.4,r*.042);
+ const R=Math.max(GR.a,GR.b),u=ph!='set'?0:still?1:Math.min(1,Math.max(0,(wait-t)/.35)),mix=(a,b)=>a+(b-a)*u,r0=Math.min(42*UI,W*.11),r=mix(r0,Math.min(W*.42,H*.27)),x=mix(W-r0-10,W/2),y=mix(H*.28+r0*1.5,H*.5),dot=Math.max(2.4,r*.042);
  g.globalAlpha=.88;oval(g,x,y,r*(.1+.9*GR.a/R),r*(.1+.9*GR.b/R),'#12382c');g.globalAlpha=1;mapRing((X,Z)=>[x+X/R*r*.9,y-(Z-8)/R*r*.85],u?2:1);g.fillStyle='#e8d09a';g.fillRect(x-r*.035,y-r*.17,r*.07,r*.32);for(const f of field)oval(g,x+f[0]/R*r*.9,y-(f[1]-8)/R*r*.85,f[2]?dot*1.5:dot,f[2]?dot*1.5:dot,f[2]?'#ff6b4a':'#ffd84d');
  /* the powerplay limit, under the map */
- const S=G&&M&&stage(M.f,G.b);if(!S||ph=='over')return;const big=u>.5,tx=big?(S.n?'Up to ':'Powerplay: only ')+S.cap+' outside the circle':S.n?'':'Powerplay';if(!tx)return;g.font=`700 ${big?16:12}px Barlow,sans-serif`;const w=g.measureText(tx).width+(big?24:14),h=big?28:20,X=Math.min(x,W-w/2-6),Y=y+r+(big?10:5);rr(g,X-w/2,Y,w,h,h/2,S.n?'#12382c':'#ffd84d');g.fillStyle=S.n?'#fff':'#12382c';g.textAlign='center';g.fillText(tx,X,Y+h/2+(big?5.5:4))}
+ const S=G&&M&&stage(M.f,G.b);if(!S||ph=='over')return;const big=u>.5,tx=big?(S.n?'Up to ':'Powerplay: only ')+S.cap+' outside the circle':S.n?'':'Powerplay';if(!tx)return;g.font=`700 ${(big?16:12)*UI}px Barlow,sans-serif`;const w=g.measureText(tx).width+(big?24:14)*UI,h=(big?28:20)*UI,X=Math.min(x,W-w/2-6),Y=y+r+(big?10:5);rr(g,X-w/2,Y,w,h,h/2,S.n?'#12382c':'#ffd84d');g.fillStyle=S.n?'#fff':'#12382c';g.textAlign='center';g.fillText(tx,X,Y+h/2+(big?5.5:4)*UI)}
 /* how well set the batter on strike is */
-function eyeBar(y0=12){if(!G||!G.at)return;const hb=hot(),v=hb?hb/HOT.balls:eye(),full=v>=1||hb,x=12,w=138,y=y0+24;if(hb)flames(x,y0,w);g.globalAlpha=.88;rr(g,x,y0,w,62,9,hb?'#3a1a10':'#12382c');g.globalAlpha=1;g.font='700 14px Barlow,sans-serif';g.textAlign='left';g.fillStyle='#fff';g.fillText(ours()[G.at[0]%11].d,x+10,y0+18,w-20);g.fillStyle=hb?'#ff9a3d':full?'#ffd84d':'#fff';g.fillText(hb?'On fire: '+plural(hb,'ball'):full?'Eye in':'Getting set',x+10,y+17);rr(g,x+10,y+24,w-20,6,3,'#24594a');if(v>.03)rr(g,x+10,y+24,(w-20)*v,6,3,hb?'#ff6b2b':full?'#ffd84d':'#7fd3e6')}
+function eyeBar(y0){if(G&&G.at)panelled(()=>drawEye(y0))}
+function drawEye(y0){const hb=hot(),v=hb?hb/HOT.balls:eye(),full=v>=1||hb,x=12,w=138,y=y0+24;if(hb)flames(x,y0,w);g.globalAlpha=.88;rr(g,x,y0,w,62,9,hb?'#3a1a10':'#12382c');g.globalAlpha=1;g.font='700 14px Barlow,sans-serif';g.textAlign='left';g.fillStyle='#fff';g.fillText(ours()[G.at[0]%11].d,x+10,y0+18,w-20);g.fillStyle=hb?'#ff9a3d':full?'#ffd84d':'#fff';g.fillText(hb?'On fire: '+plural(hb,'ball'):full?'Eye in':'Getting set',x+10,y+17);rr(g,x+10,y+24,w-20,6,3,'#24594a');if(v>.03)rr(g,x+10,y+24,(w-20)*v,6,3,hb?'#ff6b2b':full?'#ffd84d':'#7fd3e6')}
 /* licks of flame along the top of the panel, behind it */
 function flames(x,y,w){const n=still?0:performance.now()/130;for(const [c,k,o] of [['#ff5a1f',1,0],['#ffb52e',.62,1.7]])for(let i=0;i<9;i++){const a=x+8+i*(w-16)/8,h=(9+4*Math.sin(n+i*2.1+o))*k,b=9*k+2,z=3*Math.sin(n*.8+i*1.3);g.fillStyle=c;for(const [m,q] of [[y+3,-1]]){g.beginPath();g.moveTo(a-b,m);g.quadraticCurveTo(a-b*.6,m+q*h*.5,a+z,m+q*h);g.quadraticCurveTo(a+b*.6,m+q*h*.5,a+b,m);g.closePath();g.fill()}}}
-function words(big,small,y){g.textAlign='center';g.lineJoin='round';g.font="800 54px 'Barlow Condensed',Impact,sans-serif";g.lineWidth=9;g.strokeStyle='#12382c';const fit=W-20;g.strokeText(big,W/2,y,fit);g.fillStyle='#fff';g.fillText(big,W/2,y,fit);if(small){g.font='700 18px Barlow,sans-serif';g.lineWidth=6;g.strokeText(small,W/2,y+28);g.fillStyle='#ffd84d';g.fillText(small,W/2,y+28)}}
+function words(big,small,y){g.textAlign='center';g.lineJoin='round';g.font=`800 ${54*UI}px 'Barlow Condensed',Impact,sans-serif`;g.lineWidth=9*UI;g.strokeStyle='#12382c';const fit=W-20;g.strokeText(big,W/2,y,fit);g.fillStyle='#fff';g.fillText(big,W/2,y,fit);if(small){const v=y+28*UI;g.font=`700 ${18*UI}px Barlow,sans-serif`;g.lineWidth=6*UI;g.strokeText(small,W/2,v);g.fillStyle='#ffd84d';g.fillText(small,W/2,v)}}
 function draw(){if(!W)return;
  const nets=G&&G.nets;
  if(!nets&&(ph=='field'||(ph=='over'&&res&&res.path)))fieldView();
@@ -1220,12 +1237,12 @@ function draw(){if(!W)return;
   const show=()=>{if(!(hit&&res.fire)||nets&&ht>res.hitAt+.12)return drawBall(p);const q=[];for(let j=0;j<=10;j++){const m=from(ht*j/10);if(m.z>-4.5){const o=P(m.x,m.y,m.z);q.push([o[0],o[1],Math.max(4,o[2]*.075)])}}comet(q,res.loft)};
   if(p&&p.z>=HIT)show();batter();if(p&&p.z<HIT&&p.z>.1)show();stumps(0);if(p&&p.z<=.1&&p.z>-4.5)show();
   if(G&&G.nets&&ph=='fly'&&!shot){/* where the ball will reach the bat, and a ring that closes as it gets there */const q=P(b.x1,b.hb,HIT),k=Math.max(0,1-t/b.T);g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(q[0],q[1],14+k*90,0,TAU);g.stroke();g.strokeStyle='#ffd84d';g.beginPath();g.arc(q[0],q[1],14,0,TAU);g.stroke()}
-  if(!nets){mini();if(!note)eyeBar(easy()?68:12)}}
+  if(!nets){mini();if(!note)eyeBar(easy()&&(W/UI-meterW())/2<162?68:12)/* beside the timing bar if there is room, otherwise under it */}}
  if(G&&(nets||easy())&&ph!='mile'&&ph!='card')meter();
  if(ph=='over'&&!nets&&t>.05&&!paused)badge();
  for(const c of bits){g.fillStyle=c.c;g.fillRect(c.x,c.y,6,9)}
  if(down&&down.pts.length>1&&!paused)limb(g,down.pts,5,'rgba(255,216,77,.85)');
- if(note&&!paused)words(note,sub,G&&G.nets?H*.26:ph=='mile'?H*.86:ph=='run'||ph=='set'?H*.13+(easy()?36:0):ph=='field'||ph=='over'&&(res?.path||res?.k)?H*.2:H*.3)}
+ if(note&&!paused)words(note,sub,G&&G.nets?H*.26:ph=='mile'?H*.86:ph=='run'||ph=='set'?H*.13+(easy()?36*UI:0):ph=='field'||ph=='over'&&(res?.path||res?.k)?H*.2:H*.3)}
 let frozen=0;const t0=()=>ph=='over'?frozen:t;
 
 /* both batters and their scores along the top. Each keeps his place on the screen, and a dot marks who is on strike */
@@ -1332,7 +1349,7 @@ function credit(runs){const k=G.at[0],a=(G.bat=G.bat||{})[k]||[0,0,0,0],m=Math.f
 const bats=k=>{const a=G.bat&&G.bat[k]||[0,0];return a[0]+' ('+a[1]+')'};
 function done(n,s,runs,out){react=out||runs>=4||res&&res.dropped?{k:G.at[0],x:mine(G.at[0]),mood:out?2:runs>=4?1:4}:null;credit(runs);pair();{const F=G.fig=G.fig||{},a=F[G.bw.i]=F[G.bw.i]||[0,0,0];a[0]++;a[1]+=runs;if(out){a[2]++;(G.how=G.how||{})[G.at[0]]=howOut(n);(G.fow=G.fow||[]).push([G.r,G.at[0],G.b+1])}}if(!out){settleIn(runs);heat(runs)}else for(const x of [G.eye,G.hot,G.row])if(x)delete x[G.at[0]];ph='over';frozen=t;t=0;note=n;sub=s;G.log=[...(G.log||[]),out?'W':''+runs].slice(-6);if(inCh())G.l=(G.l||'')+(out?'W':runs);if(M.live)liveBall(out?'W':''+runs,n,s);G.r+=runs;G.b++;if(runs>0&&res?.path&&!res.block){const e=res.path[res.end];G.h=[...(G.h||[]),[Math.round(e[0]*side),Math.round(e[1]),runs]].slice(-8)}if(out){G.w++;G.at[0]=Math.max(...G.at)+1}else if(runs%2)G.at.reverse();if(G.b%6==0)G.at.reverse();
  const heard=out?cry('cheer',.95,.2):runs==4?res.roar||cry('four',1,.3):runs==6?res.roar||cry('cheer',1,.3):0;
- if(runs>=4){if(!heard){snd(900,1.3,.25,1);snd(runs==6?660:520,.4,.15)}if(!still)for(let i=0;i<46;i++)bits.push({x:W/2,y:H*.35,vx:rnd(-240,240),vy:rnd(-380,-60),c:pick(['#ff6b4a','#ffd84d','#fff','#7fd3e6'])})}else if(out&&!heard)snd(150,.5,.3);
+ if(runs>=4){if(!heard){snd(900,1.3,.25,1);snd(runs==6?660:520,.4,.15)}if(!still)for(let i=0;i<46;i++)bits.push({x:W/2,y:H*.35,vx:rnd(-240,240)*(WIDE?W/700:1),vy:rnd(-380,-60)*UI,c:pick(['#ff6b4a','#ffd84d','#fff','#7fd3e6'])})}else if(out&&!heard)snd(150,.5,.3);
  hud();keep()}
 function play(ang,pow){if(ph!='fly'||shot||paused)return;shot={eye:eye(),hot:hot(),ang,age:0,err:t-b.T+.05,pow,len:len(b),fit:shotFit(ang,b)};const r=fair(400+G.b,()=>strike(ang,pow,shot.err,b,stg(),field));shot.r=r;shot.go=Math.max(t+.02,b.T);swing(shotType(ang*side,shot.len));if(easy())G.errs=[...(G.errs||[]),shot.err].slice(-10)}
 /* where bat meets ball (mirrored for a left-hander), and how long after the swipe. A miss swings straight away and passes beside the ball */
@@ -1402,11 +1419,53 @@ cv.addEventListener('pointercancel',()=>{down=null});
 addEventListener('keydown',e=>{if(e.key==' '&&!paused&&e.target.id!='sheet'){e.preventDefault();if(ph=='card')proceed();else if(ph=='mile')onward();else if(ph=='set')t=Math.max(t,wait-.35);else if(!e.repeat)block(t);return}
  const a={ArrowUp:0,ArrowRight:1.3,ArrowLeft:-1.3,ArrowDown:2.6}[e.key];if(a!=null&&!paused){e.preventDefault();if(ph=='set')t=Math.max(t,wait-.35);else play(a,e.shiftKey?.3:.9)}});
 
+/* ---------- controllers ---------- */
+/* a stick swings like a swipe. rest: how far from the middle still counts as let go, hit: how far out the swing happens. The time between the two sets the power, from fast or quicker (full) to slow (none), in milliseconds.
+ Browsers number the buttons of a DualShock, DualSense or Xbox controller the same way: 0 cross, 1 circle, 2 square, 3 triangle, 9 options, 12 to 15 the d-pad */
+const PAD={rest:.3,hit:.72,fast:35,slow:190,tick:4,first:380,again:130},sticks=[0,1].map(()=>({at:0,out:true}));
+let padOn=0,held=[],go4=null,goAt=0;
+function pads(){if(document.hidden||!navigator.getGamepads)return null;let q;try{q=[...navigator.getGamepads()].filter(p=>p&&p.connected&&p.axes.length>1)}catch(e){return null}/* the one used last */return q.sort((a,b)=>b.timestamp-a.timestamp)[0]||null}
+/* what to do with each button during play. Same as a tap */
+function padTap(){if(ph=='card')proceed();else if(ph=='mile'){if(t>.6)onward()}else if(ph=='set')t=Math.max(t,wait-.35);else block(t)}
+function padSwing(x,y,ms){if(ph=='set'){t=Math.max(t,wait-.35);return}play(Math.atan2(x,-y),clamp((PAD.slow-ms)/(PAD.slow-PAD.fast)))}
+/* the buttons and fields showing in the menu, and moving between them by where they are on the screen */
+const picks=()=>[...$('card').querySelectorAll('button,select,input')].filter(e=>!e.disabled&&e.offsetParent);
+/* the button to start on: the main one on the page if there is one, otherwise the first */
+let spot=null; /* the button just pressed, so that choosing a team, which draws the page again, leaves you where you were */
+const padHome=()=>{const l=picks(),o=spot;spot=null;const e=o&&o.h==$('title').textContent&&o.n==l.length?l[o.i]:picks().find(e=>e.matches('#acts button:not(.quiet),#howok'))||picks()[0];if(e)e.focus({preventScroll:true})};
+function padMove(k){const l=picks(),a=document.activeElement;if(!l.includes(a))return padHome();
+ if(a.tagName=='SELECT'&&(k=='left'||k=='right')){const i=a.selectedIndex+(k=='right'?1:-1);if(a.options[i]){a.selectedIndex=i;a.dispatchEvent(new Event('change',{bubbles:true}))}return}
+ const c=a.getBoundingClientRect(),up=k=='up'||k=='down',s=k=='down'||k=='right'?1:-1;let best=null,min=1e9;
+ for(const e of l){if(e==a)continue;const r=e.getBoundingClientRect(),along=up?(s>0?r.top-c.bottom:c.top-r.bottom):(s>0?r.left-c.right:c.left-r.right);if(along<-4)continue;
+  const over=up?Math.max(0,Math.max(r.left,c.left)-Math.min(r.right,c.right)):Math.max(0,Math.max(r.top,c.top)-Math.min(r.bottom,c.bottom));if(!up&&over)continue;const d=along+over*2+(up?Math.abs(r.left-c.left)*.01:0);if(d<min){min=d;best=e}}
+ if(best){best.focus();best.scrollIntoView({block:'nearest'})}}
+/* circle and options: out of a menu, back towards the game. Never presses a button that would end or drop anything */
+function padBack(){for(const i of ['setok','howok','frb','resume'])if($(i).offsetParent)return $(i).click();const l=picks().filter(e=>e.closest('#acts'));if(l.length==1&&l[0].textContent=='Back')l[0].click()}
+function padTick(){const p=pads();if(!p)return;const now=performance.now(),ax=p.axes,std=p.mapping=='standard',two=std?[[ax[0],ax[1]],[ax[2],ax[3]]]:[[ax[0],ax[1]]],b0=p.buttons.map(q=>q.pressed),fresh=i=>b0[i]&&!held[i],used=b0.some((v,i)=>v&&!held[i])||two.some(([x,y])=>Math.hypot(x,y)>PAD.hit);
+ if(used){if(!padOn){padOn=1;document.documentElement.classList.add('pad');wake()}touched()}
+ const title=$('splash'),menuUp=!$('menu').hidden,live=!menuUp&&!paused&&!title;
+ two.forEach(([x=0,y=0],i)=>{const s=sticks[i],m=Math.hypot(x,y);if(m<PAD.rest){s.at=now;s.out=false}else if(!s.out&&m>=PAD.hit){s.out=true;if(live)padSwing(x,y,now-s.at)}});
+ if(title){if(b0.some((v,i)=>v&&!held[i]))title.click()}
+ else if(menuUp){
+  const [x=0,y=0]=two[0],k=b0[12]||y<-.6?'up':b0[13]||y>.6?'down':b0[14]||x<-.6?'left':b0[15]||x>.6?'right':null;
+  if(k!=go4){go4=k;goAt=now+PAD.first;if(k&&padOn)padMove(k)}else if(k&&now>goAt){goAt=now+PAD.again;padMove(k)}
+  if(two[1]&&Math.abs(two[1][1])>PAD.rest)$('menu').scrollTop+=two[1][1]*4;
+  if(fresh(0)){const a=document.activeElement;const l=picks(),i=l.indexOf(a);if(i>=0){spot={h:$('title').textContent,i,n:l.length};a.click()}else padMove('down')}else if(fresh(1)||fresh(9))padBack()}
+ else if(live){if(fresh(9))$('pause').click();else if(ph=='card'&&(fresh(2)||fresh(3)))$('sheet').click();else if(fresh(0))padTap()}
+ held=b0;
+ /* keep something picked, because each menu page replaces the buttons */
+ if(padOn&&!$('menu').hidden&&!$('splash')){const a=document.activeElement;if(!a||a==document.body||!a.offsetParent||!$('menu').contains(a))padHome()}}
+/* read more often than the screen is drawn, so the speed of a flick is measured properly */
+let padTimer=0;const padWatch=()=>{const any=!!pads();if(any&&!padTimer)padTimer=setInterval(padTick,PAD.tick);else if(!any&&padTimer&&!document.hidden){clearInterval(padTimer);padTimer=0;held=[];padOn=0;document.documentElement.classList.remove('pad')}};
+addEventListener('gamepadconnected',()=>{padWatch();if(!$('menu').hidden){$('fnote').textContent='Controller connected. Flick a stick to swing, and press Cross to block.';$('fnote').hidden=false}});
+addEventListener('gamepaddisconnected',()=>{padWatch();if(!paused)$('pause').click()});
+for(const x of ['pointerdown','keydown'])addEventListener(x,()=>{if(padOn){padOn=0;document.documentElement.classList.remove('pad')}},true);
+
 /* one card, two uses: the home menu, or a match screen with its own buttons */
 function panel(h,m,acts,rows){paused=true;if(MP)MP.on='';$('fr').hidden=$('lp').hidden=$('lv').hidden=true;$('card').className='';$('board').hidden=true;$('menu').hidden=false;$('menu').scrollTop=0;$('title').textContent=h;$('blurb').textContent=m;$('blurb').hidden=!m;$('home').hidden=!!acts;$('me').hidden=true;$('fnote').hidden=true;$('acts').hidden=!acts;$('sim').hidden=$('stats').hidden=$('pick').hidden=$('how').hidden=$('set').hidden=true;$('acts').replaceChildren(...(acts||[]).map(([t,fn,quiet],i)=>{const x=document.createElement('button');x.id='act'+i;x.textContent=t;if(quiet)x.className='quiet';x.onclick=fn;return x}));
  $('lines').hidden=!(rows&&rows.length);$('lines').replaceChildren(...(rows||[]).map(q=>{const d=document.createElement('div');for(const v of q){const e=document.createElement('span');e.textContent=v;d.append(e)}return d}));hud()}
 /* the instructions. then: where to go afterwards */
-function howTo(then){panel('How to play','',[]);$('acts').hidden=true;$('how').hidden=false;$('nohow').checked=!!save.noHow;$('howok').onclick=()=>{wake();then()}}
+function howTo(then){panel('How to play','',[]);$('acts').hidden=true;$('how').hidden=false;$('nohow').checked=!!save.noHow;$('howpc').hidden=!WIDE&&!padTimer;$('howok').onclick=()=>{wake();then()}}
 $('nohow').onchange=()=>{save.noHow=$('nohow').checked;keep()};
 $('howto').onclick=()=>howTo(()=>menu());
 $('sets').onclick=()=>{panel('Settings','',[]);$('acts').hidden=true;$('set').hidden=false};$('setok').onclick=()=>menu();
