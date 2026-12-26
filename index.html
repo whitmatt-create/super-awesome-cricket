@@ -1581,7 +1581,7 @@ $('inv').onclick=()=>save.inv&&invite(save.inv);
  Two phones, one batting at a time. The other sees every ball. The phones talk straight to each other over WebRTC, the way Super Awesome Golf does it: PeerJS's free public server only introduces them, and its relays help when they can't reach each other.
  MP: {host, code, token, k: 0 for the host or 1, room: {o, wear, d, gd, tod, p: the two players}, met: whether they have been in touch since the game was opened, S: the match (see liveNew), line, up: connected, view: 'room' while in the lobby, on: the screen now showing, key: what it was drawn for}
  VER: two phones only play together if this matches. Raise it when the messages, the teams or the grounds change */
-const VER=2,NET={broker:'wss://0.peerjs.com/peerjs?key=peerjs&version=1.5.5',name:'super-awesome-cricket-',ice:[{urls:'stun:stun.l.google.com:19302'},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]},
+const VER=2,NET={broker:'wss://0.peerjs.com/peerjs?key=peerjs&version=1.5.5',name:'super-awesome-cricket-',ice:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]},
  uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),v=>(v%36).toString(36)).join(''),gameCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(4)),v=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[v%32]).join(''),codeOf=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4),
  el=(t,x,k)=>{const e=document.createElement(t);if(x!=null)e.append(x);if(k)e.className=k;return e};
 if(!save.id)save.id=uid();
@@ -1595,7 +1595,7 @@ function broker(id,token,hear){let done=false;const ws=new WebSocket(`${NET.brok
 /* one line between two phones. post goes through the broker until the line is open. The broker hangs up on messages that don't have all the fields PeerJS sends, so they are all here */
 function peerLine(post,open,hear,gone){let id='dc_'+uid();const send=(t,q)=>post(t,{...q,type:'data',connectionId:id}),pc=new RTCPeerConnection({iceServers:NET.ice}),held=[];let dc=null,over=false;
  const L={seen:Date.now(),up:false,say(m){if(L.up)try{dc.send(JSON.stringify(m))}catch(e){}},end(){if(over)return;over=true;L.up=false;pc.close();gone(L)},
-  use(d){dc=d;d.onopen=()=>{L.up=true;L.seen=Date.now();open(L)};d.onclose=()=>L.end();d.onmessage=e=>{L.seen=Date.now();if(over||e.data.length>1e5)return;let m;try{m=JSON.parse(e.data)}catch(_){return}if(m&&m.t)hear(L,m)}},
+  use(d){dc=d;d.onopen=()=>{L.up=L.was=true;L.seen=Date.now();open(L)};d.onclose=()=>L.end();d.onmessage=e=>{L.seen=Date.now();if(over||e.data.length>1e5)return;let m;try{m=JSON.parse(e.data)}catch(_){return}if(m&&m.t)hear(L,m)}},
   async call(){L.use(pc.createDataChannel('cricket'));await pc.setLocalDescription(await pc.createOffer());send('OFFER',{sdp:pc.localDescription,label:id,reliable:true,serialization:'json'})},
   async got(type,p){try{if(type=='CANDIDATE'){if(pc.remoteDescription)await pc.addIceCandidate(p.candidate);else held.push(p.candidate);return}if(type=='OFFER')id=String(p.connectionId);await pc.setRemoteDescription(p.sdp);for(const c of held.splice(0))await pc.addIceCandidate(c);if(type=='OFFER'){await pc.setLocalDescription(await pc.createAnswer());send('ANSWER',{sdp:pc.localDescription})}}catch(e){L.end()}}};
  pc.ondatachannel=e=>L.use(e.channel);pc.onicecandidate=e=>{if(e.candidate&&!L.up)send('CANDIDATE',{candidate:e.candidate})};pc.onconnectionstatechange=()=>{if(pc.connectionState=='failed')L.end()};return L}
@@ -1606,9 +1606,9 @@ function hostGame(old){quietNow();opening(old);MP={met:!old||!old.M&&old.met!==f
 function listen(){const X=MP;let br;try{br=broker(NET.name+X.code,X.token,(type,src,p)=>{if(MP!=X||X.br!=br)return;
   if(type=='READY'){X.ready=true;return changed()}
   if(type=='SHUT'||type=='ERROR'||type=='ID-TAKEN'){X.br=null;X.ready=false;X.again=Date.now()+3000;if(type=='ID-TAKEN'&&!X.S&&!X.room.p[1]){X.code=gameCode();X.again=0;keep()}return changed()}
-  if(type=='OFFER'){if(X.lines.size>=6&&!X.lines.has(src))return;const o=X.lines.get(src);if(o)o.end();const L=peerLine((t,q)=>br.send(t,src,q),()=>{},hostHears,L=>{if(X.lines.get(src)==L)X.lines.delete(src);if(MP==X&&X.line==L){X.line=null;X.up=false;if(X.view=='room'&&!X.S)X.room.p.length=1;changed()}});X.lines.set(src,L);L.got(type,p)}
+  if(type=='OFFER'){if(X.lines.size>=6&&!X.lines.has(src))return;const o=X.lines.get(src);if(o)o.end();const L=peerLine((t,q)=>br.send(t,src,q),()=>{},hostHears,L=>{if(X.lines.get(src)==L)X.lines.delete(src);if(!L.was&&MP==X&&X.line!=L){X.failed=1;changed()}if(MP==X&&X.line==L){X.line=null;X.up=false;if(X.view=='room'&&!X.S)X.room.p.length=1;changed()}});X.lines.set(src,L);L.got(type,p)}
   else if(type=='CANDIDATE'){const L=X.lines.get(src);if(L)L.got(type,p)}})}catch(e){X.again=Date.now()+5000}X.br=br}
-const linked=X=>{X.up=X.met=true;X.quiet=Date.now();X.idle=0;touched()};
+const linked=X=>{X.up=X.met=true;X.failed=0;X.quiet=Date.now();X.idle=0;touched()};
 const tellRoom=()=>{keep();if(MP.line)MP.line.say({t:'room',room:MP.room,S:MP.S})};
 const anyTeam=(tm,not)=>Number.isInteger(tm)&&TEAMS[tm-OLD]&&tm!=not?tm:rival(not);
 function hostHears(L,m){const X=MP;if(!X||!X.host)return;const r=X.room;
@@ -1621,12 +1621,13 @@ function hostHears(L,m){const X=MP;if(!X||!X.host)return;const r=X.room;
 function startLive(){const X=MP;if(!X.up||!X.room.p[1])return;X.S=liveNew(X.room,X.room.p);X.view='';touched();tellRoom();liveFlow()}
 /* ---- the guest's side ---- */
 function joinGame(code,old){quietNow();opening(old);MP={met:!old||!old.M&&old.met!==false,M:old&&old.M,host:false,k:1,code,room:old?old.room:null,S:old?old.S:null,view:old&&old.S?'':'room',tries:0,up:false,line:null};MP.quiet=Date.now();touched();awake();dial();liveFlow()}
-function dial(){const X=MP;X.since=Date.now();X.tries++;let L=null,br=null;const mineStill=()=>MP==X&&X.br==br;
- const lost=()=>{if(!mineStill())return;br.close();X.br=null;X.line=null;X.up=false;X.again=Date.now()+(X.tries>3?6000:2000);if(!X.room&&X.tries>=2)return leaveLive('Couldn\u2019t connect to the host. Being on the same Wi-Fi usually fixes it.');changed()};X.lost=lost;
- try{br=broker(uid(),uid(),(type,src,p)=>{if(!mineStill()||X.up)return;
+function dial(){const X=MP;X.since=Date.now();X.tries++;X.first=X.first||X.since;X.far=0; /* how far this try got: 1 reached the broker, 2 heard back from the host */
+ let L=null,br=null;const mineStill=()=>MP==X&&X.br==br;
+ const lost=()=>{if(!mineStill())return;br.close();X.br=null;X.line=null;X.up=false;X.again=Date.now()+(X.tries>3?6000:2000);if(!X.room&&(X.misses?Date.now()-X.first>20000:X.tries>=2))return leaveLive(X.misses?`There is no game with the code ${X.code} right now. Check the code, and that the host still has the game open on the screen.`:X.got>1?'Found the game, but the two devices couldn\u2019t connect to each other. Put both on the same Wi-Fi and turn off any VPN, then try again.':'Couldn\u2019t reach the service that connects players. Check your internet connection, then try again.');changed()};X.lost=lost;
+ try{br=broker(uid(),uid(),(type,src,p)=>{if(!mineStill()||X.up)return;if(type=='READY')X.far=1;if(type=='ANSWER'){X.far=X.got=2;X.misses=0;changed()}
   if(type=='READY'&&!L){L=X.line=peerLine((t,q)=>br.send(t,NET.name+X.code,q),L=>{X.tries=0;linked(X);br.close();L.say({t:'hi',v:VER,id:save.id,n:save.name,tm:save.team,S:X.S});changed()},guestHears,()=>{if(X.line==L)lost()});L.call().catch(()=>L.end())}
   else if(type=='ANSWER'||type=='CANDIDATE')L&&L.got(type,p);
-  else if(type=='EXPIRE'){if(!X.room)leaveLive(`There is no game with the code ${X.code} right now.`);else L?L.end():lost()}
+  else if(type=='EXPIRE'){if(X.far<2){if(!X.room)X.misses=(X.misses||0)+1;L?L.end():lost()}} /* a host who has just switched apps is back in a few seconds, so keep looking for a while */
   else if(type=='SHUT'||type=='ERROR'||type=='ID-TAKEN')L?L.end():lost()})}catch(e){X.again=Date.now()+5000}X.br=br}
 function guestHears(L,m){const X=MP;if(!X||X.line!=L)return;if(m.t=='no')return leaveLive(String(m.why).slice(0,120));
  if(m.t=='room'){const r=m.room,ok=(v,a)=>a.includes(v);if(!r||!Array.isArray(r.p)||r.p.length!=2||!ok(r.o,LIVE.overs)||!DIFFS[r.d]||!GROUNDS[r.gd]||!r.p.every(p=>p&&TEAMS[p.tm-OLD]))return;
@@ -1709,8 +1710,8 @@ function watchLive(i,shut,acts){const S=MP.S,N=mateName(),q=S.inn[i],I=ballsToIn
    const feed=el('div',null,'feed');q.l.map((x,j)=>[x,j]).slice(-18).reverse().forEach(([x,j])=>{const d=el('div');d.append(el('b',at(j)),el('span',us[x[1]].d+': '+told(x)+(x[0]=='W'&&x[2]?' ('+x[2]+')':'')));feed.append(d)});out.push(feed)}}
  $('stats').replaceChildren(...out);$('stats').hidden=false;hud()}
 /* the lobby: the code, both players and their teams, and the host's choices */
-function showRoom(){const X=MP,r=X.room;if(!r)return panel('Joining game '+X.code,'Finding the game\u2026',[['Cancel',()=>leaveLive(),1]]);const p=r.p[1],me=r.p[X.k],other=r.p[1-X.k],opt=(on,t,fn)=>{const x=el('button',t,'opt');x.setAttribute('aria-pressed',on);x.onclick=fn;return x},set=(k,v)=>()=>{r[k]=v;tellRoom();changed()};
- panel(X.host?'Your game':'Game '+X.code,X.host?(!X.ready?'Getting the code ready\u2026':!X.up?'Send the code to your friend, and leave this screen open while they join.':`${p.n} is here. Start when you are both ready.`):`Pick your team. ${r.p[0].n} starts the match.`,[...X.host?[['Start match',startLive]]:[],[X.host?'End game':'Leave game',()=>leaveLive(),1]]);
+function showRoom(){const X=MP,r=X.room;if(!r)return panel('Joining game '+X.code,X.far>1?'Found the game. Connecting the two devices\u2026':X.misses?'Finding the game\u2026 Ask the host to keep the game open on the screen.':'Finding the game\u2026',[['Cancel',()=>leaveLive(),1]]);const p=r.p[1],me=r.p[X.k],other=r.p[1-X.k],opt=(on,t,fn)=>{const x=el('button',t,'opt');x.setAttribute('aria-pressed',on);x.onclick=fn;return x},set=(k,v)=>()=>{r[k]=v;tellRoom();changed()};
+ panel(X.host?'Your game':'Game '+X.code,X.host?(!X.ready?'Getting the code ready\u2026':!X.up?X.failed?'Someone found this game, but the two devices couldn\u2019t connect to each other. Put both on the same Wi-Fi and turn off any VPN.':'Send the code to your friend, and leave this screen open while they join.':`${p.n} is here. Start when you are both ready.`):`Pick your team. ${r.p[0].n} starts the match.`,[...X.host?[['Start match',startLive]]:[],[X.host?'End game':'Leave game',()=>leaveLive(),1]]);
  if(X.host)$('act0').disabled=!X.up||!p;const parts=[];
  if(X.host){const c=el('div',null,'code'),x=el('button','Send invite');x.onclick=()=>inviteTo(X.code);c.append(el('b',X.code),x);parts.push(c)}
  for(const k of [0,1]){const q=r.p[k],d=el('div',null,'who');d.append(el('span',q?(k==X.k?'You':q.n):'Waiting for your friend'),el('span',q?OPPS[q.tm]:''));parts.push(d)}

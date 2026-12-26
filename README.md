@@ -79,7 +79,7 @@ A live Test follows the same rules as one against the computer (`liveCore` puts 
 
 A batter who doesn't touch the screen for 2 minutes (`LIVE.away`) has the innings closed where it is, after a warning for the last minute. The other player still gets to bat, or wins if it was the chase. If the phones lose each other, the batter can carry on and it catches up later. After 2 minutes without contact the other player can go on without them, or keep waiting. A phone that drops out keeps trying, and a closed page can rejoin with **Resume live match**, for 2 hours in a short match and 30 days in a Test (`LIVE.keep`). Leaving a match gives it to the other player.
 
-The connection works as in Super Awesome Golf: the phones talk to each other directly over WebRTC (`peerLine`), and PeerJS's free public server introduces them (`broker`). The addresses are in `NET`. That service has no guarantee. Raise `VER` when the messages, teams or grounds change, because two phones only play together if it matches.
+The connection works as in Super Awesome Golf: the phones talk to each other directly over WebRTC (`peerLine`), and PeerJS's free public server introduces them (`broker`). The addresses are in `NET`. That service has no guarantee, and its relays may not be running, so two devices on different networks, or behind a VPN or a strict firewall, may not be able to connect. A guest keeps looking for 20 seconds when the host can't be found, and the messages say how far the connection got. Raise `VER` when the messages, teams or grounds change, because two phones only play together if it matches.
 
 A normal match in progress is put aside (`save.hold`) and comes back afterwards. Live matches don't count in player stats.
 
