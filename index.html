@@ -1444,9 +1444,17 @@ addEventListener('keydown',e=>{if(e.key==' '&&!paused&&e.target.id!='sheet'){e.p
 /* ---------- controllers ---------- */
 /* a stick swings like a swipe. rest: how far from the middle still counts as let go, hit: how far out the swing happens. How fast it moves makes no difference, because that is hard to control on a stick: air is the power of a swing, and low the power with L1 held, which keeps the ball on the ground.
  Browsers number the buttons of a DualShock, DualSense or Xbox controller the same way: 0 cross, 1 circle, 2 square, 3 triangle, 4 L1, 9 options, 12 to 15 the d-pad */
-const PAD={rest:.3,hit:.72,air:1,low:.3,tick:4,first:380,again:130},sticks=[0,1].map(()=>({out:true}));
-let padOn=0,held=[],go4=null,goAt=0;
-function pads(){if(document.hidden||!navigator.getGamepads)return null;let q;try{q=[...navigator.getGamepads()].filter(p=>p&&p.connected&&p.axes.length>1)}catch(e){return null}/* the one used last */return q.sort((a,b)=>b.timestamp-a.timestamp)[0]||null}
+const PAD={rest:.3,hit:.72,air:1,low:.3,tick:4,swap:400,go:.7,stop:.4,loose:45,first:550,again:200},sticks=[0,1].map(()=>({out:true}));
+let padOn=0,held=[],go4=null,goAt=0,offAt=null,mainPad=null,quietAt=0;
+/* one controller can show up twice, for example a DualShock and the pretend Xbox controller that Steam makes from it, each a moment behind the other. Only one is listened to, until it has been still for PAD.swap milliseconds and another one is used */
+const busy=p=>p.buttons.some(q=>q.pressed)||p.axes.slice(0,p.mapping=='standard'?4:2).some(v=>Math.abs(v)>PAD.go);
+function pads(){if(document.hidden||!navigator.getGamepads)return null;let q;try{q=[...navigator.getGamepads()].filter(p=>p&&p.connected&&p.axes.length>1)}catch(e){return null}
+ const now=performance.now();let p=q.find(x=>x.index===mainPad);if(p&&busy(p))quietAt=now;else if(!p||now-quietAt>PAD.swap){const o=q.find(x=>x!=p&&busy(x))||(p?null:q[0]);if(o){p=o;mainPad=o.index;quietAt=now;held=[]}}return p||null}
+/* the way being pressed in a menu. A stick has to go past PAD.go to count and come back inside PAD.stop to let go, so a wobble near the edge isn't a second press */
+function padWay(b,x=0,y=0){const d=['up','down','left','right'].find((k,i)=>b[12+i]);if(d)return d;const m=Math.max(Math.abs(x),Math.abs(y));if(m<(go4?PAD.stop:PAD.go))return null;if(go4)return go4;return Math.abs(y)>=Math.abs(x)?(y<0?'up':'down'):x<0?'left':'right'}
+/* one press moves one place. It only moves on by itself if it is held for PAD.first milliseconds, and the press has to be let go for PAD.loose before another one counts */
+function padWalk(k,now){if(!k){if(go4){if(offAt==null)offAt=now;else if(now-offAt>=PAD.loose){go4=offAt=null}}return}
+ offAt=null;if(!go4){go4=k;goAt=now+PAD.first;padMove(k)}else if(k!=go4){go4=k;goAt=now+PAD.first}else if(now>goAt){goAt=now+PAD.again;padMove(k)}}
 /* what to do with each button during play. Same as a tap */
 function padTap(){if(ph=='card')proceed();else if(ph=='mile'){if(t>.6)onward()}else if(ph=='set')t=Math.max(t,wait-.35);else block(t)}
 function padSwing(x,y,low){if(ph=='set'){t=Math.max(t,wait-.35);return}play(Math.atan2(x,-y),low?PAD.low:PAD.air)}
@@ -1469,8 +1477,7 @@ function padTick(){const p=pads();if(!p)return;const now=performance.now(),ax=p.
  two.forEach(([x=0,y=0],i)=>{const s=sticks[i],m=Math.hypot(x,y);if(m<PAD.rest)s.out=false;else if(!s.out&&m>=PAD.hit){s.out=true;if(live)padSwing(x,y,b0[4])}});
  if(title){if(b0.some((v,i)=>v&&!held[i]))title.click()}
  else if(menuUp){
-  const [x=0,y=0]=two[0],k=b0[12]||y<-.6?'up':b0[13]||y>.6?'down':b0[14]||x<-.6?'left':b0[15]||x>.6?'right':null;
-  if(k!=go4){go4=k;goAt=now+PAD.first;if(k&&padOn)padMove(k)}else if(k&&now>goAt){goAt=now+PAD.again;padMove(k)}
+  padWalk(padWay(b0,...two[0]),now);
   if(two[1]&&Math.abs(two[1][1])>PAD.rest)$('menu').scrollTop+=two[1][1]*4;
   if(fresh(0)){const a=document.activeElement;const l=picks(),i=l.indexOf(a);if(i>=0){spot={h:$('title').textContent,i,n:l.length};a.click()}else padMove('down')}else if(fresh(1)||fresh(9))padBack()}
  else if(live){if(fresh(9))$('pause').click();else if(ph=='card'&&(fresh(2)||fresh(3)))$('sheet').click();else if(fresh(0))padTap()}
