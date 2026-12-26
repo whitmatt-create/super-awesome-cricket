@@ -45,7 +45,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 h1{font:800 42px/1.05 'Barlow Condensed',Impact,sans-serif;margin:0}
 p{margin:0}
 #home,#acts{display:grid;gap:12px}
-#fr{display:grid;gap:12px}#me,#fr label{display:grid;gap:4px;font-weight:700}#jc{text-transform:uppercase}#jc::placeholder{text-transform:none}#me input,#fr input{font:500 17px Barlow,system-ui,sans-serif;min-height:46px;border:2px solid #24594a;border-radius:8px;padding:8px 12px;background:#fff;color:#12382c;-webkit-user-select:text;user-select:text;width:100%}#me input:focus,#fr input:focus{outline:3px solid var(--sun)}
+#fr,#again2{display:grid;gap:12px}#me,#fr label{display:grid;gap:4px;font-weight:700}#jc{text-transform:uppercase}#jc::placeholder{text-transform:none}#me input,#fr input{font:500 17px Barlow,system-ui,sans-serif;min-height:46px;border:2px solid #24594a;border-radius:8px;padding:8px 12px;background:#fff;color:#12382c;-webkit-user-select:text;user-select:text;width:100%}#me input:focus,#fr input:focus{outline:3px solid var(--sun)}
 #board{position:absolute;left:8px;right:8px;top:50%;transform:translateY(-50%);max-width:460px;max-height:calc(100% - 16px);overflow:auto;overscroll-behavior:contain;margin:auto;background:rgba(18,56,44,.97);border-radius:14px;padding:10px 12px 0;display:grid;gap:8px;cursor:pointer}
 #bo{white-space:nowrap;font-weight:700;font-size:18px;color:var(--sun)}#bs{font:800 44px/1 'Barlow Condensed',Impact,sans-serif;font-variant-numeric:tabular-nums}
 #bl,#stats .balls{display:flex;gap:8px;min-height:30px}#bl i,.balls i{font:700 16px/30px Barlow,sans-serif;width:30px;height:30px;border-radius:50%;text-align:center;background:#24594a}#bl i.b,.balls i.b{background:var(--sun);color:#12382c}#bl i.w,.balls i.w{background:var(--hot);color:#2a0d05}
@@ -99,7 +99,7 @@ p{margin:0}
 <div id="stats" hidden></div>
 <div id="pick" hidden></div>
 <label id="me" hidden>Your name <input id="name" maxlength="16" autocomplete="given-name" placeholder="So your friend knows who you are"></label>
-<div id="fr" hidden><button id="hostb">Host a game</button><label>Game code <input id="jc" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="From your friend"></label><button id="joinb">Join their game</button><button id="again2" class="quiet" hidden></button><button id="frb" class="quiet">Main menu</button></div>
+<div id="fr" hidden><div id="again2" hidden></div><button id="hostb">Host a game</button><label>Game code <input id="jc" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="From your friend"></label><button id="joinb">Join their game</button><button id="frb" class="quiet">Main menu</button></div>
 <div id="acts" hidden></div>
 <div id="how" hidden><h2>Batting</h2><ul><li><b>Swipe</b> as the ball reaches you</li><li><b>Aim:</b> up is straight, down is behind you, left and right are square</li><li><b>Quick flick:</b> hits it in the air</li><li><b>Slower swipe:</b> keeps it on the ground</li><li><b>Tap:</b> blocks</li></ul>
 <h2>Pick your shot</h2><ul><li><b>Short ball:</b> hit it left, right or behind you</li><li><b>Full ball:</b> drive it straight</li></ul>
@@ -367,9 +367,9 @@ function result(M){
  if(M.f!='test'){if(k<2)return null;
   if(last.r>n[0].r){const left=limit(M,1)-last.b;return by(last.who,pl(10-last.w,'wicket')+' with '+pl(left,'ball')+' to spare')}
   return last.r==n[0].r?{w:null,t:'Match tied. The scores finished level.'}:by(n[0].who,pl(n[0].r-last.r,'run'))}
- const over=usedBy(M,k)>=testMax(M),shut=last.w>=10||last.dec;
+ const over=usedBy(M,k)>=testMax(M),shut=last.w>=10||last.dec||last.shut;
  if(k==3&&shut&&n[1].r>n[0].r+n[2].r)return by(n[1].who,'an innings and '+pl(n[1].r-n[0].r-n[2].r,'run'));
- if(k==4){const t=target(M,3);if(last.r>=t)return by(last.who,pl(10-last.w,'wicket'));if(last.w>=10)return last.r==t-1?{w:null,t:'Match tied. The scores finished level.'}:by(other(last.who),pl(t-1-last.r,'run'))}
+ if(k==4){const t=target(M,3);if(last.r>=t)return by(last.who,pl(10-last.w,'wicket'));if(last.w>=10||last.shut)return last.r==t-1?{w:null,t:'Match tied. The scores finished level.'}:by(other(last.who),pl(t-1-last.r,'run'))}
  return over||k==4?{w:null,t:'Match drawn. Time ran out after five days.'}:null}
 /* ---------- tournament: two groups of four, the top two into semi-finals, then a final ----------
  cup: {tm your team, d difficulty, g: [[four teams], [four teams]], x: matches}. match: {k 'g' 's' or 'f', r round, a, b, s: [[runs, wickets, balls] for a, for b], w the winner, missing for a tie} */
@@ -451,29 +451,35 @@ function unpack(x){try{const p=x.slice(0,-4);if(sumOf(p)!=x.slice(-4))return nul
  if(v!=1&&v!=2||v==2&&(!int(tm,OPPS.length)||tm<OLD||opp<OLD||tm==opp)||!int(s,2**31)||!int(d,DIFFS.length)||!int(opp,OPPS.length)||!good(al)||bl!=null&&!good(bl,tally(al).r+1))return null;
  return {s,d,opp,tm,a:{n:tidy(an),l:al},b:bl!=null?{n:tidy(bn),l:bl}:null,k:int(k,1000)?k:1}}catch(e){return null}}
 /* ---------- live matches: the state both phones share ----------
- S: {g when it began, o overs, d difficulty, gd ground, tod, p: two of {n name, tm team}, out: who misses out from each side, toss: who won it, first: who bats first (null until chosen), inn, quit: who left, or null}. The host is player 0.
- An innings: {go: the batter has started, end: '' or why it was closed early ('time' or 'lost'), l: balls}. A ball: [runs or 'W', the bowler's place, how out, what happened, more about it] */
-const LIVE={away:120,overs:[5,10,20]};
-const liveNew=(set,p)=>({g:Date.now(),o:set.o,d:set.d,gd:set.gd,tod:set.tod,p:p.map(x=>({n:x.n,tm:x.tm})),out:p.map(x=>twelfth(x.tm)),toss:Math.random()<.5?0:1,first:null,inn:[0,1].map(()=>({go:0,end:'',l:[]})),quit:null});
+ S: {g when it began, o overs each, or 'quick' or 'full' for a Test, wear: whether a Test pitch wears, d difficulty, gd ground, tod, p: two of {n name, tm team}, out: who misses out from each side, toss: who won it, first: who bats first (null until chosen), inn, quit: who left, or null}. The host is player 0.
+ An innings: {go: the batter has started, end: '' or why it was closed early ('dec' declared, 'time' or 'lost' the batter walked away), l: balls}. A ball: [runs or 'W', the bowler's place, how out, what happened, more about it]. Only the last LIVE.told balls keep the words, so that a Test stays small enough to send */
+const LIVE={away:120,told:24,overs:[5,10,20,'quick','full'],keep:[72e5,2592e6]};
+const isT=S=>typeof S.o=='string',liveName=o=>typeof o=='string'?(o=='quick'?'Quick':'Full')+' Test':o+' overs';
+const liveNew=(set,p)=>({g:Date.now(),o:set.o,wear:set.wear?1:0,d:set.d,gd:set.gd,tod:set.tod,p:p.map(x=>({n:x.n,tm:x.tm})),out:p.map(x=>twelfth(x.tm)),toss:Math.random()<.5?0:1,first:null,inn:(isT(set)?[0,1,2,3]:[0,1]).map(()=>({go:0,end:'',l:[]})),quit:null});
 /* a list of balls as an innings, in the shape the game keeps the one being played */
 function ballsToInn(l,who){const I={who,r:0,w:0,b:0,at:[0,1],bat:{},how:{},fow:[],fig:{},done:{},log:[]};
  for(const [c,bw,how] of l){if(I.b%6==0){I.log=[];I.done[bw]=(I.done[bw]||0)+1}const k=I.at[0],n=+c||0,q=I.bat[k]=I.bat[k]||[0,0,0,0],f=I.fig[bw]=I.fig[bw]||[0,0,0];q[0]+=n;q[1]++;q[2]+=n==4;q[3]+=n==6;f[0]++;f[1]+=n;I.log.push(c);
   if(c=='W'){f[2]++;I.how[k]=how||'out';I.fow.push([I.r,k,I.b+1]);I.w++;I.at[0]=Math.max(...I.at)+1}else if(n%2)I.at.reverse();I.r+=n;I.b++;if(I.b%6==0)I.at.reverse()}
  return I}
 const liveSum=q=>({r:q.l.reduce((a,x)=>a+(+x[0]||0),0),w:q.l.filter(x=>x[0]=='W').length,b:q.l.length});
-const liveShut=(S,i)=>{const q=S.inn[i],x=liveSum(q);return !!q.end||x.w>=10||x.b>=S.o*6||i==1&&x.r>liveSum(S.inn[0]).r};
-/* the innings being played: 0 or 1, or 2 when the match is over */
-const liveAt=S=>!liveShut(S,0)?0:!liveShut(S,1)?1:2,liveBat=(S,i)=>i?1-S.first:S.first,liveOver=S=>S.quit!=null||S.first!=null&&liveAt(S)==2;
+/* the first k innings, as the rules of the game want them. 'you' is whoever bats first */
+const liveCore=(S,k)=>({f:isT(S)?'test':'l'+S.o,len:S.o,first:'you',opp:OLD,inn:S.inn.slice(0,k).map((q,i)=>({who:i%2?'ai':'you',...liveSum(q),dec:q.end=='dec',shut:!!q.end&&q.end!='dec'}))});
+const liveShut=(S,i)=>{const q=S.inn[i],m=liveCore(S,i+1),x=m.inn[i],tg=target(m,i);return !!q.end||x.w>=10||x.b>=limit(m,i)||tg>0&&x.r>=tg};
+/* the innings being played, from 0, or the number of innings when the match is over. A Test can end before all four */
+function liveAt(S){const n=S.inn.length;for(let i=0;i<n;i++)if(!liveShut(S,i))return i;else if(isT(S)&&i>1&&result(liveCore(S,i+1)))return n;return n}
+const liveBat=(S,i)=>i%2?1-S.first:S.first,liveOver=S=>S.quit!=null||S.first!=null&&liveAt(S)==S.inn.length;
 /* puts what the other phone knows together with what this one knows, so both end up the same. S: ours, T: theirs, me: 0 or 1.
  The batter's phone knows the innings best. But if the other phone closed it, that stands when no more balls were bowled, or when the next innings has begun */
 function liveMerge(S,T,me){if(!S||T.g>S.g&&me==1)return T;if(T.g!=S.g)return S;const host=me?T:S,o={...S,first:host.first??(me?S:T).first,quit:S.quit??T.quit};if(o.first==null)return o;
- o.inn=[0,1].map(i=>{const mine=liveBat(o,i)==me,[B,A,W]=mine?[S.inn[i],T.inn[i],T]:[T.inn[i],S.inn[i],S];return A.end&&(A.l.length>=B.l.length||i==0&&W.inn[1].go)?A:B});return o}
+ o.inn=S.inn.map((_,i)=>{const mine=liveBat(o,i)==me,[B,A,W]=mine?[S.inn[i],T.inn[i],T]:[T.inn[i],S.inn[i],S];return A.end&&(A.l.length>=B.l.length||i+1<S.inn.length&&W.inn[i+1].go)?A:B});return o}
+/* the time of day, made to suit the format */
+const todOf=(o,tod)=>tod&&tod!='day'?typeof o=='string'?'dn':'night':'day';
 /* never trust what comes from another phone. Returns null if it makes no sense */
 function liveTidy(S){const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<b;try{const team=x=>int(x,OLD,OPPS.length);
- if(!S||!Number.isFinite(S.g)||!LIVE.overs.includes(S.o)||!int(S.d,1,DIFFS.length)||!int(S.gd,0,GROUNDS.length)||S.p.length!=2||!S.p.every(x=>team(x.tm))||S.p[0].tm==S.p[1].tm||S.out.length!=2||!S.out.every((x,i)=>int(x,0,12)&&!squad(S.p[i].tm)[x].keep)||S.inn.length!=2)return null;
- const who=v=>v===0||v===1?v:null,text=(v,n)=>String(v??'').slice(0,n);
- const inn=S.inn.map(q=>{let w=0;const l=[];for(const x of q.l.slice(0,S.o*6)){if(!/^[012346W]$/.test(x[0])||!int(x[1],0,11)||w>=10)throw 0;w+=x[0]=='W';l.push([x[0],x[1],text(x[2],60),text(x[3],40),text(x[4],90)])}return {go:q.go?1:0,end:['time','lost'].includes(q.end)?q.end:'',l}});
- return {g:S.g,o:S.o,d:S.d,gd:S.gd,tod:S.tod=='night'?'night':'day',p:S.p.map((x,i)=>({n:tidy(x.n)||'Player '+(i+1),tm:x.tm})),out:[...S.out],toss:S.toss?1:0,first:who(S.first),inn,quit:who(S.quit)}}catch(e){return null}}
+ if(!S||!Number.isFinite(S.g)||!LIVE.overs.includes(S.o)||!int(S.d,1,DIFFS.length)||!int(S.gd,0,GROUNDS.length)||S.p.length!=2||!S.p.every(x=>team(x.tm))||S.p[0].tm==S.p[1].tm||S.out.length!=2||!S.out.every((x,i)=>int(x,0,12)&&!squad(S.p[i].tm)[x].keep)||S.inn.length!=(isT(S)?4:2))return null;
+ const who=v=>v===0||v===1?v:null,text=(v,n)=>String(v??'').slice(0,n),most=limit(liveCore({...S,inn:[]},0),0);
+ const inn=S.inn.map(q=>{let w=0;const l=[];for(const x of q.l.slice(0,most)){if(!/^[012346W]$/.test(x[0])||!int(x[1],0,11)||w>=10)throw 0;w+=x[0]=='W';l.push([x[0],x[1],...x.slice(2,5).map((v,i)=>text(v,[60,40,90][i]))])}return {go:q.go?1:0,end:['time','lost',...isT(S)?['dec']:[]].includes(q.end)?q.end:'',l}});
+ return {g:S.g,o:S.o,wear:S.wear?1:0,d:S.d,gd:S.gd,tod:todOf(S.o,S.tod),p:S.p.map((x,i)=>({n:tidy(x.n)||'Player '+(i+1),tm:x.tm})),out:[...S.out],toss:S.toss?1:0,first:who(S.first),inn,quit:who(S.quit)}}catch(e){return null}}
 /*END*/
 {
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),TAU=Math.PI*2;
@@ -1228,7 +1234,7 @@ function pair(){$('ball').style.setProperty('--ball',({[RED[0]]:'#e2394b',[PINK[
   $('ball').replaceChildren(e('span',opp(w.i)),...(all?[e('b',f[2]+'/'+f[1]+' ('+overs(f[0])+')')]:[]),e('i',(w.arm=='R'?'right':'left')+' arm '+w.type+', '+((hand(0)>0?w.R:w.L)>0?'over':'around')))}
  const s=G.sl=G.sl||[...at].sort((a,b)=>a-b);for(const i of [0,1])if(!at.includes(s[i]))s[i]=at.find(k=>!s.includes(k));
  $('pair').replaceChildren(...s.map(k=>{const d=document.createElement('div'),n=document.createElement('span'),q=document.createElement('b');n.textContent=ours()[k%11].d;q.textContent=bats(k);if(k==at[0]){d.className='on';d.setAttribute('aria-label',n.textContent+' '+q.textContent+', on strike'+(hot(k)?', on fire':''))}if(hot(k))d.classList.add('hot');d.append(n,q);return d}))}
-function hud(){const n=$('need');if(ph!='over')pair();if(!G&&MP&&M&&M.live){const i=M.inn.length-1,I=M.inn[i];$('score').textContent=I?I.r+'/'+I.w:'0/0';n.textContent=I?(I.who=='you'?'You':M.foe)+': '+overs(I.b)+' of '+MP.S.o+' overs':'v '+M.foe;return}
+function hud(){const n=$('need');if(ph!='over')pair();if(!G&&MP&&M&&M.live){const i=M.inn.length-1,I=M.inn[i];$('score').textContent=I?I.r+'/'+I.w:'0/0';n.textContent=I?(I.who=='you'?'You':M.foe)+': '+(isT(MP.S)?'over '+overs(I.b):overs(I.b)+' of '+MP.S.o+' overs'):'v '+M.foe;return}
  if(!G){$('score').textContent=M?(M.ch?'5 overs':FMT[M.f].n):'0/0';n.textContent=M?'v '+foe():'Pick a match to start';return}
  if(G.nets){$('score').textContent='Nets';n.textContent=G.b?plural(G.b,'ball')+'. '+(G.pf||0)+' perfect, '+(G.cl||0)+' close':'Swing as the ring closes';if(G.bw&&G.at){const q=(t,x)=>{const e=document.createElement(t);e.textContent=x;return e},w=G.bw;const d=document.createElement('div');d.className='on';d.append(q('span',(x=>x.n+' '+x.s)(ours()[G.at[0]%11])));$('pair').replaceChildren(d);$('ball').replaceChildren(q('span',opp(w.i)),q('i',(w.arm=='R'?'right':'left')+' arm '+w.type))}return}
  $('score').textContent=G.r+'/'+G.w;
@@ -1449,8 +1455,8 @@ const rows=()=>M.inn.filter(x=>x.b).map((x,i)=>[(x.who=='you'?'You':foe())+(M.f=
 /* ---------- challenges ---------- */
 const SITE='https://whitmatt-create.github.io/super-awesome-cricket/',nth=n=>n+(['th','st','nd','rd'][n%100>10&&n%100<14?0:n%10]||'th'),plural=(n,w)=>n+' '+w+(n==1?'':'s');
 /* a normal match in progress is put aside and comes back afterwards */
-function setAside(){if(M&&!M.ch&&!M.live&&M.ph!='done')save.hold=M;if(M&&M.ch&&M.ch.a&&M.ph!='done')save.inv={s:M.ch.s,d:M.d,opp:M.opp,tm:M.tm,a:M.ch.a};G=null;ph='idle';shot=res=null;note=''}
-function leave(){save.mp=null;M=save.hold||null;save.hold=null;G=null;ph='idle';keep();menu()}
+function setAside(){shelve();if(M&&!M.ch&&!M.live&&M.ph!='done')save.hold=M;if(M&&M.ch&&M.ch.a&&M.ph!='done')save.inv={s:M.ch.s,d:M.d,opp:M.opp,tm:M.tm,a:M.ch.a};G=null;ph='idle';shot=res=null;note=''}
+function leave(){shelve();M=save.hold||null;save.hold=null;G=null;ph='idle';keep();menu()}
 /* in a challenge the link's seed decides who misses out, so both players get the same elevens */
 const chOut=(s,tm,opp)=>seeded(s+77,()=>[twelfth(tm),twelfth(opp)]);
 function takeCh(c){setAside();const tr=save.tries=save.tries||{};tr[c.s]=(tr[c.s]||0)+1;for(const k of Object.keys(tr).slice(0,-40))delete tr[k];const q=tally(c.a.l);M={f:'ch',d:c.d,...(c.tm==null?{}:{tm:c.tm,out:chOut(c.s,c.tm,c.opp)}),opp:c.opp,first:'ai',inn:[{who:'ai',...q},{who:'you',r:0,w:0,b:0}],ph:'bat',ch:{s:c.s,a:c.a,k:tr[c.s]}};save.inv=null;keep();flow()}
@@ -1485,13 +1491,13 @@ $('chal').onclick=()=>{wake();showFriends()};
 $('inv').onclick=()=>save.inv&&invite(save.inv);
 /* ---------- live matches ----------
  Two phones, one batting at a time. The other sees every ball. The phones talk straight to each other over WebRTC, the way Super Awesome Golf does it: PeerJS's free public server only introduces them, and its relays help when they can't reach each other.
- MP: {host, code, token, k: 0 for the host or 1, room: {o, d, gd, tod, p: the two players}, S: the match (see liveNew), line, up: connected, view: 'room' while in the lobby, on: the screen now showing, key: what it was drawn for}
+ MP: {host, code, token, k: 0 for the host or 1, room: {o, wear, d, gd, tod, p: the two players}, met: whether they have been in touch since the game was opened, S: the match (see liveNew), line, up: connected, view: 'room' while in the lobby, on: the screen now showing, key: what it was drawn for}
  VER: two phones only play together if this matches. Raise it when the messages, the teams or the grounds change */
-const VER=1,NET={broker:'wss://0.peerjs.com/peerjs?key=peerjs&version=1.5.5',name:'super-awesome-cricket-',ice:[{urls:'stun:stun.l.google.com:19302'},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]},
+const VER=2,NET={broker:'wss://0.peerjs.com/peerjs?key=peerjs&version=1.5.5',name:'super-awesome-cricket-',ice:[{urls:'stun:stun.l.google.com:19302'},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]},
  uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),v=>(v%36).toString(36)).join(''),gameCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(4)),v=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[v%32]).join(''),codeOf=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4),
  el=(t,x,k)=>{const e=document.createElement(t);if(x!=null)e.append(x);if(k)e.className=k;return e};
 if(!save.id)save.id=uid();
-const mpSaved=()=>({host:MP.host,code:MP.code,token:MP.token,k:MP.k,room:MP.room,S:MP.S,t:Date.now()}),pal=()=>MP.room&&MP.room.p[1-MP.k],mateName=()=>MP.S&&MP.view!='room'?MP.S.p[1-MP.k].n:pal()?pal().n:'your friend';
+const mpSaved=()=>({host:MP.host,code:MP.code,token:MP.token,k:MP.k,room:MP.room,S:MP.S,met:MP.met,t:Date.now()}),pal=()=>MP.room&&MP.room.p[1-MP.k],mateName=()=>MP.S&&MP.view!='room'?MP.S.p[1-MP.k].n:pal()?pal().n:'your friend';
 /* the connection to the broker. hear gets 'READY', 'SHUT', or what the broker passed on and who sent it */
 function broker(id,token,hear){let done=false;const ws=new WebSocket(`${NET.broker}&id=${id}&token=${token}`),beat=setInterval(()=>o.send('HEARTBEAT'),5000),shut=()=>{if(done)return;done=true;clearInterval(beat);hear('SHUT')};
  const o={send(type,dst,payload){if(ws.readyState==1)ws.send(JSON.stringify({type,dst,payload}))},close(){done=true;clearInterval(beat);ws.close()}};
@@ -1507,69 +1513,72 @@ function peerLine(post,open,hear,gone){let id='dc_'+uid();const send=(t,q)=>post
  pc.ondatachannel=e=>L.use(e.channel);pc.onicecandidate=e=>{if(e.candidate&&!L.up)send('CANDIDATE',{candidate:e.candidate})};pc.onconnectionstatechange=()=>{if(pc.connectionState=='failed')L.end()};return L}
 /* ---- the host's side ---- */
 const quietNow=()=>{if(G){G=null;ph='idle';shot=res=null;note=''}settle()};
-function hostGame(old){quietNow();MP={host:true,k:0,code:old?old.code:gameCode(),token:old?old.token:uid(),lines:new Map(),line:null,up:false,ready:false,S:old?old.S:null,view:old&&old.S?'':'room',
-  room:old?old.room:{o:5,d:Math.max(1,save.diff),gd:save.gd||0,tod:timeOf('t20'),p:[{n:save.name||'Host',tm:save.team}]}};MP.quiet=Date.now();touched();awake();listen();keep();liveFlow()}
+function hostGame(old){quietNow();opening(old);MP={met:!old||!old.M&&old.met!==false,M:old&&old.M,host:true,k:0,code:old?old.code:gameCode(),token:old?old.token:uid(),lines:new Map(),line:null,up:false,ready:false,S:old?old.S:null,view:old&&old.S?'':'room',
+  room:old?old.room:{o:5,wear:1,d:Math.max(1,save.diff),gd:save.gd||0,tod:timeOf('t20'),p:[{n:save.name||'Host',tm:save.team}]}};MP.quiet=Date.now();touched();awake();listen();keep();liveFlow()}
 function listen(){const X=MP;let br;try{br=broker(NET.name+X.code,X.token,(type,src,p)=>{if(MP!=X||X.br!=br)return;
   if(type=='READY'){X.ready=true;return changed()}
   if(type=='SHUT'||type=='ERROR'||type=='ID-TAKEN'){X.br=null;X.ready=false;X.again=Date.now()+3000;if(type=='ID-TAKEN'&&!X.S&&!X.room.p[1]){X.code=gameCode();X.again=0;keep()}return changed()}
   if(type=='OFFER'){if(X.lines.size>=6&&!X.lines.has(src))return;const o=X.lines.get(src);if(o)o.end();const L=peerLine((t,q)=>br.send(t,src,q),()=>{},hostHears,L=>{if(X.lines.get(src)==L)X.lines.delete(src);if(MP==X&&X.line==L){X.line=null;X.up=false;if(X.view=='room'&&!X.S)X.room.p.length=1;changed()}});X.lines.set(src,L);L.got(type,p)}
   else if(type=='CANDIDATE'){const L=X.lines.get(src);if(L)L.got(type,p)}})}catch(e){X.again=Date.now()+5000}X.br=br}
+const linked=X=>{X.up=X.met=true;X.quiet=Date.now();X.idle=0;touched()};
 const tellRoom=()=>{keep();if(MP.line)MP.line.say({t:'room',room:MP.room,S:MP.S})};
 const anyTeam=(tm,not)=>Number.isInteger(tm)&&TEAMS[tm-OLD]&&tm!=not?tm:rival(not);
 function hostHears(L,m){const X=MP;if(!X||!X.host)return;const r=X.room;
  if(m.t=='hi'){const no=why=>L.say({t:'no',why}),id=String(m.id).slice(0,40),p=r.p[1];
   if(m.v!=VER)return no('One of you has an older version of the game. Close it, open it again, and retry.');if(id==save.id)return no('You are hosting this game on another screen.');
   if(p&&p.id!=id&&(X.up||X.S&&!liveOver(X.S)))return no('That game already has two players.');
-  const old=X.line;X.line=L;X.up=true;X.quiet=Date.now();X.idle=0;if(old&&old!=L)old.end();const was=p&&p.id==id?p:null;if(!was&&X.S){X.S=null;X.view='room'}
+  const old=X.line;X.line=L;linked(X);if(old&&old!=L)old.end();const was=p&&p.id==id?p:null;if(!was&&X.S){X.S=null;X.view='room'}
   r.p[1]={id,n:tidy(m.n)||'Guest',tm:was?was.tm:anyTeam(m.tm,r.p[0].tm)};take(m.S);tellRoom();return changed()}
  if(X.line!=L)return;if(m.t=='me'&&r.p[1]){if(m.tm!=r.p[0].tm)r.p[1].tm=anyTeam(m.tm,r.p[0].tm);tellRoom();return changed()}hears(m)}
 function startLive(){const X=MP;if(!X.up||!X.room.p[1])return;X.S=liveNew(X.room,X.room.p);X.view='';touched();tellRoom();liveFlow()}
 /* ---- the guest's side ---- */
-function joinGame(code,old){quietNow();MP={host:false,k:1,code,room:old?old.room:null,S:old?old.S:null,view:old&&old.S?'':'room',tries:0,up:false,line:null};MP.quiet=Date.now();touched();awake();dial();liveFlow()}
+function joinGame(code,old){quietNow();opening(old);MP={met:!old||!old.M&&old.met!==false,M:old&&old.M,host:false,k:1,code,room:old?old.room:null,S:old?old.S:null,view:old&&old.S?'':'room',tries:0,up:false,line:null};MP.quiet=Date.now();touched();awake();dial();liveFlow()}
 function dial(){const X=MP;X.since=Date.now();X.tries++;let L=null,br=null;const mineStill=()=>MP==X&&X.br==br;
  const lost=()=>{if(!mineStill())return;br.close();X.br=null;X.line=null;X.up=false;X.again=Date.now()+(X.tries>3?6000:2000);if(!X.room&&X.tries>=2)return leaveLive('Couldn\u2019t connect to the host. Being on the same Wi-Fi usually fixes it.');changed()};X.lost=lost;
  try{br=broker(uid(),uid(),(type,src,p)=>{if(!mineStill()||X.up)return;
-  if(type=='READY'&&!L){L=X.line=peerLine((t,q)=>br.send(t,NET.name+X.code,q),L=>{X.up=true;X.tries=0;X.quiet=Date.now();X.idle=0;br.close();L.say({t:'hi',v:VER,id:save.id,n:save.name,tm:save.team,S:X.S});changed()},guestHears,()=>{if(X.line==L)lost()});L.call().catch(()=>L.end())}
+  if(type=='READY'&&!L){L=X.line=peerLine((t,q)=>br.send(t,NET.name+X.code,q),L=>{X.tries=0;linked(X);br.close();L.say({t:'hi',v:VER,id:save.id,n:save.name,tm:save.team,S:X.S});changed()},guestHears,()=>{if(X.line==L)lost()});L.call().catch(()=>L.end())}
   else if(type=='ANSWER'||type=='CANDIDATE')L&&L.got(type,p);
   else if(type=='EXPIRE'){if(!X.room)leaveLive(`There is no game with the code ${X.code} right now.`);else L?L.end():lost()}
   else if(type=='SHUT'||type=='ERROR'||type=='ID-TAKEN')L?L.end():lost()})}catch(e){X.again=Date.now()+5000}X.br=br}
 function guestHears(L,m){const X=MP;if(!X||X.line!=L)return;if(m.t=='no')return leaveLive(String(m.why).slice(0,120));
  if(m.t=='room'){const r=m.room,ok=(v,a)=>a.includes(v);if(!r||!Array.isArray(r.p)||r.p.length!=2||!ok(r.o,LIVE.overs)||!DIFFS[r.d]||!GROUNDS[r.gd]||!r.p.every(p=>p&&TEAMS[p.tm-OLD]))return;
-  X.room={o:r.o,d:r.d,gd:r.gd,tod:r.tod=='night'?'night':'day',p:r.p.map((p,i)=>({n:tidy(p.n)||'Player '+(i+1),tm:p.tm}))};take(m.S);keep();return changed()}
+  X.room={o:r.o,wear:r.wear?1:0,d:r.d,gd:r.gd,tod:todOf(r.o,r.tod),p:r.p.map((p,i)=>({n:tidy(p.n)||'Player '+(i+1),tm:p.tm}))};take(m.S);keep();return changed()}
  hears(m)}
 /* ---- both ---- */
 function hears(m){const X=MP;X.quiet=Date.now();if(m.t=='ping')X.idle=clamp(+m.idle||0,0,3600);else if(m.t=='s'){X.idle=0;take(m.S);keep()}
+ else if(m.t=='later'){const N=mateName();if(!paused)$('pause').onclick();take(m.S);if(MP&&MP.S&&!liveOver(MP.S))leaveLive(N+' has saved your Test for later. Carry on from here when you are both ready.',1)}
  else if(m.t=='bye'){take(m.S);X.line=null;X.up=false;if(X.host){if(!X.S||liveOver(X.S)){if(X.view=='room')X.S=null;X.room.p.length=1}}else{X.gone=1;if(!X.S||X.view=='room')return leaveLive('The host ended the game.')}keep();changed()}}
 const share=()=>{keep();if(MP&&MP.line)MP.line.say({t:'s',S:MP.S})};
 /* takes in the match as the other phone sees it */
 function take(T){T=T&&liveTidy(T);if(!T)return;const X=MP,o=X.S,g0=o&&o.g;X.S=liveMerge(o,T,X.k);if(X.S.g!=g0){X.view='';touched();G=null;ph='idle';shot=res=null}
- const S=X.S,i=S.first==null?0:Math.min(1,liveAt(S)),q=S.inn[i],n=q.l.length;
+ const S=X.S,i=Math.max(0,S.inn.findLastIndex(q=>q.l.length)),q=S.inn[i],n=q.l.length;
  /* a sound for what the other batter just did */
  if(o&&o.g==S.g&&S.first!=null&&liveBat(S,i)!=X.k&&n==o.inn[i].l.length+1){const c=q.l[n-1][0];if(c=='W')cry('cheer',.9)||snd(520,.3,.2);else if(+c>=4)cry('four',.9)||snd(660,.2,.15)}
  syncM();
  /* they closed my innings while I was away */
- if(G&&!G.nets&&(S.quit!=null||!M.inn.includes(G)||S.first!=null&&S.inn.some((q,i)=>q.end&&liveBat(S,i)==X.k))){G=null;ph='idle';shot=res=null;note='';bits=[]}
+ if(G&&!G.nets&&(S.quit!=null||!M.inn.includes(G)||S.inn[M.inn.indexOf(G)].end)){G=null;ph='idle';shot=res=null;note='';bits=[]}
  changed()}
 /* builds the match the rest of the game knows from the one the phones share. My own innings is kept as it is, with who has his eye in */
-function syncM(){const X=MP,S=X.S;if(!S)return;const me=X.k;if(!M||M.live!=S.g){setAside();M={live:S.g,f:'l'+S.o,d:S.d,gd:S.gd,tod:S.tod,tm:S.p[me].tm,opp:S.p[1-me].tm,out:[S.out[me],S.out[1-me]],foe:S.p[1-me].n,names:{you:'You',ai:S.p[1-me].n},inn:[]}}
- M.first=S.first==me?'you':'ai';const mine=M.inn.find(x=>x.who=='you'),list=[];
- if(S.first!=null)for(const i of [0,1]){const q=S.inn[i],my=liveBat(S,i)==me;if(!q.go&&!q.l.length&&!q.end||i&&!liveShut(S,0))break;const I=my&&mine&&mine.b==q.l.length?mine:ballsToInn(q.l,my?'you':'ai');if(liveShut(S,i)&&I!=G&&I.at){I.card=cardOf(M,I);delete I.at}list.push(I)}
+function syncM(){const X=MP,S=X.S;if(!S)return;const me=X.k;if(!M||M.live!=S.g){setAside();M=X.M&&X.M.live==S.g?X.M:{live:S.g,...isT(S)?{f:'test',len:S.o,wear:!!S.wear}:{f:'l'+S.o},d:S.d,gd:S.gd,tod:S.tod,tm:S.p[me].tm,opp:S.p[1-me].tm,out:[S.out[me],S.out[1-me]],foe:S.p[1-me].n,names:{you:'You',ai:S.p[1-me].n},inn:[]}}
+ M.first=S.first==me?'you':'ai';const list=[];
+ if(S.first!=null)for(let i=0;i<S.inn.length;i++){const q=S.inn[i],my=liveBat(S,i)==me,mine=M.inn[i];if(!q.go&&!q.l.length&&!q.end||i&&!liveShut(S,i-1))break;const I=my&&mine&&mine.who=='you'&&mine.b==q.l.length?mine:ballsToInn(q.l,my?'you':'ai');if(liveShut(S,i)&&I!=G&&I.at){I.card=cardOf(M,I);delete I.at}I.dec=q.end=='dec';I.shut=!!q.end&&!I.dec;list.push(I)}
  M.inn=list;M.ph=liveOver(S)?'done':'bat'}
 /* a ball has just been played here */
-function liveBall(c,n,s){const S=MP&&MP.S;if(!S||S.g!=M.live)return;S.inn[M.inn.length-1].l.push([c,G.bw.i,c=='W'?G.how[G.at[0]]||'':'',n,s]);if(MP.line)MP.line.say({t:'s',S})}
-/* ---- away from the game. The batter's own phone closes the innings after LIVE.away seconds without a touch. If the phones have lost each other, the other player can do it after as long ---- */
+function liveBall(c,n,s){const S=MP&&MP.S;if(!S||S.g!=M.live)return;const l=S.inn[M.inn.length-1].l,x=l[l.length-LIVE.told];l.push([c,G.bw.i,c=='W'?G.how[G.at[0]]||'':'',n,s]);if(x)x.length=x[0]=='W'?3:2;if(MP.line)MP.line.say({t:'s',S})}
+/* ---- away from the game. The batter's own phone closes the innings after LIVE.away seconds without a touch, as long as the other player is there. If the phones have lost each other, the other player can do it after as long ---- */
 let lastIn=Date.now();const touched=()=>{lastIn=Date.now()};for(const x of ['pointerdown','keydown'])addEventListener(x,touched,true);
 const myGo=()=>{const S=MP&&MP.S;return !!S&&MP.view!='room'&&!liveOver(S)&&(S.first==null?S.toss:liveBat(S,liveAt(S)))==MP.k};
 /* the clock starts afresh when it becomes this player's go. Until then he may have been watching for a long time without a touch */
 function newGo(){const S=MP.S,k=myGo()?S.g+' '+(S.first==null?'toss':liveAt(S)):'';if(k!=MP.go){MP.go=k;touched()}}
 const awayFor=()=>(Date.now()-lastIn)/1000,quietFor=()=>(MP.idle||0)+(Date.now()-MP.quiet)/1000;
 function timeUp(){const S=MP.S;if(S.first==null)S.first=1-MP.k;else S.inn[liveAt(S)].end='time';if(G){G=null;ph='idle';shot=res=null;note='';bits=[]}syncM();share();liveFlow()}
-function closeOut(){const S=MP.S;if(!S||liveOver(S)||myGo()||MP.up||quietFor()<LIVE.away)return;touched();if(S.first==null)S.first=MP.k;else S.inn[liveAt(S)].end='lost';syncM();share();liveFlow()}
+function closeOut(){const S=MP.S;if(!S||liveOver(S)||myGo()||MP.up||!MP.met||quietFor()<LIVE.away)return;touched();if(S.first==null)S.first=MP.k;else S.inn[liveAt(S)].end='lost';syncM();share();liveFlow()}
 /* the line about time running out or a lost connection, over the game or at the top of the panel */
 function strip(){if(!MP)return;newGo();const S=MP.S,N=mateName(),left=s=>{s=Math.max(0,Math.ceil(LIVE.away-s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};let x='',go='';
  if(!S||MP.view=='room'||liveOver(S)){if(MP.room&&!MP.up&&!MP.gone&&!MP.host)x='Lost contact with the host. Reconnecting\u2026'}
- else{const i=S.first==null?-1:liveAt(S);if(myGo()){if(awayFor()>LIVE.away/2)x='Still there? '+(i<0?N+' gets to bat first in ':'Your innings closes in ')+left(awayFor());else if(!MP.up)x=`Lost contact with ${N}. Reconnecting\u2026 You can carry on.`}
-  else if(!MP.up){const q=quietFor();if(q<LIVE.away)x=`Lost contact with ${N}. Reconnecting\u2026 If they aren't back in ${left(q)}, you can go on without them.`;else{x=`${N} has been out of contact for 2 minutes. Keep waiting, or go on without them.`;go=i<0?'Bat first':i?'End the match':'Close their innings and bat'}}
+ else{const i=S.first==null?-1:liveAt(S);if(myGo()){if(MP.up&&awayFor()>LIVE.away/2)x='Still there? '+(i<0?N+' gets to bat first in ':'Your innings closes in ')+left(awayFor());else if(!MP.up)x=(MP.met?`Lost contact with ${N}. Reconnecting\u2026`:`${N} isn't here yet. Looking for them\u2026`)+' You can carry on.'}
+  else if(!MP.up&&!MP.met)x=`Waiting for ${N} to open the game too. The code is ${MP.code}.`;
+  else if(!MP.up){const q=quietFor();if(q<LIVE.away)x=`Lost contact with ${N}. Reconnecting\u2026 If they aren't back in ${left(q)}, you can go on without them.`;else{x=`${N} has been out of contact for 2 minutes. Keep waiting, or go on without them.`;go=i<0?'Bat first':i==S.inn.length-1?'End the match':'Close their innings and bat'}}
   else if(MP.idle>LIVE.away/4)x=`${N} has stopped playing. `+(i<0?'You get to bat first in ':'Their innings closes in ')+left(quietFor())}
  const over=$('menu').hidden,box=$(over?'lv':'lp');$(over?'lp':'lv').hidden=true;box.hidden=!x||!over&&!MP.on;if(over)$('lv').textContent=x;else{$('lpt').textContent=x;$('lpb').hidden=!go;$('lpb').textContent=go}}
 $('lpb').onclick=()=>closeOut();
@@ -1580,27 +1589,32 @@ let lastTick=0;function mpTick(){if(!MP)return;const n=Date.now(),gap=n-lastTick
  if(lastTick&&gap>4000){for(const l of L)l.seen=n;lastIn+=gap;X.quiet+=gap}lastTick=n;newGo();
  for(const l of L){if(n-l.seen>(l.up?10000:20000))l.end();else l.say({t:'ping',idle:myGo()?Math.floor(awayFor()):0})}if(MP!=X)return;
  if(!X.gone){if(!X.br&&(X.host||!X.up)&&n>(X.again||0))X.host?listen():dial();else if(!X.host&&!X.up&&!X.line&&n-X.since>12000)X.lost()}if(MP!=X)return;
- if(myGo()&&awayFor()>=LIVE.away)return timeUp();if(myGo()&&Math.floor(awayFor())==LIVE.away/2)snd(660,.4,.25);strip()}
+ if(X.up&&myGo()&&awayFor()>=LIVE.away)return timeUp();if(X.up&&myGo()&&Math.floor(awayFor())==LIVE.away/2)snd(660,.4,.25);strip()}
 setInterval(mpTick,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&MP){awake();MP.again=0;mpTick()}});
 /* ---- screens ---- */
-const liveKey=()=>{const S=MP.S;if(!S||MP.view=='room')return 'room';const k=S.g+' ';if(S.quit!=null)return k+'over quit';if(S.first==null)return k+'toss';const i=liveAt(S);return k+(i==2?'over '+S.inn[1].end:liveBat(S,i)!=MP.k?'watch'+i:S.inn[i].go?'bat'+i:'ready'+i)};
+const liveKey=()=>{const S=MP.S;if(!S||MP.view=='room')return 'room';const k=S.g+' ';if(S.quit!=null)return k+'over quit';if(S.first==null)return k+'toss';const i=liveAt(S);return k+(i==S.inn.length?'over '+S.inn.map(q=>q.end):liveBat(S,i)!=MP.k?'watch'+i:S.inn[i].go?'bat'+i:'ready'+i)};
 /* something has changed. Moves to the right screen, but leaves someone who is batting, or reading a scorecard, alone */
 function changed(){if(!MP)return;if(G&&!G.nets)return strip();const k=liveKey();if(k!=MP.key)liveFlow();else if(MP.on==k&&/room|watch|over/.test(k)){const y=$('menu').scrollTop;liveFlow();$('menu').scrollTop=y}else strip()}
-function liveFlow(){const X=MP,S=X.S,key=X.key=liveKey(),N=mateName(),sheet=['Full scorecard',()=>scorePage(()=>liveFlow()),1],out=['Leave the match',()=>sure($('acts').lastChild,'Tap again to leave. '+N+' will win',()=>leaveLive()),1],show=()=>{X.on=key;strip()};if(S)syncM();
- if(G&&!G.nets){panel('Paused','The 2 minute clock keeps running while you are away.',[['Resume innings',()=>go()],sheet,['Settings',()=>$('sets').onclick(),1],out]);return show()}
+function liveFlow(){const X=MP,S=X.S,key=X.key=liveKey(),N=mateName(),sheet=['Full scorecard',()=>scorePage(()=>liveFlow()),1],out=['Leave the match',()=>sure($('acts').lastChild,'Tap again to leave. '+N+' will win',()=>leaveLive()),1],test=S&&isT(S),later=test?[['Save for later',()=>leaveLive('Saved. When you are both ready, carry on from here.',1),1]]:[],show=()=>{X.on=key;strip()};if(S)syncM();
+ if(G&&!G.nets){panel('Paused','The 2 minute clock keeps running while you are away.',[['Resume innings',()=>go()],sheet,...test&&M.inn.length<4&&G.b?[['Declare innings',()=>{const b=[...$('acts').children].find(x=>x.textContent=='Declare innings'||x.dataset.a);sure(b,'Tap again to declare',declareLive)},1]]:[],...later,['Settings',()=>$('sets').onclick(),1],out]);return show()}
  if(key=='room'){showRoom();return show()}
- if(S.quit!=null||liveAt(S)==2){const x=result(M),q=S.inn.findIndex(q=>q.end),who=q<0?'':liveBat(S,q)==X.k?'Your':N+'\u2019s',again=X.gone?[]:[['Play again',()=>{X.view='room';liveFlow()}]];
-  panel(S.quit!=null?N+' has left':x.w=='you'?'You won!':x.w=='ai'?'You lost':'Match tied',S.quit!=null?'They left the match, so you win.':x.t+(who?` ${who} innings was closed after 2 minutes away.`:''),[...again,['Main menu',()=>leaveLive(),again.length?1:0]]);scoreTabs(M);keep();return show()}
- if(S.first==null){const call=who=>()=>{if(S.first==null&&X.S==S){S.first=who;syncM();share()}liveFlow()};S.toss==X.k?panel('You won the toss',`${S.o} overs each${atGround(S.gd)} against ${N}. What will you do?`,[['Bat first',call(X.k)],['Bowl first',call(1-X.k)],out]):panel(N+' won the toss','Waiting for them to choose whether to bat or bowl.',[out]);return show()}
- const i=liveAt(S),tg=i?liveSum(S.inn[0]).r+1:0,shut=i&&S.inn[0].end?` ${liveBat(S,0)==X.k?'Your':N+'\u2019s'} innings was closed after 2 minutes away.`:'';
- if(liveBat(S,i)==X.k){if(S.inn[i].go){const I=M.inn[i];panel('Your innings',`You are ${I.r}/${I.w} after ${overs(I.b)} overs.`,[['Resume innings',()=>{G=I;go()}],sheet,out]);return show()}
-  panel('Your innings',(i?`${N} made ${liveSum(S.inn[0]).r}. You need ${tg} to win from ${S.o} overs.`:`You have ${S.o} overs and 10 wickets. ${N} will be watching every ball.`)+shut,[['Start batting',()=>{if(X.S.g!=S.g||liveKey()!=key)return liveFlow();X.S.inn[i].go=1;syncM();G=M.inn[i];MP.key=liveKey();go();share();strip()}],...i?[sheet]:[],out]);return show()}
- watchLive(i,shut,[...M.inn.some(x=>x.b)?[sheet]:[],out]);show()}
+ if(liveOver(S)){const x=result(M),q=S.inn.findLastIndex(q=>q.end&&q.end!='dec'),who=q<0?'':liveBat(S,q)==X.k?'Your':N+'\u2019s',again=X.gone?[]:[['Play again',()=>{X.view='room';liveFlow()}]];
+  panel(S.quit!=null?N+' has left':x.w=='you'?'You won!':x.w=='ai'?'You lost':/tied/.test(x.t)?'Match tied':'Match drawn',S.quit!=null?'They left the match, so you win.':x.t+(who?` ${who} innings was closed after 2 minutes away.`:''),[...again,['Main menu',()=>leaveLive(),again.length?1:0]]);scoreTabs(M);keep();return show()}
+ if(S.first==null){const call=who=>()=>{if(S.first==null&&X.S==S){S.first=who;syncM();share()}liveFlow()};S.toss==X.k?panel('You won the toss',`${test?liveName(S.o):S.o+' overs each'}${atGround(S.gd)} against ${N}. What will you do?`,[['Bat first',call(X.k)],['Bowl first',call(1-X.k)],out]):panel(N+' won the toss','Waiting for them to choose whether to bat or bowl.',[out]);return show()}
+ const i=liveAt(S),tg=target(M,i),was=i?S.inn[i-1]:null,shut=!was||!was.end?'':` ${liveBat(S,i-1)==X.k?was.end=='dec'?'You':'Your':was.end=='dec'?N:N+'\u2019s'} ${was.end=='dec'?'declared.':'innings was closed after 2 minutes away.'}`;
+ if(liveBat(S,i)==X.k){if(S.inn[i].go){const I=M.inn[i];panel('Your innings',`You are ${I.r}/${I.w} after ${overs(I.b)} overs.`,[['Resume innings',()=>{G=I;go()}],sheet,...later,out]);return show()}
+  panel('Your innings',(test?liveTest(i,tg)+(i<3?' You can declare from the menu.':''):i?`${N} made ${liveSum(S.inn[0]).r}. You need ${tg} to win from ${S.o} overs.`:`You have ${S.o} overs and 10 wickets. ${N} will be watching every ball.`)+shut,[['Start batting',()=>{if(X.S.g!=S.g||liveKey()!=key)return liveFlow();X.S.inn[i].go=1;syncM();G=M.inn[i];MP.key=liveKey();go();share();strip()}],...i?[sheet]:[],...later,out]);return show()}
+ watchLive(i,shut,[...M.inn.some(x=>x.b)?[sheet]:[],...later,out]);show()}
+/* where a Test stands before or during innings i, from this player's side */
+function liveTest(i,tg){const used=usedBy(M,i)+(M.inn[i]?M.inn[i].b:0),c=clock(M,used),my=liveBat(MP.S,i)==MP.k,d=M.inn.reduce((s,x)=>s+(x.who=='you'?x.r:-x.r),0),w=wearAt(M,used);
+ return `Day ${c.day}, session ${c.s+1}, ${plural(c.left,'over')} to ${c.day==5&&c.s==2?'the end':BREAKS[c.s]}. `+(tg?`${my?'You need':'They need'} ${tg-(M.inn[i]?M.inn[i].r:0)} to win.`:!i?'First innings.':d?`You ${d>0?'lead':'trail'} by ${Math.abs(d)}.`:'Scores are level.')+(my&&w?' The pitch is '+(w<.5?'starting to wear.':'worn, so watch the spin.'):'')}
+function declareLive(){const S=MP&&MP.S;if(!S||!G||!G.b)return;S.inn[M.inn.indexOf(G)].end='dec';G.dec=true;finish();share()}
+
 /* the other side is batting: the score, this over, both batters, the bowler and every ball */
 const told=x=>x[3]+(/[!.?]$/.test(x[3])||!x[4]?'':'.')+(x[4]?' '+x[4]:'');
-function watchLive(i,shut,acts){const S=MP.S,N=mateName(),q=S.inn[i],I=ballsToInn(q.l,'ai'),us=ours(),them=theirs(),tg=i?liveSum(S.inn[0]).r+1:0,left=S.o*6-I.b,last=q.l[q.l.length-1],at=b=>Math.floor(b/6)+'.'+(b%6+1);
- panel(q.go?N+' is batting':N+' bats next',(i&&!I.b?`You made ${tg-1}. They need ${tg} to win.`:'')+(q.go?'':' Waiting for them to start.')+shut,acts);const now=el('div',null,'now'),out=[now];
- now.append(el('b',I.r+'/'+I.w),el('span',`Over ${overs(I.b)} of ${S.o}`+(tg?`. Need ${tg-I.r} from ${plural(left,'ball')}`:I.b?`. Run rate ${(I.r*6/I.b).toFixed(1)}`:'')));
+function watchLive(i,shut,acts){const S=MP.S,N=mateName(),q=S.inn[i],I=ballsToInn(q.l,'ai'),us=ours(),them=theirs(),test=isT(S),tg=target(M,i),left=test?0:S.o*6-I.b,rest=test&&I.b?breakAt(M,usedBy(M,i)+I.b):null,last=q.l[q.l.length-1],at=b=>Math.floor(b/6)+'.'+(b%6+1);
+ panel(q.go?N+' is batting':N+' bats next',(test?(rest?`${rest.name[0].toUpperCase()+rest.name.slice(1)}, day ${rest.day}. `:'')+liveTest(i,tg):i&&!I.b?`You made ${tg-1}. They need ${tg} to win.`:'')+(q.go?'':' Waiting for them to start.')+shut,acts);const now=el('div',null,'now'),out=[now];
+ now.append(el('b',I.r+'/'+I.w),el('span',`Over ${overs(I.b)}`+(test?I.b?`. Run rate ${(I.r*6/I.b).toFixed(1)}`:'':` of ${S.o}`+(tg?`. Need ${tg-I.r} from ${plural(left,'ball')}`:I.b?`. Run rate ${(I.r*6/I.b).toFixed(1)}`:''))));
  if(q.go||I.b){const balls=el('div',null,'balls');for(const c of I.log)balls.append(el('i',c,c=='W'?'w':c=='4'||c=='6'?'b':''));out.push(balls,el('p',last?told(last):'The bowler is on the way in.','last'));
   const t=el('table'),h=el('thead'),b=el('tbody');h.append(cardRow(['Batter','R','B','4s','6s','SR'],'',1));b.append(...[...I.at].filter(k=>k<11).sort((a,b)=>a-b).map(k=>{const a=I.bat[k]||[0,0,0,0];return cardRow([them[k].d+(k==I.at[0]?' *':''),...a,rate(a[0],a[1])],k==I.at[0]?'in':'')}));t.append(h,b);out.push(t);
   if(last){const f=I.fig[last[1]],t=el('table'),h=el('thead'),b=el('tbody');h.append(cardRow(BOWLS,'',1));b.append(figures(us[last[1]].d,f));t.append(h,b);out.push(t);
@@ -1612,27 +1626,35 @@ function showRoom(){const X=MP,r=X.room;if(!r)return panel('Joining game '+X.cod
  if(X.host)$('act0').disabled=!X.up||!p;const parts=[];
  if(X.host){const c=el('div',null,'code'),x=el('button','Send invite');x.onclick=()=>inviteTo(X.code);c.append(el('b',X.code),x);parts.push(c)}
  for(const k of [0,1]){const q=r.p[k],d=el('div',null,'who');d.append(el('span',q?(k==X.k?'You':q.n):'Waiting for your friend'),el('span',q?OPPS[q.tm]:''));parts.push(d)}
- if(!X.host)parts.push(el('p',`${r.o} overs each on ${DIFFS[r.d].n} level, a ${r.tod} game${atGround(r.gd)}.`));$('stats').replaceChildren(...parts);$('stats').hidden=false;
+ if(!X.host)parts.push(el('p',`${isT(r)?`${liveName(r.o)} with two innings each`:r.o+' overs each'} on ${DIFFS[r.d].n} level, ${r.tod=='dn'?'day into night':'a '+r.tod+' game'}${atGround(r.gd)}.`+(isT(r)?` ${r.o=='quick'?10:30} overs a session, for five days. ${r.wear?'The pitch wears.':''}`:'')));$('stats').replaceChildren(...parts);$('stats').hidden=false;
  const box=$('pick');box.replaceChildren(el('h2','Your team'),...TEAMS.map((x,i)=>i+OLD).map(i=>teamBtn(i,i==me.tm,!!other&&i==other.tm,()=>{save.team=me.tm=i;if(X.host)tellRoom();else{keep();if(X.line)X.line.say({t:'me',tm:i})}changed()})));
- if(X.host)box.append(el('h2','Overs each'),...LIVE.overs.map(n=>opt(r.o==n,n+' overs',set('o',n))),el('h2','Level'),...LEVELS.map(i=>opt(r.d==i,DIFFS[i].n,set('d',i))),el('h2','Ground'),...GROUNDS.map((q,i)=>opt(r.gd==i,q.n,set('gd',i))),el('h2','Time'),opt(r.tod!='night','Day',set('tod','day')),opt(r.tod=='night','Night',set('tod','night')));
+ if(X.host)box.append(el('h2','Match'),...LIVE.overs.map(n=>opt(r.o==n,liveName(n),()=>{r.o=n;r.tod=todOf(n,r.tod);tellRoom();changed()})),...isT(r)?[el('h2','Wearing pitch'),opt(r.wear,'On',set('wear',1)),opt(!r.wear,'Off',set('wear',0))]:[],el('h2','Level'),...LEVELS.map(i=>opt(r.d==i,DIFFS[i].n,set('d',i))),el('h2','Ground'),...GROUNDS.map((q,i)=>opt(r.gd==i,q.n,set('gd',i))),el('h2','Time'),opt(r.tod=='day','Day',set('tod','day')),opt(r.tod!='day',isT(r)?'Day into night':'Night',set('tod',todOf(r.o,'night'))));
  box.hidden=false}
 async function inviteTo(code){const text='Play me live at Super Awesome Cricket. Game code: '+code,url=location.href.split('#')[0]+'#join='+code,say=x=>{$('fnote').textContent=x;$('fnote').hidden=false;$('fnote').scrollIntoView({block:'nearest'})};
  if(navigator.share)try{await navigator.share({title:'Super Awesome Cricket',text,url});return}catch(e){if(e&&e.name=='AbortError')return}
  try{await navigator.clipboard.writeText(text+' '+url);say('Invite copied. Paste it into a message to your friend.')}catch(e){say('Tell your friend the code '+code+'.')}}
-/* leaving part way through gives the other player the match. msg: why, if it wasn't this player's choice */
-function leaveLive(msg){const X=MP;if(!X)return;if(X.S&&!liveOver(X.S)&&msg==null)X.S.quit=X.k;const L=X.host?[...X.lines.values()]:X.line?[X.line]:[];for(const l of L)l.say({t:'bye',S:X.S});MP=null;setTimeout(()=>L.forEach(l=>l.end()),400);if(X.br)X.br.close();if(X.lock)X.lock.release().catch(()=>{});
+/* leaving part way through gives the other player the match. msg: why, if it wasn't this player's choice. later: keep the match to carry on another time */
+function leaveLive(msg,later){const X=MP;if(!X)return;if(later)stash({...mpSaved(),M});if(X.S&&!liveOver(X.S)&&msg==null)X.S.quit=X.k;const L=X.host?[...X.lines.values()]:X.line?[X.line]:[];for(const l of L)l.say({t:later?'later':'bye',S:X.S});MP=null;setTimeout(()=>L.forEach(l=>l.end()),400);if(X.br)X.br.close();if(X.lock)X.lock.release().catch(()=>{});
  save.mp=null;$('lv').hidden=true;G=null;ph='idle';shot=res=null;note='';if(M&&M.live){M=save.hold||null;save.hold=null}keep();msg?showFriends(msg):menu()}
-const mpOld=()=>save.mp&&Date.now()-save.mp.t<72e5?save.mp:null;
-function rejoin(){const o=mpOld();if(!o||!o.S){save.mp=null;return leave()}o.host?hostGame(o):joinGame(o.code,o)}
-function showFriends(msg){panel('Play a friend live',msg||'One of you hosts and sends the code. You take turns to bat, and see each other\u2019s innings ball by ball.',[]);$('acts').hidden=true;$('fr').hidden=false;askName();const o=mpOld();$('again2').hidden=!o;if(o)$('again2').textContent='Go back to game '+o.code}
+/* a live match stays on the phone for a while: LIVE.keep milliseconds for a short one and for a Test. save.mp is the one last played, and save.later holds Tests put aside, each with its M */
+const fresh=o=>o&&Date.now()-o.t<LIVE.keep[o.S&&isT(o.S)?1:0],mpOld=()=>fresh(save.mp)?save.mp:null,laters=()=>save.later=(save.later||[]).filter(fresh),
+ stash=o=>{save.later=[o,...laters().filter(x=>x.S.g!=o.S.g)].slice(0,4)};
+/* a Test still open in the menu is put aside, not lost, when something else starts */
+function shelve(){if(MP||!M||!M.live)return;const o=mpOld();if(o&&o.S&&o.S.g==M.live&&isT(o.S)&&!liveOver(o.S))stash({...o,M});save.mp=null}
+/* old: the match being gone back to, if any */
+function opening(old){const g=old&&old.S&&old.S.g;if(M&&M.live&&M.live!=g){shelve();M=save.hold||null;save.hold=null}if(g)save.later=laters().filter(o=>o.S.g!=g)}
+const goBack=o=>o.host?hostGame(o):joinGame(o.code,o);
+function rejoin(){const o=mpOld();if(!o||!o.S){save.mp=null;return leave()}goBack(o)}
+function showFriends(msg){panel('Play a friend live',msg||'One of you hosts and sends the code. You take turns to bat, and see each other\u2019s innings ball by ball.',[]);$('acts').hidden=true;$('fr').hidden=false;askName();
+ const o=mpOld(),him=o=>o.room&&o.room.p[1-o.k]?' with '+o.room.p[1-o.k].n:'';$('again2').replaceChildren(...[...o?[[o,'Go back to game '+o.code]]:[],...laters().map(o=>[o,'Carry on your Test'+him(o)])].map(([o,t])=>{const x=el('button',t,'quiet');x.onclick=()=>{wake();if(named()){if(save.full)goFull();goBack(o)}};return x}));$('again2').hidden=!$('again2').children.length}
 const frSay=x=>{$('fnote').textContent=x;$('fnote').hidden=false},named=()=>{if(myName())return true;frSay('Type your name first, so your friend knows who you are.');$('name').focus();return false};
 $('hostb').onclick=()=>{wake();if(named()){if(save.full)goFull();hostGame()}};
-$('joinb').onclick=()=>{wake();const k=codeOf($('jc').value),o=mpOld();if(!named())return;if(k.length<4){frSay('Game codes have 4 letters or numbers.');$('jc').focus();return}if(save.full)goFull();o&&o.code==k?o.host?hostGame(o):joinGame(k,o):joinGame(k)};
-$('jc').onkeydown=e=>{if(e.key=='Enter')$('joinb').onclick()};$('again2').onclick=()=>{wake();const o=mpOld();if(!o||!named())return;o.host?hostGame(o):joinGame(o.code,o)};$('frb').onclick=()=>menu();
+$('joinb').onclick=()=>{wake();const k=codeOf($('jc').value),o=[mpOld(),...laters()].find(o=>o&&o.code==k);if(!named())return;if(k.length<4){frSay('Game codes have 4 letters or numbers.');$('jc').focus();return}if(save.full)goFull();o?goBack(o):joinGame(k)};
+$('jc').onkeydown=e=>{if(e.key=='Enter')$('joinb').onclick()};$('frb').onclick=()=>menu();
 /* an invite link that somebody shared */
 function invited(){const m=/^#join=([a-z0-9]{4})$/i.exec(location.hash);if(!m)return false;history.replaceState(null,'',location.pathname+location.search);if(MP)return true;if(!paused)$('pause').onclick();settle();showFriends('You have been invited to game '+codeOf(m[1])+'. Check your name, then tap Join.');$('jc').value=codeOf(m[1]);return true}
 function newMatch(f){pickTeams(FMT[f].n,(tm,opp)=>startMatch(f,tm,opp,{gd:save.gd||0,tod:timeOf(f)}),null,f)}
-function startMatch(f,tm,opp,more){save.hold=save.mp=null;G=null;ph='idle';shot=res=null;M={f,d:save.diff,tm,opp,...(f=='test'?{len:save.len=='full'?'full':'quick',wear:save.wear!==false}:{}),...more,out:[twelfth(tm),twelfth(opp)],won:Math.random()<.5,pick:Math.random()<.5?'bat':'bowl',first:null,inn:[],ph:'toss'};keep();flow()}
+function startMatch(f,tm,opp,more){shelve();save.hold=save.mp=null;G=null;ph='idle';shot=res=null;M={f,d:save.diff,tm,opp,...(f=='test'?{len:save.len=='full'?'full':'quick',wear:save.wear!==false}:{}),...more,out:[twelfth(tm),twelfth(opp)],won:Math.random()<.5,pick:Math.random()<.5?'bat':'bowl',first:null,inn:[],ph:'toss'};keep();flow()}
 function flow(){if(M.live)return MP?liveFlow():rejoin();if(M.ch&&M.ph!='bat')return flowCh();const again=M.inn.some(x=>x.b)?[['Scorecard',()=>scorePage(flow),1]]:[],full=(...q)=>{panel(...q);scoreTabs(M)};const o=OPPS[M.opp],f=FMT[M.f],name=M.cup?M.stage:f.n,cap=x=>x[0].toUpperCase()+x.slice(1),where=atGround(M.gd),off=M.tm==null?'':` ${squad(M.tm)[M.out[0]].n} ${squad(M.tm)[M.out[0]].s} is 12th man for ${OPPS[M.tm]}.`,toss=who=>()=>{M.first=who;nextInn()};
  if(M.ph=='toss')return M.won?panel('You won the toss',`${cap(name)} against ${o}${where}. What will you do?`+off,[['Bat first',toss('you')],['Bowl first',toss('ai')]]):panel(o+' won the toss',`They chose to ${M.pick} first in this ${name}${where}.`+off,[['Continue',toss(M.pick=='bat'?'ai':'you')]]);
  if(M.ph=='bat'){G=M.inn[M.inn.length-1];if(!end())go();return}
@@ -1685,7 +1707,7 @@ const ro=new ResizeObserver(size);ro.observe(cv);size();
 {const m=save.m;if(m&&FMT[m.f]&&DIFFS[m.d]&&Array.isArray(m.inn))M=m;if(!GROUNDS[save.gd])save.gd=0;if(!LEVELS.includes(save.diff))save.diff=1;if(!TEAMS[save.team-OLD])save.team=OLD;if(save.vs!=-1&&!TEAMS[save.vs-OLD])save.vs=-1;delete save.comm;delete save.hand;crlab();if(!save.seed)save.seed=100+Math.floor(Math.random()*1e5);delete save.game;delete save.open;if(save.cup&&!(Array.isArray(save.cup.x)&&TEAMS[save.cup.tm-OLD]&&(save.cup.won!=null||cupMine(save.cup))))save.cup=null}
 /* the title screen goes by itself after a moment, or straight away with a tap */
 {const x=$('splash'),off=()=>{x.classList.add('off');setTimeout(()=>x.remove(),400)},n=setTimeout(off,4300);x.onclick=()=>{clearTimeout(n);wake();off()}}
-if(M&&M.live&&(M.ph=='done'||!save.mp||!save.mp.S||save.mp.S.g!=M.live||Date.now()-save.mp.t>72e5)){save.mp=null;M=save.hold||null;save.hold=null}
+if(M&&M.live&&(M.ph=='done'||!save.mp||!save.mp.S||save.mp.S.g!=M.live||!fresh(save.mp))){save.mp=null;M=save.hold||null;save.hold=null}
 {const start=()=>{if(!readLink()&&!invited())menu()};if(save.noHow)start();else howTo(start)}requestAnimationFrame(loop);
 /* saves the game on the phone, so it opens without a connection after the first visit */
 if('serviceWorker' in navigator&&/github\.io$|^localhost$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
