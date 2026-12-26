@@ -1,6 +1,6 @@
 /* Keeps a copy of the game on the phone, so it can be played without a connection after the first visit.
    When there is a connection the newest version is always used, and the copy is updated. */
-const NAME='super-awesome-cricket-1';
+const NAME='super-awesome-cricket-2';
 const FILES=["./", "manifest.webmanifest", "icon-192.png", "icon-192.png?v=2", "icon-512.png", "crowd/cheer-1.mp3", "crowd/cheer-2.mp3", "crowd/cheer-3.mp3", "crowd/cheer-4.mp3", "crowd/cheer-5.mp3", "crowd/claps-1.mp3", "crowd/claps-2.mp3", "crowd/four-1.mp3", "crowd/four-2.mp3", "crowd/four-3.mp3", "crowd/four-4.mp3", "crowd/lift-1.mp3", "crowd/lift-2.mp3", "crowd/lift-3.mp3", "crowd/lift-4.mp3", "crowd/murmur-1.mp3", "crowd/murmur-2.mp3", "crowd/roar-1.mp3", "crowd/roar-2.mp3"];
 /* the lettering: the style sheet, then the font files it lists */
 const FONT='https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@500;700&display=swap';

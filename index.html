@@ -613,7 +613,7 @@ function bedTick(on){const now=performance.now(),dt=Math.min(.1,(now-bedAt)/1000
   if(!q.v){q.s.stop(ac.currentTime+.4);q.s=null}})}
 /* the murmur follows the game: quiet between balls, building in the run up, loud while the ball is live */
 function crowdTick(){const on=crowdOn()&&!paused&&!document.hidden,test=M&&M.f=='test'&&!(G&&G.nets),to=!on?0:(ph=='hit'||ph=='field'?(shot&&shot.block?.5:1):ph=='edge'||ph=='head'||ph=='mile'?1:ph=='run'||ph=='fly'?.6:.42)*(G&&G.nets?.5:test?.75:1);if(ac)bedTick(on);
- if(on&&!hum&&stands.murmur){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=pick(stands.murmur);s.loop=true;s.loopStart=.25;s.loopEnd=Math.min(16.25,s.buffer.duration);g.gain.value=0;s.connect(g);g.connect(bus());s.start(0,rnd(.3,15));hum={s,g};humTo=-1}
+ if(on&&!hum&&stands.murmur){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=pick(stands.murmur);s.loop=true;s.loopStart=.25;s.loopEnd=Math.min(24.25,s.buffer.duration);g.gain.value=0;s.connect(g);g.connect(bus());s.start(0,rnd(.3,23));hum={s,g};humTo=-1}
  if(hum&&to!=humTo){humTo=to;hum.g.gain.cancelScheduledValues(ac.currentTime);hum.g.gain.setTargetAtTime(to,ac.currentTime,!to?.15:to>.7?.35:.9)}}
 const settle=(s=.25)=>{for(const x of shouts)try{x.g.gain.setTargetAtTime(0,ac.currentTime,s);x.s.stop(ac.currentTime+s*6)}catch(e){}shouts=[]};
 /* never the same version twice in a row, and each at a slightly different pitch. rise: seconds to fade in */

@@ -43,20 +43,37 @@ def save(name,x,rms,fade=True):
     subprocess.run(['ffmpeg','-loglevel','error','-y','-i',p,'-b:a','64k','-map_metadata','-1',f'{OUT}/{name}.mp3'],check=True); print(name,round(len(x)/SR,1),'s peak',round(float(np.abs(x).max()),2))
 def curve(n,pts):
     return np.interp(np.arange(n)/SR,[p[0] for p in pts],[p[1] for p in pts])
-# gentle murmur: 90 people chatting, made to loop without a join
-def murmur(name,seed,sec=16):
-    rng=np.random.default_rng(seed); n=sec*SR; b=np.zeros(n); bank=[]
-    for i in range(420):
-        d=rng.uniform(.09,.28); m=int(d*SR); t=np.linspace(0,1,m); f=rng.choice([rng.uniform(95,150),rng.uniform(170,240)])*(1+rng.uniform(-.15,.15)*t); x=vowel(glot(f,rng),rng.choice(list(VOW)),rng.uniform(.92,1.18))*np.sin(np.pi*t)**.7; bank.append(x/(np.sqrt((x*x).mean())+1e-9))
-    for p in range(90):
-        g=rng.uniform(.25,1)**2; at=rng.uniform(0,sec)
-        end=at+sec
-        while at<end-.3:
-            for _ in range(rng.integers(4,14)): place(b,bank[rng.integers(420)],at%sec,g,True); at+=rng.uniform(.13,.27)
-            at+=rng.uniform(.4,2.2)
-    for _ in range(5): place(b,shout(rng,rng.uniform(.4,.8),rng.choice(['oh','yeah'])),rng.uniform(0,sec),.5,True)
-    b=room(b,rng,.8,1.7,True); F=np.fft.rfft(b); f=np.fft.rfftfreq(n,1/SR); F*=1/(1+(f/1500)**2)*(f/160)**2/(1+(f/160)**2); b=np.fft.irfft(F,n)
-    pad=int(.25*SR); save(name,np.concatenate([b[-pad:],b,b[:pad]]),.13,False)
+# gentle murmur: people chatting, made to loop without a join. Each talker keeps one voice and speaks in phrases with a tune, gaps and consonants.
+# The far ones blur together. The near ones stay clear, because too much echo or too many voices at once turns into a hiss like wind
+def speech(rng,base,sz,laugh=False):
+    """one phrase, or a laugh, in a voice of pitch base and size sz"""
+    k=rng.integers(4,8) if laugh else rng.integers(3,11); L=rng.uniform(.15,.2,k) if laugh else rng.uniform(.12,.27,k); L[-1]*=1.4
+    ends=np.cumsum(L); n=int(ends[-1]*SR); t=np.arange(n)/SR; mid=ends-L/2
+    tune=base*(np.linspace(1.5,1.05,k) if laugh else np.linspace(1.15,.88,k)*(1+rng.normal(0,.1,k))); src=glot(np.interp(t,mid,tune),rng)
+    vs=['a']*k if laugh else rng.choice(list(VOW),k); x=np.zeros(n)
+    for v in set(vs): x+=vowel(src,v,sz)*np.interp(t,mid,[float(u==v) for u in vs])
+    x/=np.sqrt((x*x).mean())+1e-9; env=np.zeros(n); hiss=np.zeros(n)
+    for i in range(k):
+        s,e=int((ends[i]-L[i])*SR),int(ends[i]*SR); u=np.linspace(0,1,e-s); env[s:e]=rng.uniform(.55,1)*np.minimum(1,u/.18)*np.minimum(1,(1-u)/.4)**.8
+        if laugh or rng.random()<.55:
+            m=min(int(rng.uniform(.02,.08)*SR),e-s); f=rng.uniform(900,1500) if laugh else rng.uniform(2200,4800); hiss[s:s+m]+=reson(rng.normal(0,1,m),f,f*.5)*np.hanning(m)*(2.5 if laugh else 4)
+    return x*env+hiss
+def talkers(rng,sec,people,rest,lo=.3):
+    """people talking on and off all the way round the loop"""
+    b=np.zeros(sec*SR)
+    for _ in range(people):
+        woman=rng.random()<.45; base=rng.uniform(175,250) if woman else rng.uniform(95,155); sz=rng.uniform(1.1,1.2) if woman else rng.uniform(.93,1.05); g=rng.uniform(lo,1)**1.5; at=rng.uniform(0,sec); end=at+sec
+        while at<end-1.5: x=speech(rng,base*rng.uniform(.95,1.15),sz,rng.random()<.07); place(b,x,at%sec,g*rng.uniform(.7,1.1),True); at+=len(x)/SR+rng.uniform(*rest)
+    return b
+def murmur(name,seed,sec=24):
+    rng=np.random.default_rng(seed); u=lambda v:v/np.sqrt((v*v).mean())
+    far=room(talkers(rng,sec,60,(.3,1.8)),rng,.6,1.1,True); mid=room(talkers(rng,sec,16,(.4,2.5)),rng,.3,.8,True); near=room(talkers(rng,sec,5,(1.5,5),.6),rng,.18,.6,True)
+    calls=np.zeros(sec*SR)
+    for i in range(7): place(calls,shout(rng,rng.uniform(.4,.9),rng.choice(['oh','yeah'])),(i+rng.uniform(.1,.9))*sec/7,rng.uniform(.4,1),True)
+    for _ in range(3):
+        at=rng.uniform(0,sec); per=rng.uniform(.24,.32); k=clap(rng)
+        for j in range(rng.integers(4,8)): place(calls,k,(at+j*per*rng.normal(1,.02))%sec,rng.uniform(1.5,2.5),True)
+    b=u(far)+.8*u(mid)+.42*u(near)+.17*u(room(calls,rng,.5,1.2,True)); loop(name,b,200,3400,.122)
 def crowdvoices(b,rng,count,kinds,first,spread,dur,g0=1):
     for _ in range(count):
         place(b,shout(rng,rng.uniform(*dur),rng.choice(kinds)),first+abs(rng.normal(0,spread)),g0*rng.uniform(.25,1)**1.6)
