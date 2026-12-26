@@ -8,6 +8,8 @@ Swipe as the ball reaches you:
 - **Flick speed** sets loft and power. A quick flick goes in the air and a slower swipe stays on the ground.
 - **Length** decides the shot. Hit short balls left, right or behind you, and drive full balls straight.
 
+Driving a short ball is risky. However good the timing, there is a 40% chance that it hits the batter on the head, and then a 35% chance that it rolls onto the stumps and bowls them. That makes about one short drive in seven. The numbers are in `HEAD` in index.html. Old challenge links leave it out.
+
 Tap to block. A block rarely scores but is the safest way to keep your wicket.
 
 Each batter gets their eye in by spending time at the crease. Every ball survived counts, including blocks, leaves and singles, and well timed shots, fours and sixes add extra. The bar at the top left shows how set they are. A full bar makes the timing window 30% wider and the perfect timing window 50% wider. A scrappy shot or a miss sets it back slightly, by less than one safe ball earns. A new batter starts from nothing. The numbers are in `EYE` in index.html.

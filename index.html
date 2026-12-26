@@ -111,7 +111,7 @@ header{display:flex;gap:6px 28px;padding:6px 16px;min-height:58px}#need{flex:1 1
 <div id="fr" hidden><div id="again2" hidden></div><button id="hostb">Host a game</button><label>Game code <input id="jc" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="From your friend"></label><button id="joinb">Join their game</button><button id="frb" class="quiet">Main menu</button></div>
 <div id="acts" hidden></div>
 <div id="how" hidden><h2>Batting</h2><ul><li><b>Swipe</b> as the ball reaches you</li><li><b>Aim:</b> up is straight, down is behind you, left and right are square</li><li><b>Quick flick:</b> hits it in the air</li><li><b>Slower swipe:</b> keeps it on the ground</li><li><b>Tap:</b> blocks</li></ul>
-<h2>Pick your shot</h2><ul><li><b>Short ball:</b> hit it left, right or behind you</li><li><b>Full ball:</b> drive it straight</li></ul>
+<h2>Pick your shot</h2><ul><li><b>Short ball:</b> hit it left, right or behind you. Drive it straight and it can hit you on the head</li><li><b>Full ball:</b> drive it straight</li></ul>
 <h2>Build your innings</h2><ul><li><b>Eye in:</b> time at the crease makes timing easier</li><li><b>On Fire:</b> with your eye in, two boundaries in a row mean six balls of bigger hits</li></ul>
 <div id="howpc" hidden><h2>On a computer</h2><ul><li><b>Controller:</b> flick either stick to swing, the same way as a swipe. It goes in the air, or along the ground if you hold <b>L1</b></li><li><b>Cross</b> blocks, and starts the next over. <b>Options</b> opens the menu</li><li><b>Mouse:</b> hold the button and drag to swing, or click to block</li><li><b>Keyboard:</b> arrow keys to swing, with Shift to keep it down, and space to block</li></ul></div>
 <label><input type="checkbox" id="nohow"> Don't show this again</label><button id="howok">Got it</button></div>
@@ -231,6 +231,10 @@ function shotFit(ang,b){const a=Math.abs(ang),l=len(b),c=v=>Math.max(0,Math.min(
 /* a ramp (any shot behind the batter) can go straight up. good and full: the chance when the ball isn't short. late: how much bad timing adds, from a quarter of the way out to window seconds */
 const SKY={short:.03,good:.2,full:.45,late:.7,window:.12};
 const skied=(ang,err,b,st)=>Math.abs(ang)>BEHIND&&Math.random()<Math.min(.9,SKY[len(b)]+SKY.late*Math.max(0,Math.min(1,Math.abs(err)/(SKY.window*st.ease))-.25));
+/* driving a ball that is too short. hit: the chance it hits him on the head instead of the bat, however good the timing. stumps: the chance it then rolls onto the stumps. A ball that keeps low can't get up there.
+ Old challenges leave it out, so that a link already sent still plays the same */
+const HEAD={hit:.4,stumps:.35};
+const headed=(ang,b)=>len(b)=='short'&&b.odd!='low'&&Math.abs(ang)<BEHIND&&shotFit(ang,b)<.3&&Math.random()<HEAD.hit?{miss:1,head:1,stumps:Math.random()<HEAD.stumps}:null;
 /* on fire: need boundaries in a row with your eye in starts it, and it lasts for balls more. Shots in the air carry this many metres further, sixes land extra metres deeper, and shots along the ground leave the bat pace times as fast.
  Before his eye is in, every need boundaries in a row have a small chance (gift) of getting it in straight away, and a tiny one (blaze) of setting him on fire as well */
 const HOT={need:2,gift:.05,blaze:.01,balls:6,carry:4,extra:12,pace:1.2};
@@ -608,7 +612,7 @@ function bedTick(on){const now=performance.now(),dt=Math.min(.1,(now-bedAt)/1000
   if(Math.abs(g-q.sent)>.006||!g&&q.sent){q.sent=g;q.g.gain.cancelScheduledValues(ac.currentTime);q.g.gain.setTargetAtTime(g,ac.currentTime,.05)}
   if(!q.v){q.s.stop(ac.currentTime+.4);q.s=null}})}
 /* the murmur follows the game: quiet between balls, building in the run up, loud while the ball is live */
-function crowdTick(){const on=crowdOn()&&!paused&&!document.hidden,test=M&&M.f=='test'&&!(G&&G.nets),to=!on?0:(ph=='hit'||ph=='field'?(shot&&shot.block?.5:1):ph=='edge'||ph=='mile'?1:ph=='run'||ph=='fly'?.6:.42)*(G&&G.nets?.5:test?.75:1);if(ac)bedTick(on);
+function crowdTick(){const on=crowdOn()&&!paused&&!document.hidden,test=M&&M.f=='test'&&!(G&&G.nets),to=!on?0:(ph=='hit'||ph=='field'?(shot&&shot.block?.5:1):ph=='edge'||ph=='head'||ph=='mile'?1:ph=='run'||ph=='fly'?.6:.42)*(G&&G.nets?.5:test?.75:1);if(ac)bedTick(on);
  if(on&&!hum&&stands.murmur){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=pick(stands.murmur);s.loop=true;s.loopStart=.25;s.loopEnd=Math.min(16.25,s.buffer.duration);g.gain.value=0;s.connect(g);g.connect(bus());s.start(0,rnd(.3,15));hum={s,g};humTo=-1}
  if(hum&&to!=humTo){humTo=to;hum.g.gain.cancelScheduledValues(ac.currentTime);hum.g.gain.setTargetAtTime(to,ac.currentTime,!to?.15:to>.7?.35:.9)}}
 const settle=(s=.25)=>{for(const x of shouts)try{x.g.gain.setTargetAtTime(0,ac.currentTime,s);x.s.stop(ac.currentTime+s*6)}catch(e){}shouts=[]};
@@ -1079,14 +1083,27 @@ function shotPoses(s){
  else if(k=='sweep'){d=[.72,-.3,.6];A={hip:[bx-.06,.5,.72],chest:[bx+.1,.9,.92],head:[bx+.22,1.17,1.04],yaw:.6,F:[clamp(x-.3,-.75,.2),0,1.32],B:[bx-.06,.05,.18],L:[Math.max(bx+.24,x-d[0]*.6),y+.2,.92],bat:d};E={...A,yaw:1.1,L:[bx+.26,.82,1.28],bat:[-.3,.05,.95]};Z={...A,yaw:1.6,L:[bx-.02,1.18,1.16],bat:[-.9,.35,-.2]}}
  else{const lo=short?0:.3;d=[.12,.1,.98];A={hip:[bx,.84-lo,.56],chest:[bx+.08,1.22-lo,.52],head:[bx+.18,1.5-lo,.56],yaw:.5,F:[bx+.1,0,1.0],B:[bx,0,.3],L:[x-.08,y-.05,.68],bat:d};E={...A,L:[x-.08,y+.18,.76],bat:[.1,.7,.7]};Z={...A,head:[bx+.12,1.52-lo,.5],L:[x-.12,y+.38,.7],bat:[.05,.95,-.25]}}
  return [A,E,Z]}
-function batPose(){const idle=.02*Math.sin(performance.now()/260);
+/* ---------- a drive at a short ball: off the helmet, up in the air, down by his feet, then a slow roll at the stumps ---------- */
+const DROP=.85,ROLL=.85; /* seconds from his head to the ground, and from there to the stumps */
+const headTime=()=>ph=='over'?frozen+t:t;
+/* where the ball meets the helmet, and when. A late swing gets it a moment after the ball would have arrived */
+function setHead(s){const h=shotPoses(s)[0].head;s.hd=[h[0],h[1]+.04,h[2]+.16];s.from=Math.max(t,b.T*(18.5-b.zb)/(18.5-HIT));s.at=Math.max(b.T*(18.5-s.hd[2])/(18.5-HIT),t+.06)}
+function headBall(){const [hx,hy,hz]=shot.hd;
+ if(ph=='fly'){const p=ballAt(b,t),u=clamp((t-shot.from)/(shot.at-shot.from))**2;return {x:p.x+(hx*side-p.x)*u,y:p.y+(hy-p.y)*u,z:Math.max(p.z,hz)}}
+ const on=shot.r.stumps,v=Math.min(headTime(),DROP+ROLL*(on?1:1.5)),X=.32,Z=.7;
+ if(v<DROP){const u=v/DROP;return {x:(hx+(X-hx)*u)*side,y:hy+(.05-hy)*u+3.6*u*(1-u),z:hz+(Z-hz)*u}}
+ const w=(v-DROP)/ROLL,q=w*(1.5-.5*w);return {x:(on?X+(.06-X)*q:X)*side,y:.05+.3*Math.abs(Math.sin(w*9))*Math.exp(-4*w),z:Z+(.08-Z)*q}}
+/* his head snaps back, then he shakes it off */
+const reel=()=>{if(!shot||!shot.r.head||ph!='head'&&ph!='over')return 0;const v=headTime();return v<.07?v/.07:1-ease(clamp((v-.2)/.7))};
+function batPose(){const p=swingPose(),k=reel();if(k){const m=(j,x,y,z)=>p[j]=[p[j][0]+x*k,p[j][1]+y*k,p[j][2]+z*k];m('head',-.07,-.05,-.24);m('chest',-.03,-.02,-.12);m('L',0,-.12,-.06)}return p}
+function swingPose(){const idle=.02*Math.sin(performance.now()/260);
  if(!shot){const u=ph=='fly'?ease(clamp((t-.08)/.32)):0,p=mixPose(STANCE,LIFT,u);if(!u&&!still)p.L=[p.L[0],p.L[1]+Math.max(0,idle),p.L[2]];return p}
  const [A,E,Z]=shot.poses=shot.poses||shotPoses(shot),a=shot.age,c=shot.ca;
  if(a<c){const D=Math.min(.17,c),u=clamp((a-c+D)/D),q=mixPose(LIFT,A,u);/* feet move first, bat last */const v=mixPose(LIFT,A,u*u);q.L=v.L;q.bat=v.bat;return q}
  const q=a-c;return q<.1?mixPose(A,E,q/.1):mixPose(E,Z,ease(clamp((q-.1)/.24)))}
 /* he watches the ball: down the pitch, then onto the bat, then after it */
 function gaze(){if(!shot)return [1.22,.1];const a=shot.age-shot.ca,u=ease(clamp(a/.3)),k=ease(clamp(a/.12+1));return [1.22+(clamp(Math.PI/2-shot.ang*shot.side,-.3,2.7)-1.22)*u,.1+.3*k*(1-u)]}
-function batter(){const p=batPose(),n=Math.hypot(...p.bat);p.R=p.L.map((v,i)=>v+p.bat[i]/n*.13);const [l,d]=gaze();p.nod=d;man([0,0],p,as(batKit(),react&&ph=='over'?react.x:G&&G.at?mine(G.at[0]):null,ph=='edge'?edgeTime()>=FLY?2:4:batMood()),0,side,l,react&&ph=='over'?react.k:G&&G.at?G.at[0]:0);FIG.flush()}
+function batter(){const p=batPose(),n=Math.hypot(...p.bat);p.R=p.L.map((v,i)=>v+p.bat[i]/n*.13);const [l,d]=gaze();p.nod=d-.55*reel();man([0,0],p,as(batKit(),react&&ph=='over'?react.x:G&&G.at?mine(G.at[0]):null,ph=='edge'?edgeTime()>=FLY?2:4:batMood()),0,side,l,react&&ph=='over'?react.k:G&&G.at?G.at[0]:0);FIG.flush()}
 /* ---------- caught behind: the nick, then a slow-motion shot of the keeper from down the pitch ---------- */
 const KEEP_Z=-9,CUT=.24,SLOW=.5,NICK=.1,FLY=.62; /* where he waits, seconds before the cut, replay speed, where the replay picks up, seconds from bat to gloves */
 const edgeEnd=()=>CUT+(FLY-NICK)/SLOW;
@@ -1124,7 +1141,7 @@ function reverseView(){bg2=bg2||reverse();V={...REV,x:REV.x*side,fk:REV.fk*side}
  if(p.z<=.76)ball();stumps(0);batter();if(p.z>.76)ball()}finally{V=CAM}}
 /* the person at place k of your side, and of theirs: 0 to 8 in the field, 9 the keeper, 10 the bowler, the same way howOut counts them */
 const mine=k=>side0()||G?ours()[k%11]:null,yours=j=>{if(!side0())return null;const y=theirs(),B=bw.i,K=y.findIndex(x=>x.keep);return j==10?y[B]:j==9?y[K]:y[[...y.keys()].filter(i=>i!=B&&i!=K)[j]]},
- batMood=()=>ph=='run'||ph=='fly'?3:ph=='over'&&react?react.mood:0,bowlMood=()=>ph=='over'&&react?({1:2,2:1})[react.mood]||0:ph=='run'||ph=='fly'?3:0;
+ batMood=()=>ph=='head'?4:ph=='run'||ph=='fly'?3:ph=='over'&&react?react.mood:0,bowlMood=()=>ph=='head'?3:ph=='over'&&react?({1:2,2:1})[react.mood]||0:ph=='run'||ph=='fly'?3:0;
 /* the batter's face, close up in the corner, when something happens. react: {x player, mood, side} */
 let react=null;
 function badge(){if(!react||!FIG.on)return;const R0=Math.min(58*UI,W*.155),x=R0+12,y=H-R0-34,u=still?1:ease(clamp(t/.18)),q=react.mood==2?0:Math.abs(Math.sin(t*9))*.02;g.save();g.translate(x,y);g.scale(u,u);g.translate(-x,-y);oval(g,x,y,R0+4,R0+4,'#0c2b21');oval(g,x,y,R0,R0,react.mood==2?'#d9583c':react.mood==4?'#7fd3e6':'#ffd84d');g.beginPath();g.arc(x,y,R0,0,TAU);g.clip();
@@ -1132,7 +1149,7 @@ function badge(){if(!react||!FIG.on)return;const R0=Math.min(58*UI,W*.155),x=R0+
  g.font='700 15px Barlow,sans-serif';const n=react.x.d,w=g.measureText(n).width+20;rr(g,x-w/2,y+R0-8,w,24,12,'#0c2b21');g.fillStyle='#fff';g.textAlign='center';g.fillText(n,x,y+R0+9)}
 /* everyone else you can see from behind the stumps, furthest first */
 function others(){const v=field.filter(f=>f[1]>6).sort((a,b)=>b[1]-a[1]);for(const f of v)man([f[0],f[1]],ph=='run'||ph=='fly'?READY:STAND,as(bowlKit(),yours(field.indexOf(f))),1,1,FACE,field.indexOf(f));
- const w=rx+(bw.arm=='R'?.25:-.25)>0?-1:1;man([.55*w,22.6],STAND,{...UMP,hair:'#8d8a86',beard:'tash'},1);man([1.75*w,19.4+(ph=='fly'||ph=='hit'?-Math.min(1.4,t*2):0)],{...STAND,yaw:FACE,L:[-.1,.95,-.12],R:[-.16,.9,-.12],bat:[-.1,-.97,-.1]},as(batKit(),G&&G.at?mine(G.at[1]):null),1,mate,FACE,G&&G.at?G.at[1]:1)}
+ const w=rx+(bw.arm=='R'?.25:-.25)>0?-1:1;man([.55*w,22.6],STAND,{...UMP,hair:'#8d8a86',beard:'tash'},1);man([1.75*w,19.4+(ph=='fly'||ph=='hit'||ph=='head'?-Math.min(1.4,t*2):0)],{...STAND,yaw:FACE,L:[-.1,.95,-.12],R:[-.16,.9,-.12],bat:[-.1,-.97,-.1]},as(batKit(),G&&G.at?mine(G.at[1]):null),1,mate,FACE,G&&G.at?G.at[1]:1)}
 
 /* ---------- field view: a camera over the ground that follows the ball ---------- */
 let WR=106; /* metres from the middle to the edge of the drawn stadium. Set by stadium() */
@@ -1235,9 +1252,9 @@ function draw(){if(!W)return;
  else if(ph=='mile')mileView();
  else if(!nets&&res&&res.k&&(ph=='over'||ph=='edge'&&t>=CUT))reverseView();
  else{g.drawImage(nets?bg3=bg3||netScene():bg,0,0,W,H);if(!nets)others();if(!FIG.on)stumps(20);bowler();
-  const from=v=>{if(nets)return netBall(res,v);const q=ballPos(res,v);return {x:q[0]+shot.c[0]*side,y:Math.max(.05,q[2]+(shot.c[1]-q[2])*Math.max(0,1-v*6)),z:q[1]+HIT}},hit=ph=='hit'||nets&&ph=='over'&&!!res,ht=ph=='over'?frozen+t:t,p=ph=='edge'?edgeBall(t):hit?from(ht):(ph=='fly'||(ph=='over'&&!res?.path))&&b?ballAt(b,Math.min(t0(),b.T*1.075)):null;
+  const from=v=>{if(nets)return netBall(res,v);const q=ballPos(res,v);return {x:q[0]+shot.c[0]*side,y:Math.max(.05,q[2]+(shot.c[1]-q[2])*Math.max(0,1-v*6)),z:q[1]+HIT}},hit=ph=='hit'||nets&&ph=='over'&&!!res,ht=ph=='over'?frozen+t:t,hd=shot&&shot.r.head&&shot.hd,near=hd?hd[2]-.1:HIT,p=hd?headBall():ph=='edge'?edgeBall(t):hit?from(ht):(ph=='fly'||(ph=='over'&&!res?.path))&&b?ballAt(b,Math.min(t0(),b.T*1.075)):null;
   const show=()=>{if(!(hit&&res.fire)||nets&&ht>res.hitAt+.12)return drawBall(p);const q=[];for(let j=0;j<=10;j++){const m=from(ht*j/10);if(m.z>-4.5){const o=P(m.x,m.y,m.z);q.push([o[0],o[1],Math.max(4,o[2]*.075)])}}comet(q,res.loft)};
-  if(p&&p.z>=HIT)show();batter();if(p&&p.z<HIT&&p.z>.1)show();stumps(0);if(p&&p.z<=.1&&p.z>-4.5)show();
+  if(p&&p.z>=near)show();batter();if(p&&p.z<near&&p.z>.1)show();stumps(0);if(p&&p.z<=.1&&p.z>-4.5)show();
   if(G&&G.nets&&ph=='fly'&&!shot){/* where the ball will reach the bat, and a ring that closes as it gets there */const q=P(b.x1,b.hb,HIT),k=Math.max(0,1-t/b.T);g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(q[0],q[1],14+k*90,0,TAU);g.stroke();g.strokeStyle='#ffd84d';g.beginPath();g.arc(q[0],q[1],14,0,TAU);g.stroke()}
   if(!nets){mini();if(!note)eyeBar(easy()&&(W/UI-meterW())/2<162?68:12)/* beside the timing bar if there is room, otherwise under it */}}
  if(G&&(nets||easy())&&ph!='mile'&&ph!='card')meter();
@@ -1327,7 +1344,8 @@ function overCard(){const F=G.fig||{},i0=G.bw.i,f0=F[i0],all=Object.values(F).re
 function proceed(){if(ph!='card'||paused||t<.4)return;$('board').hidden=true;if(!end())next()}
 /* the end of a ball in the nets: no runs or wickets, just the timing */
 function netDone(){const o=shot&&shot.r,e=shot?shot.err:0,a=Math.abs(e),way=e<0?'early':'late',ok=a<perfect();ph='over';frozen=t;t=0;G.b++;
- if(!shot){note='No shot';sub=bowled?'It would have bowled you':''}
+ if(shot&&o.head){note='Hit on the head';sub='Too short to drive'+(bowled?', and it bowled you':'')}
+ else if(!shot){note='No shot';sub=bowled?'It would have bowled you':''}
  else if(shot.block){note=o.miss?'Too '+way:o.edge?'Edged':'Blocked';sub=o.miss?(bowled?'Bowled':'Missed'):o.edge?'Too '+way:'Solid defence'}
  else{note=ok?'Perfect!':a>.25?'Far too '+way:a<.09?'A touch '+way:'Too '+way;const s=a.toFixed(2)+' seconds '+way;sub=o.miss?(bowled?'Bowled. ':'Missed. ')+(ok?'Wrong shot for that length':s):shot.fit<.3?kind().trim():(o.edge?'Edged. ':kind())+(ok?'':s);
   G.errs=[...(G.errs||[]),e].slice(-10);if(ok)G.pf=(G.pf||0)+1;else if(a<.09)G.cl=(G.cl||0)+1}
@@ -1349,11 +1367,11 @@ function next(){react=null;if(G.nets){venue(0,0);$('board').hidden=true;return n
 /* each batter's [runs, balls, fours, sixes], and the milestone to celebrate when they pass 50, 100, 150 and so on */
 function credit(runs){const k=G.at[0],a=(G.bat=G.bat||{})[k]||[0,0,0,0],m=Math.floor((a[0]+runs)/50)*50;if(m>a[0])G.mile={k,m,r:a[0]+runs,b:a[1]+1,h:side};G.bat[k]=[a[0]+runs,a[1]+1,(a[2]||0)+(runs==4),(a[3]||0)+(runs==6)]}
 const bats=k=>{const a=G.bat&&G.bat[k]||[0,0];return a[0]+' ('+a[1]+')'};
-function done(n,s,runs,out){react=out||runs>=4||res&&res.dropped?{k:G.at[0],x:mine(G.at[0]),mood:out?2:runs>=4?1:4}:null;credit(runs);pair();{const F=G.fig=G.fig||{},a=F[G.bw.i]=F[G.bw.i]||[0,0,0];a[0]++;a[1]+=runs;if(out){a[2]++;(G.how=G.how||{})[G.at[0]]=howOut(n);(G.fow=G.fow||[]).push([G.r,G.at[0],G.b+1])}}if(!out){settleIn(runs);heat(runs)}else for(const x of [G.eye,G.hot,G.row])if(x)delete x[G.at[0]];ph='over';frozen=t;t=0;note=n;sub=s;G.log=[...(G.log||[]),out?'W':''+runs].slice(-6);if(inCh())G.l=(G.l||'')+(out?'W':runs);if(M.live)liveBall(out?'W':''+runs,n,s);G.r+=runs;G.b++;if(runs>0&&res?.path&&!res.block){const e=res.path[res.end];G.h=[...(G.h||[]),[Math.round(e[0]*side),Math.round(e[1]),runs]].slice(-8)}if(out){G.w++;G.at[0]=Math.max(...G.at)+1}else if(runs%2)G.at.reverse();if(G.b%6==0)G.at.reverse();
+function done(n,s,runs,out){react=out||runs>=4||res&&res.dropped||shot&&shot.r.head?{k:G.at[0],x:mine(G.at[0]),mood:out?2:runs>=4?1:4}:null;credit(runs);pair();{const F=G.fig=G.fig||{},a=F[G.bw.i]=F[G.bw.i]||[0,0,0];a[0]++;a[1]+=runs;if(out){a[2]++;(G.how=G.how||{})[G.at[0]]=howOut(n);(G.fow=G.fow||[]).push([G.r,G.at[0],G.b+1])}}if(!out){settleIn(runs);heat(runs)}else for(const x of [G.eye,G.hot,G.row])if(x)delete x[G.at[0]];ph='over';frozen=t;t=0;note=n;sub=s;G.log=[...(G.log||[]),out?'W':''+runs].slice(-6);if(inCh())G.l=(G.l||'')+(out?'W':runs);if(M.live)liveBall(out?'W':''+runs,n,s);G.r+=runs;G.b++;if(runs>0&&res?.path&&!res.block){const e=res.path[res.end];G.h=[...(G.h||[]),[Math.round(e[0]*side),Math.round(e[1]),runs]].slice(-8)}if(out){G.w++;G.at[0]=Math.max(...G.at)+1}else if(runs%2)G.at.reverse();if(G.b%6==0)G.at.reverse();
  const heard=out?cry('cheer',.95,.2):runs==4?res.roar||cry('four',1,.3):runs==6?res.roar||cry('cheer',1,.3):0;
  if(runs>=4){if(!heard){snd(900,1.3,.25,1);snd(runs==6?660:520,.4,.15)}if(!still)for(let i=0;i<46;i++)bits.push({x:W/2,y:H*.35,vx:rnd(-240,240)*(WIDE?W/700:1),vy:rnd(-380,-60)*UI,c:pick(['#ff6b4a','#ffd84d','#fff','#7fd3e6'])})}else if(out&&!heard)snd(150,.5,.3);
  hud();keep()}
-function play(ang,pow){if(ph!='fly'||shot||paused)return;shot={eye:eye(),hot:hot(),ang,age:0,err:t-b.T+.05,pow,len:len(b),fit:shotFit(ang,b)};const r=fair(400+G.b,()=>strike(ang,pow,shot.err,b,stg(),field));shot.r=r;shot.go=Math.max(t+.02,b.T);swing(shotType(ang*side,shot.len));if(easy())G.errs=[...(G.errs||[]),shot.err].slice(-10)}
+function play(ang,pow){if(ph!='fly'||shot||paused)return;shot={eye:eye(),hot:hot(),ang,age:0,err:t-b.T+.05,pow,len:len(b),fit:shotFit(ang,b)};const r=!inCh()&&headed(ang,b)||fair(400+G.b,()=>strike(ang,pow,shot.err,b,stg(),field));shot.r=r;shot.go=Math.max(t+.02,b.T);swing(shotType(ang*side,shot.len));if(r.head)setHead(shot);if(easy())G.errs=[...(G.errs||[]),shot.err].slice(-10)}
 /* where bat meets ball (mirrored for a left-hander), and how long after the swipe. A miss swings straight away and passes beside the ball */
 function swing(k){const e=ballAt(b,b.T);shot.sh=k;shot.ca=shot.r.miss?.11:shot.go-t;shot.side=side;shot.c=[e.x*side+(shot.r.miss?.16:0),e.y,HIT]}
 /* at: when the finger went down, so the length of the tap doesn't count against the player */
@@ -1395,8 +1413,10 @@ function step(dt){for(const c of bits){c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy+=700*dt}bi
  else if(ph=='run'&&t>RUNUP){ph='fly';t=0;note=sub=''}
  else if(ph=='fly'){
   if(!shot&&down&&!down.used&&down.ft!=null&&down.b==b&&t>=b.T*1.055)block(down.ft); /* finger still held: counts as a block */
-  if(shot&&!shot.r.miss&&t>=shot.go){res=shot.r;if(res.edge&&!G.nets){batSound('nick');setEdge(res);ph='edge';t=0}else{ph='hit';t=0;res.fire=!shot.block&&!res.sky&&!res.edge&&(Math.abs(shot.err)<perfect()&&shot.fit>=.3||shot.hot&&res.q>=.6);batSound(hitKind(shot,res));if(!shot.block)cry('lift',res.loft?.9:.55,.35)}}
+  if(shot&&shot.r.head){if(t>=shot.at){ph='head';t=0;note='Ouch!';sub='Too short to drive';snd(240,.13,.6);snd(900,.05,.5,1);cry('lift',.95,.06)}}
+  else if(shot&&!shot.r.miss&&t>=shot.go){res=shot.r;if(res.edge&&!G.nets){batSound('nick');setEdge(res);ph='edge';t=0}else{ph='hit';t=0;res.fire=!shot.block&&!res.sky&&!res.edge&&(Math.abs(shot.err)<perfect()&&shot.fit>=.3||shot.hot&&res.q>=.6);batSound(hitKind(shot,res));if(!shot.block)cry('lift',res.loft?.9:.55,.35)}}
   else if(t>=b.T*1.07&&!(shot&&!shot.r.miss)){const p=ballAt(b,b.T*1.07);if(G.nets){bowled=Math.abs(p.x)<.17&&p.y<.78;netDone()}else if(Math.abs(p.x)<.17&&p.y<.78){bowled=true;done('Bowled!',shot?tim():'No shot played',0,1)}else done(shot?'Missed':'Left alone',shot?tim():'',0)}}
+ else if(ph=='head'){const on=shot.r.stumps;if(t>=DROP+ROLL*(on?1:1.25)){if(on){bowled=true;snd(1300,.07,.35,1)}if(G.nets)netDone();else if(on)done('Bowled!','Off the helmet and onto the stumps',0,1);else done('Hit on the head','Too short to drive',0)}}
  else if(ph=='edge'){if(t>=edgeEnd()){snd(260,.09,.55,1);done('Out!',say(res.k.dive?'Diving catch behind! ':'Caught behind. '),0,1)}}
  else if(ph=='hit'&&G.nets){if(!res.thud&&t>=res.hitAt){res.thud=1;snd(330,.16,.22,1)}if(t>=.45)netDone()}
  else if(ph=='hit'){if(t>=.42){ph='field';if(res.sky)note='Up in the air!';const q=ballPos(res,t);cam=[q[0]*.5,6+(q[1]-6)*.5];follow(dt)}}
@@ -1759,7 +1779,7 @@ $('diff').onclick=()=>{const q=playing(),say=x=>{$('fnote').textContent=x;$('fno
  if(!q){save.diff=save.diff%3+1;$('diff').textContent=diffLab();keep();if(save.cup&&save.cup.won==null)say('This is for your other matches. Your tournament stays on '+DIFFS[save.cup.d].n+'.');return}
  if(locked())return say(q.cup?'Your tournament stays on '+DIFFS[q.d].n+' level, which was set when the draw was made.':'This '+(q.live?'live match':'challenge')+' stays on '+DIFFS[q.d].n+' level, so you and your friend get the same game.');
  const begun=q.inn.some(x=>x.b),back=()=>{if(G&&!G.nets)go();else menu()};panel('Change the level?',`This ${FMT[q.f].n} is on ${DIFFS[q.d].n} level. To change it, the match has to start again${begun?', and you will lose your score so far':''}.`,[['Keep playing on '+DIFFS[q.d].n,back],...DIFFS.map((x,i)=>[i,x.n]).filter(([i])=>i!=q.d&&LEVELS.includes(i)).map(([i,n])=>['Restart on '+n,()=>{save.diff=i;q.tm==null?newMatch(q.f):startMatch(q.f,q.tm,q.opp,{gd:q.gd||0,tod:q.tod||'day',...(q.f=='test'?{len:q.len||'full',wear:!!q.wear}:{})})},1])])};
-$('pause').onclick=()=>{if(!paused){/* a ball already hit counts, so a challenge can't be replayed by pausing */if((inCh()||M&&M.live)&&shot)for(let i=0;i<2000&&['fly','hit','field','edge'].includes(ph);i++)step(.02);if((ph=='over'||ph=='mile'||ph=='card')&&end())return;settle();menu('Paused')}};
+$('pause').onclick=()=>{if(!paused){/* a ball already hit counts, so a challenge can't be replayed by pausing */if((inCh()||M&&M.live)&&shot)for(let i=0;i<2000&&['fly','hit','field','edge','head'].includes(ph);i++)step(.02);if((ph=='over'||ph=='mile'||ph=='card')&&end())return;settle();menu('Paused')}};
 const lab=()=>$('snd').textContent=save.sound?'Sound on':'Sound off';$('snd').onclick=()=>{save.sound=!save.sound;if(!save.sound)settle();wake();lab();keep()};lab();
 const crlab=()=>{$('crowd').textContent=save.crowd?'Crowd on':'Crowd off'};$('crowd').onclick=()=>{save.crowd=!save.crowd;if(!save.crowd)settle();crlab();keep();wake()};
 const fxlab=()=>$('fx').textContent=still?'Effects off':'Effects on: confetti and movement';$('fx').onclick=()=>{still=!still;save.fx=!still;document.documentElement.classList.toggle('still',still);if(still)bits=[];fxlab();keep()};fxlab();
