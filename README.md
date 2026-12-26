@@ -28,7 +28,7 @@ How to play shows when the game opens until **Don't show this again** is ticked 
 
 ## Offline
 
-`sw.js` saves the game on the phone at the first visit, so it opens without a connection after that. When there is a connection the newest page is always used. If a sound or icon changes, or a file is added, update `FILES` and raise the number in `NAME`. Sending a challenge still needs a connection.
+`sw.js` saves the game on the phone at the first visit, so it opens without a connection after that. When there is a connection the newest page is always used. If a sound or icon changes, or a file is added, update `FILES` and raise the number in `NAME`. Live matches need a connection.
 
 ## Nets
 
@@ -59,9 +59,21 @@ Eight teams play T20s in two groups of four. The top two in each group go into t
 
 Batters and keepers have a wider timing window than all-rounders, and bowlers a slightly narrower one. Batters also get their eye in soonest. The numbers are in `SKILL`, which the computer's batters use too. Nets ignore it.
 
-## Challenges
+## Live matches
 
-One player bats 5 overs and sends a link. The link holds their score, ball by ball, and the seed that decides the bowlers, fields and deliveries, so the other player faces the same balls. They can send a result back the same way. There is no server. A short check at the end of the link catches ones that were cut off. It does not stop someone determined from faking a score. `pack` and `unpack` in index.html write and read the links.
+Two people play each other, each on their own phone. One hosts and gets a four-character code, and the other joins with it or with a link ending in `#join=CODE`. Both pick a team. The host picks the overs (5, 10 or 20), level, ground and time of day. After the toss they take turns to bat, and the one who isn't batting sees the score and every ball (`watchLive`).
+
+`MP` holds the connection and `MP.S` is the match, the same on both phones: the toss and a list of balls for each innings. `syncM` turns it into the match the rest of the game knows. Each phone sends the whole of `S` after every ball, and `liveMerge` settles any differences. Balls are sent as results, never replayed. Anything from another phone goes through `liveTidy`.
+
+A batter who doesn't touch the screen for 2 minutes (`LIVE.away`) has the innings closed where it is, after a warning for the last minute. The other player still gets to bat, or wins if it was the chase. If the phones lose each other, the batter can carry on and it catches up later. After 2 minutes without contact the other player can go on without them, or keep waiting. A phone that drops out keeps trying, and a closed page can rejoin with **Resume live match** for 2 hours. Leaving a match gives it to the other player.
+
+The connection works as in Super Awesome Golf: the phones talk to each other directly over WebRTC (`peerLine`), and PeerJS's free public server introduces them (`broker`). The addresses are in `NET`. That service has no guarantee. Raise `VER` when the messages, teams or grounds change, because two phones only play together if it matches.
+
+A normal match in progress is put aside (`save.hold`) and comes back afterwards. Live matches don't count in player stats.
+
+## Old challenges
+
+Live matches replaced the 5 over challenge, where one player batted and sent a link holding their score and the seed for the balls. New ones can't be made, but links already sent still open, and a result can still be sent back. `pack` and `unpack` in index.html write and read the links.
 
 A batter reaching 50, 100 and every 50 after that gets a short celebration.
 
@@ -115,7 +127,7 @@ With the wearing pitch on, spin turns further from day 3 and the odd ball keeps 
 
 ## Player stats
 
-Career batting and bowling for each team you play as, kept by format in `save.careers`, and added when an innings ends. Nets and challenges don't count. The other team's innings are simulated, and your bowlers get the figures on its scorecard. `save.stats` holds the original players from before there were teams.
+Career batting and bowling for each team you play as, kept by format in `save.careers`, and added when an innings ends. Nets, challenges and live matches don't count. The other team's innings are simulated, and your bowlers get the figures on its scorecard. `save.stats` holds the original players from before there were teams.
 
 ## Title screen and icon
 
