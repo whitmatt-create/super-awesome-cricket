@@ -36,6 +36,8 @@ Easy shows the timing bar from the nets (`meter`), with the last ten swings of t
 
 How to play shows when the game opens until **Don't show this again** is ticked (`save.noHow`). Sound, crowd, effects and full screen are on the Settings screen.
 
+A small click plays when the scorecard comes up after an over, and one for each bar as the other team's innings is played back (`click`). The levels are in `CLICK`. They follow the Sound setting.
+
 ## Offline
 
 `sw.js` saves the game on the phone at the first visit, so it opens without a connection after that. When there is a connection the newest page is always used. If a sound or icon changes, or a file is added, update `FILES` and raise the number in `NAME`. Live matches need a connection.

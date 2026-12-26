@@ -584,6 +584,10 @@ return async()=>{if(made)return;made=1;try{for(const [k,[len,vol,n,f]] of Object
  const b=await new Promise((ok,no)=>{c.oncomplete=e=>ok(e.renderedBuffer);const q=c.startRendering();if(q&&q.catch)q.catch(no)}),d=b.getChannelData(0);let p=0;for(const v of d)p=Math.max(p,Math.abs(v));for(let j=0;j<d.length;j++)d[j]*=vol/p*Math.min(1,(d.length-j)/1300);(HITS[k]=HITS[k]||[]).push(b)}}catch(e){}}})();
 let hit0='';
 function batSound(k){hit0=k;if(!save.sound||!ac)return;const l=HITS[k];if(!l||!l.length)return snd(1500,.09,.7,1);const s=ac.createBufferSource();s.buffer=pick(l);s.connect(ac.destination);s.start()}
+/* a small dry click for the scorecards. Nothing is queued while the sound is asleep, or it would all play at once on waking */
+const CLICK={card:.5,bar:.3};let tock;function click(vol){if(!save.sound||!ac||ac.state!='running'||document.hidden)return;
+ if(!tock){const R=ac.sampleRate,N=Math.ceil(.03*R);tock=ac.createBuffer(1,N,R);const d=tock.getChannelData(0);for(let i=0;i<N;i++){const u=i/R;d[i]=(.75*Math.sin(2*Math.PI*1900*u)+.25*(Math.random()*2-1))*Math.exp(-u/.004)*Math.min(1,u/.0004)*(1-i/N)}}
+ const s=ac.createBufferSource(),g=ac.createGain();s.buffer=tock;g.gain.value=vol;s.connect(g);g.connect(ac.destination);s.start()}
 /* which sound a shot makes */
 const hitKind=(shot,res)=>res.edge?'nick':shot.block?'tap':res.fire?(res.loft?'shotgun':'pistol'):res.q<.7||res.sky?'dull':pick(['crack','rifle']);
 /* ---------- crowd: made by tools/make-crowd.py. The murmur loops, the rest play over it ---------- */
@@ -1341,7 +1345,7 @@ function overCard(){const F=G.fig||{},i0=G.bw.i,f0=F[i0],all=Object.values(F).re
  cardFill('bat',['Batter','R','B','4s','6s','SR'],[...G.sl.map(k=>{const a=G.bat&&G.bat[k]||[0,0];return cardRow([nm(k),a[0],a[1],a[2]||0,a[3]||0,rate(a[0],a[1])])}),cardRow(['Partnership',...together(G),'','',''],'tot')]);
  const gone=(G.fow||[]).filter(q=>q[2]>G.b-6);put('bf','Out this over: '+gone.map(([,k])=>nm(k)+' '+(G.how&&G.how[k]||'')+', '+bats(k)).join('. '));$('bf').hidden=!gone.length;
  $('bowls').hidden=!all||!f0;if(all&&f0)cardFill('bowls',BOWLS,[figures(opp(i0),f0)]);
- const w=theirs()[G.bw.i];put('bn','Next over: '+w.n+' '+w.s+', '+(G.bw.arm=='R'?'right':'left')+' arm '+G.bw.type);G.log=[];$('board').hidden=false;$('board').scrollTop=0}
+ const w=theirs()[G.bw.i];put('bn','Next over: '+w.n+' '+w.s+', '+(G.bw.arm=='R'?'right':'left')+' arm '+G.bw.type);G.log=[];$('board').hidden=false;$('board').scrollTop=0;click(CLICK.card)}
 function proceed(){if(ph!='card'||paused||t<.4||G.view)return;$('board').hidden=true;if(!end())next()}
 /* the end of a ball in the nets: no runs or wickets, just the timing */
 function netDone(){const o=shot&&shot.r,e=shot?shot.err:0,a=Math.abs(e),way=e<0?'early':'late',ok=a<perfect();ph='over';frozen=t;t=0;G.b++;
@@ -1823,7 +1827,7 @@ let tick=0;function watch(s,tg){clearInterval(tick);const I=M.inn[M.inn.length-1
  const n=s.ov.length,g=Math.ceil(n/50),bars=[];for(let i=0;i<n;i+=g){const e=s.ov[Math.min(n,i+g)-1],q=i?s.ov[i-1]:[0,0];bars.push([e[0]-q[0],e[1]>q[1]])}
  const top=Math.max(1,...bars.map(x=>x[0]));$('bars').innerHTML=bars.map(x=>`<i class="${x[1]?'w':''}" style="height:${Math.round(x[0]/top*100)}%;visibility:hidden"></i>`).join('');
  let at=0,seen=[0,0];const by=Math.max(1,n/60),el=$('bars').children,u0=M.f=='test'?usedBy(M,M.inn.length-1):0,stops=M.f=='test'?s.ov.map((x,i)=>i+1).filter(k=>k<n&&breakAt(M,u0+k*6)):[];
- const run=()=>{tick=setInterval(()=>{const rest=stops.find(k=>k>at);at=Math.min(n,at+by,rest||n);const k=Math.max(1,Math.floor(at)),e=s.ov[k-1];$('simr').textContent=e[0]+'/'+e[1];$('simo').textContent='Over '+(k==n?overs(s.b):k)+'. Orange bars have a wicket.';for(let j=0;j<el.length&&j*g<k;j++)el[j].style.visibility='';
+ const run=()=>{tick=setInterval(()=>{const rest=stops.find(k=>k>at);at=Math.min(n,at+by,rest||n);const k=Math.max(1,Math.floor(at)),e=s.ov[k-1];$('simr').textContent=e[0]+'/'+e[1];$('simo').textContent='Over '+(k==n?overs(s.b):k)+'. Orange bars have a wicket.';let up=0;for(let j=0;j<el.length&&j*g<k;j++)if(el[j].style.visibility){el[j].style.visibility='';up=1}if(up)click(CLICK.bar);
   if(at==rest){clearInterval(tick);const q=breakAt(M,u0+k*6);on=true;$('blurb').textContent=`${q.name[0].toUpperCase()+q.name.slice(1)}. Day ${q.day}, end of session ${q.s}. They made ${e[0]-seen[0]} for ${e[1]-seen[1]} in the session.`;$('blurb').hidden=false;$('act0').hidden=false;seen=e}
   if(at>=n){clearInterval(tick);$('act0').textContent='See the scorecard';$('act0').hidden=false;$('act1').hidden=true}},70)};run()}
 const isFull=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
