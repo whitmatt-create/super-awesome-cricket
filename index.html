@@ -1270,7 +1270,7 @@ function pair(){$('ball').style.setProperty('--ball',({[RED[0]]:'#e2394b',[PINK[
   $('ball').replaceChildren(e('span',opp(w.i)),...(all?[e('b',f[2]+'/'+f[1]+' ('+overs(f[0])+')')]:[]),e('i',(w.arm=='R'?'right':'left')+' arm '+w.type+', '+((hand(0)>0?w.R:w.L)>0?'over':'around')))}
  const s=G.sl=G.sl||[...at].sort((a,b)=>a-b);for(const i of [0,1])if(!at.includes(s[i]))s[i]=at.find(k=>!s.includes(k));
  $('pair').replaceChildren(...s.map(k=>{const d=document.createElement('div'),n=document.createElement('span'),q=document.createElement('b');n.textContent=ours()[k%11].d;q.textContent=bats(k);if(k==at[0]){d.className='on';d.setAttribute('aria-label',n.textContent+' '+q.textContent+', on strike'+(hot(k)?', on fire':''))}if(hot(k))d.classList.add('hot');d.append(n,q);return d}))}
-function hud(){const n=$('need');$('pause').textContent=G&&G.view?'Commentary':'Menu';if(ph!='over')pair();if(!G&&MP&&M&&M.live){const i=M.inn.length-1,I=M.inn[i];$('score').textContent=I?I.r+'/'+I.w:'0/0';n.textContent=I?(I.who=='you'?'You':M.foe)+': '+(isT(MP.S)?'over '+overs(I.b):overs(I.b)+' of '+MP.S.o+' overs'):'v '+M.foe;return}
+function hud(){const n=$('need');$('pause').textContent=G&&G.view?'Commentary':'Menu';$('pause').style.padding=G&&G.view?'8px 10px':'';if(ph!='over')pair();if(!G&&MP&&M&&M.live){const i=M.inn.length-1,I=M.inn[i];$('score').textContent=I?I.r+'/'+I.w:'0/0';n.textContent=I?(I.who=='you'?'You':M.foe)+': '+(isT(MP.S)?'over '+overs(I.b):overs(I.b)+' of '+MP.S.o+' overs'):'v '+M.foe;return}
  if(!G){$('score').textContent=M?(M.ch?'5 overs':FMT[M.f].n):'0/0';n.textContent=M?'v '+foe():'Pick a match to start';return}
  if(G.nets){$('score').textContent='Nets';n.textContent=G.b?plural(G.b,'ball')+'. '+(G.pf||0)+' perfect, '+(G.cl||0)+' close':'Swing as the ring closes';if(G.bw&&G.at){const q=(t,x)=>{const e=document.createElement(t);e.textContent=x;return e},w=G.bw;const d=document.createElement('div');d.className='on';d.append(q('span',(x=>x.n+' '+x.s)(ours()[G.at[0]%11])));$('pair').replaceChildren(d);$('ball').replaceChildren(q('span',opp(w.i)),q('i',(w.arm=='R'?'right':'left')+' arm '+w.type))}return}
  $('score').textContent=G.r+'/'+G.w;
@@ -1723,9 +1723,9 @@ function watchLive(i,shut,acts){const S=MP.S,N=mateName(),q=S.inn[i],I=ballsToIn
  G when watching: {vi: which innings, key: the liveKey it began with, tm, opp and out from the batter's side, q: messages not shown yet, now: the ball being shown, nbw: who bowls next} */
 function show(k,q){const X=MP;if(!X||!X.S||!M||!G||G.nets||G.view||X.S.g!=M.live)return;const m={t:'v',k,g:X.S.g,i:M.inn.length-1,n:G.b,...q};X.shown=k=='ball'?[...X.shown||[],m]:[m];if(X.eyes&&X.line)X.line.say(m)}
 const showBw=()=>[G.bw.i,G.bw.R,G.bw.L],slim=(v,d=1e3)=>JSON.parse(JSON.stringify(v,(k,x)=>typeof x=='number'?Math.round(x*d)/d:x));
-function showSet(){if(MP)show('set',{bw:showBw(),field:slim(field),eye:slim(G.at.map(k=>G.eye&&G.eye[k]||0)),hot:G.at.map(k=>hot(k)),note,sub})}
+function showSet(){if(MP)show('set',{bw:showBw(),field:slim(field),eye:slim(G.at.map(k=>G.eye&&G.eye[k]||0),1e6),hot:G.at.map(k=>hot(k)),note,sub})}
 function showOver(){if(MP)show('over',{bw:showBw(),ses:G.ses})}
-function showBall(){if(!MP||G.view||G.nets)return;let s=null;if(shot){const {poses,r,age,...o}=shot,{ch,path,...z}=r;s={...slim(o),t0:slim(t-age),r:{...slim(z),...(path?{path:slim(path.slice(0,r.end+1),100)}:{})}}}show('ball',{b:slim(b,1e4),shot:s})}
+function showBall(){if(!MP||G.view||G.nets)return;let s=null;if(shot){const {poses,r,age,...o}=shot,{ch,path,...z}=r;s={...slim(o,1e6),t0:slim(t-age),r:{...slim(z),...(path?{path:slim(path.slice(0,r.end+1),100)}:{})}}}show('ball',{b:slim(b,1e4),shot:s})}
 /* the other player has just started watching: send the ball being played */
 function showAgain(){const X=MP;if(X.line&&G&&!G.nets&&!G.view)for(const m of X.shown||[])if(m.g==X.S.g&&m.i==M.inn.length-1)X.line.say(m)}
 /* never trust what comes from another phone. Returns only what is expected, or null if it makes no sense */
@@ -1735,7 +1735,7 @@ function viewTidy(m){const num=(v,a,b)=>{if(typeof v!='number'||!(v>=a&&v<=b))th
   if(o.k=='over'){if(m.ses)o.ses=list(m.ses,3,3,v=>int(v,0,5000));return o}
   if(o.k=='set')return {...o,field:list(m.field,9,9,f=>[num(f[0],-99,99),num(f[1],-99,99),f[2]?1:0]),eye:list(m.eye,2,2,v=>num(v,0,1)),hot:list(m.hot,2,2,v=>int(v,0,HOT.balls)),note:text(m.note),sub:text(m.sub)};
   const q=m.b,b=o.b={side:sg(q.side),k:one(q.k,['pace','full','yorker','short','swing','spin']),T:num(q.T,.3,4),zb:num(q.zb,1.3,14),hb:num(q.hb,0,3)};for(const v of ['rx','x1','cur','dev'])b[v]=num(q[v],-4,4);opt(b,q,'tough',v=>num(v,.1,2));opt(b,q,'odd',v=>one(v,['low','high']));
-  o.shot=null;if(m.shot){const s=m.shot,r=s.r,z={},w=o.shot={ang:num(s.ang,-4,4),pow:num(s.pow,0,1),err:num(s.err,-6,6),fit:num(s.fit,-1,1),len:one(s.len,['short','full','good']),block:s.block?1:0,sh:one(s.sh,['block',...Object.keys(NAMES)]),eye:num(s.eye,0,1),hot:int(s.hot,0,HOT.balls),t0:num(s.t0,0,9),go:num(s.go,0,9),ca:num(s.ca,-9,9),c:at(3)(s.c),side:sg(s.side),r:z};
+  o.shot=null;if(m.shot){const s=m.shot,r=s.r,z={},w=o.shot={ang:num(s.ang,-4,4),pow:num(s.pow,0,1),err:num(s.err,-6,6),fit:num(s.fit,-1,1),len:one(s.len,['short','full','good']),block:s.block?1:0,sh:one(s.sh,['block',...Object.keys(NAMES)]),eye:num(s.eye,0,1),hot:int(s.hot??0,0,HOT.balls),t0:num(s.t0,0,9),go:num(s.go,0,9),ca:num(s.ca,-9,9),c:at(3)(s.c),side:sg(s.side),r:z};
    for(const v of ['miss','head','stumps','edge','sky','loft','fire','block','dive','dropped','past','short','far'])if(r[v])z[v]=1;opt(z,r,'out',text);opt(z,r,'q',v=>num(v,-9,9));opt(z,r,'runs',v=>int(v,0,6));
    if(z.head){w.hd=at(3)(s.hd);w.from=num(s.from,0,9);w.at=num(s.at,0,9)}
    if(z.edge)z.k={dive:!!r.k.dive,x:num(r.k.x,0,3),h:num(r.k.h,0,3)};
@@ -1745,7 +1745,7 @@ function viewTidy(m){const num=(v,a,b)=>{if(typeof v!='number'||!(v>=a&&v<=b))th
 function viewHears(m){const X=MP,S=X.S;if(!S||!X.see||m.g!==S.g||S.first==null||!(m=viewTidy(m)))return;
  if(G&&G.view){if(m.i==G.vi)G.q.push(m);if(G.q.length>30)G.q.splice(0,G.q.findLastIndex(x=>x.k=='set'));return}
  const key=liveKey();if(G||m.k=='ball'||X.on!=key||key!=S.g+' watch'+m.i)return;
- const k=X.k;syncM();if(M.inn.length!=m.i+1)return;G={view:1,vi:m.i,key,q:[m],now:null,tm:S.p[1-k].tm,opp:S.p[k].tm,out:[S.out[1-k],S.out[k]],r:0,w:0,b:0,at:[0,1]};field=[];bits=[];down=null;ph='idle';shot=res=null;paused=false;$('menu').hidden=true;viewNext();if(!G||ph=='idle')liveFlow();else strip()}
+ const k=X.k;S.inn[m.i].go=1;/* the first ball can arrive before the news that they have started */syncM();if(M.inn.length!=m.i+1)return;G={view:1,vi:m.i,key,q:[m],now:null,tm:S.p[1-k].tm,opp:S.p[k].tm,out:[S.out[1-k],S.out[k]],r:0,w:0,b:0,at:[0,1]};field=[];bits=[];down=null;ph='idle';shot=res=null;paused=false;$('menu').hidden=true;viewNext();if(!G||ph=='idle')liveFlow();else strip()}
 /* on: 1 to watch, 0 for the commentary. The choice lasts until it is changed */
 function viewOnly(on){const X=MP;if(!X)return;wake();X.see=on;if(X.line)X.line.say(pingOf(X));liveFlow()}
 function viewStop(){if(!G||!G.view)return;G=null;ph='idle';shot=res=null;note='';bits=[];field=[];settle();hud()}
@@ -1754,7 +1754,7 @@ function viewNext(){const S=MP.S,q=G.q;
  /* a long way behind, because this page was out of sight: go to the latest ball */
  if(q.filter(m=>m.k=='ball').length>1)q.splice(0,q.findLastIndex(m=>m.k=='set'));
  let m;while((m=q.shift())&&(m.k=='ball'||S.inn[G.vi].l.length<m.n));
- if(!m){if(S.quit!=null||liveKey()!=G.key)liveFlow();return}
+ if(!m){if(S.quit!=null||liveKey()!=G.key)liveFlow();else if(ph=='over'&&t>8){note='Waiting for '+mateName();sub=''}return}
  const l=S.inn[G.vi].l.slice(0,m.n);Object.assign(G,ballsToInn(l,'ai'));G.now=null;react=null;
  if(m.k=='over'){G.nbw=m.bw;G.ses=m.ses;if(l.length)G.bw={...m.bw,i:l[l.length-1][1]};bw=m.bw;overCard();return hud()}
  $('board').hidden=true;G.bw=bw=m.bw;G.eye={};G.hot={};G.at.forEach((k,j)=>{G.eye[k]=m.eye[j];if(m.hot[j])G.hot[k]=m.hot[j]});if(G.b%6==0)G.log=[];
@@ -1771,7 +1771,7 @@ function viewStep(){const q=G.q;
  return true}
 /* the line beside the score */
 function viewNeed(){const i=G.vi,tg=target(M,i),N=mateName(),left=limit(M,i)-G.b;if(M.f!='test')return tg?G.r>=tg?N+' reached the target':`${N} needs ${tg-G.r} from ${plural(left,'ball')}`:`${N}: over ${overs(G.b)} of ${FMT[M.f].o}`;
- const c=clock(M,testUsed()),d=M.inn.slice(0,i).reduce((s,x)=>s+(x.who=='ai'?x.r:-x.r),0)+G.r;return `${N} ${tg?G.r>=tg?'reached the target':'needs '+(tg-G.r):!i?'is batting':d?(d>0?'leads by ':'trails by ')+Math.abs(d):'is level'}. Day ${c.day}, ${plural(c.left,'over')} to ${c.day==5&&c.s==2?'the end':BREAKS[c.s]}`}
+ const c=clock(M,testUsed()),d=M.inn.slice(0,i).reduce((s,x)=>s+(x.who=='ai'?x.r:-x.r),0)+G.r;return `${N} ${tg?G.r>=tg?'reached the target':'needs '+(tg-G.r):!i?'is batting':d?(d>0?'leads by ':'trails by ')+Math.abs(d):'is level'}. ${plural(c.left,'over')} to ${c.day==5&&c.s==2?'the end':BREAKS[c.s]}`}
 /* the lobby: the code, both players and their teams, and the host's choices */
 function showRoom(){const X=MP,r=X.room;if(!r)return panel('Joining game '+X.code,X.far>1?'Found the game. Connecting the two devices\u2026':X.misses?'Finding the game\u2026 Ask the host to keep the game open on the screen.':'Finding the game\u2026',[['Cancel',()=>leaveLive(),1]]);const p=r.p[1],me=r.p[X.k],other=r.p[1-X.k],opt=(on,t,fn)=>{const x=el('button',t,'opt');x.setAttribute('aria-pressed',on);x.onclick=fn;return x},set=(k,v)=>()=>{r[k]=v;tellRoom();changed()};
  panel(X.host?'Your game':'Game '+X.code,X.host?(!X.ready?'Getting the code ready\u2026':!X.up?X.failed?'Someone found this game, but '+blocked(X):'Send the code to your friend, and leave this screen open while they join.':`${p.n} is here. Start when you are both ready.`):`Pick your team. ${r.p[0].n} starts the match.`,[...X.host?[['Start match',startLive]]:[],[X.host?'End game':'Leave game',()=>leaveLive(),1]]);
