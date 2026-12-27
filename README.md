@@ -222,3 +222,7 @@ Bat sounds are made in code: woody cracks for normal shots, a dull knock when mi
 The tail behind a fireball (`comet`, with its numbers in `TAIL`) is drawn as whole shapes along one smooth curve, so it has no visible joins on a large screen. With effects off it keeps its shape but doesn't flicker.
 
 Crowd sounds are in `crowd`, built by `tools/make-crowd.py` without any recordings: a looping murmur, looping applause and cheering that swell as a boundary or catch becomes likely, a lift when the ball is hit, applause for fours and cheers for sixes and wickets. `mood` in index.html decides how excited the crowd is.
+
+## Copyright
+
+Copyright (c) 2026 whitmatt-create. All rights reserved. The fonts and the speech model behind the "over" calls were made by others and keep their own licences. See [LICENSE](LICENSE).
