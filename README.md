@@ -138,6 +138,8 @@ The bowler is still following through when the ball is hit, so for about the fir
 
 After a block with no run, the bowler or keeper jogs to the ball instead of sprinting. The numbers are in `JOG`.
 
+On Medium and Hard, dropped catches are rare: about 2 in 100 for a fielder standing under the ball, up to 5 in 100 if he has to run, and 10 to 18 in 100 if he dives and gets a hand to it. Easy drops more. The keeper only ever drops a big dive, on any level, including one for a nick. The numbers are in `HOLD`. Old challenges keep the chances they were sent with.
+
 A dropped catch is announced the moment it happens.
 
 A ramp can go straight up for a catch if it is mistimed, or the ball isn't short. The numbers are in `SKY`.
