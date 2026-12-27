@@ -39,7 +39,7 @@ On a keyboard, the arrow keys swing, Shift keeps the ball down and space blocks.
 
 ## Levels
 
-Easy, Medium and Hard. Medium is Easy with a narrower band for perfect timing (`fine` in `DIFFS`), which also makes sixes harder. Hard narrows that band again, and the whole timing window (`ease`) with it, for blocks as well as shots. The computer's batting is the same on all three, and so are the bowlers' speeds.
+Easy, Medium and Hard. Medium has a narrower band for perfect timing than Easy (`fine` in `DIFFS`), which also makes sixes harder, and a whole timing window (`ease`) 8% smaller, for blocks as well as shots. Hard narrows both again, with a window 16% smaller than Easy's. The bowling is 6% faster on Medium than on Easy, and 8% faster on Hard (`speed`). The computer's batting is the same on all three. Old challenges keep the speed they were sent with, and Medium ones the timing window too (`was`).
 
 On Medium and Hard the bowlers bowl to their field (`plan`, `planned`). The fielders outside the circle decide it: with them square there are two or three short balls an over instead of the usual one every other over, and with them straight there are more full ones. A field packed on one side brings more balls on that side. It only changes the odds, so any ball can still turn up.
 
@@ -160,7 +160,7 @@ The bowler is still following through when the ball is hit, so for about the fir
 
 After a block with no run, the bowler or keeper has a set pace to the ball. The numbers are in `JOG`.
 
-On Medium and Hard, dropped catches are rare: about 2 in 100 for a fielder standing under the ball, up to 5 in 100 if he has to run, and 10 to 18 in 100 if he dives and gets a hand to it. Easy drops more. The keeper only ever drops a big dive, on any level, including one for a nick. The numbers are in `HOLD`. Old challenges keep the chances they were sent with.
+On Hard, dropped catches are rare: about 2 in 100 for a fielder standing under the ball, up to 5 in 100 if he has to run, and 10 to 18 in 100 if he dives and gets a hand to it. On Medium it is 7 in 100 standing or running and 25 in 100 diving. Easy drops more. The keeper only ever drops a big dive, including one for a nick: 20 in 100 on Easy, 10 on Medium and 8 on Hard. The numbers are in `HOLD`, and `hold` in `DIFFS` has those that differ for a level. Old challenges keep the chances they were sent with.
 
 A dropped catch is announced the moment it happens.
 
