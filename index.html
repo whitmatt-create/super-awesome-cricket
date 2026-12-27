@@ -323,16 +323,24 @@ const EDGE=1;
 function inside(a,b){const A=GR.a-EDGE,B=GR.b-EDGE,c=GR.c,q=rim(b[0],b[1],-EDGE);if(q<=1)return b;const back=()=>[b[0]/q,c+(b[1]-c)/q];if(rim(b[0],b[1],.5)<=1)return back();
  /* measured in ropes, so that the oval becomes a circle of radius 1 */
  const x=a[0]/A,z=(a[1]-c)/B,X=(b[0]-a[0])/A,Z=(b[1]-a[1])/B,D=X*X+Z*Z||1,E=x*X+z*Z,C=x*x+z*z-1;if(C>=0)return back();const u=(-E+Math.sqrt(E*E-D*C))/D;return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]}
-/* where fielder j stands at time v: the fielder runs to the ball, the next closest always chase, one covers the stumps, the rest edge in */
-function fieldPos(r,j,v){
+/* outside the circle, fielders helping with a chase stay this far from each other and from whoever is fielding the ball, in metres */
+const SPREAD=10;
+/* how far each fielder who is only helping may run before he would crowd a teammate outside the circle. Worked out once for each shot, the closest to the ball first. A null is a fielder with a job to do, who goes where he must */
+function room(r){const n=r.all.length,end=playEnd(r),ch=chase(r,n),lim=Array(n).fill(null),track=(j,m)=>{const o=[];for(let v=0;v<end+.1;v+=.1)o.push(fieldPos(r,j,Math.min(v,end),m));return o},
+  job=j=>j==r.who||r.to&&j==(r.far?n-1:n-2)||(r.dives||[]).some(q=>q.f==j),done=ch.filter(job).map(j=>track(j,0)),crowded=a=>done.some(o=>o.some((q,i)=>Math.hypot(q[0]-a[i][0],q[1]-a[i][1])<SPREAD&&isOut(q)&&isOut(a[i])));
+ for(const j of ch)if(!job(j)){const s=r.all[j];let a=track(j,1e3),m=Math.max(...a.map(q=>Math.hypot(q[0]-s[0],q[1]-s[1])));while(m>0&&crowded(a)){m=Math.max(0,m-1);a=track(j,m)}lim[j]=m;done.push(a)}
+ return lim}
+/* where fielder j stands at time v: the fielder runs to the ball, the next closest always chase, one covers the stumps, the rest edge in. most: the furthest a helper may run, from room unless given */
+function fieldPos(r,j,v,most){
  const n=r.all.length,bo=j==n-1,x=r.all[j][0],z=r.all[j][1]+(bo?1.8*(1-Math.min(1,v/BOWLER.ready))**2:0),to=(q,u)=>[x+(q[0]-x)*u,z+(q[1]-z)*u],e=inside([x,z],r.path[r.end]),D=Math.hypot(e[0]-x,e[1]-z)||1; /* nobody chases a ball over the rope */
  const c=(r.dives||[]).find(q=>q.f==j);if(c&&(j!=r.who||c.miss||r.dive)){const S=diveSpot(r,c),L=Math.hypot(S[0]-x,S[1]-z)||1,t=c.i*.04,k=Math.max(0,1-1.6/L),t0=Math.min(.35,t*.3),a=t-.26;
   if(v<a)return to(S,k*Math.max(0,Math.min(1,(v-t0)/Math.max(.05,a-t0))));if(v<t)return to(S,k+(1-k)*(v-a)/.26);
   const up=t+DIVE.down;if(j==r.who&&c.miss&&v>up){const w=Math.min(1,(v-up)/Math.max(.05,r.tf-up));return [S[0]+(e[0]-S[0])*w,S[1]+(e[1]-S[1])*w]}return S}
  if(j==r.who){const d=bo?Math.min(jog(r)?JOG.ready:BOWLER.ready,r.tf*.6):Math.min(.35,r.tf*.3);return to(e,Math.max(0,Math.min(1,(v-d)/Math.max(.05,r.tf-d))))}
  if(r.to&&j==(r.far?n-1:n-2))return to(r.far?[.6,21]:[0,-1.2],bo?Math.max(0,Math.min(1,(v-BOWLER.ready)/Math.max(.6,r.tp-BOWLER.ready))):Math.min(1,v/Math.max(.6,r.tp)));
- if((r.ch=r.ch||chase(r,3)).includes(j))return to(e,Math.min(Math.max(0,D-2.5),(jog(r)?JOG.pace:6)*Math.max(0,v-.35))/D);
- return to(e,Math.min(D*.25,1.6*Math.max(0,v-.5))/D)}
+ if(most==null)most=(r.room=r.room||room(r))[j];
+ if((r.ch=r.ch||chase(r,3)).includes(j))return to(e,Math.min(most,Math.max(0,D-2.5),(jog(r)?JOG.pace:6)*Math.max(0,v-.35))/D);
+ return to(e,Math.min(most,D*.25,1.6*Math.max(0,v-.5))/D)}
 /* the path has a point every .04 s, which is only 25 a second. This gives the place in between, so the ball moves on every frame */
 function along(r,v){const i=Math.max(0,Math.min(r.end,v/.04)),j=Math.floor(i),a=r.path[j],b=r.path[Math.min(r.end,j+1)],u=i-j;return a.map((q,k)=>q+(b[k]-q)*u)}
 /* ball at time v as [x,z,height] */
@@ -1272,8 +1280,8 @@ function drawBall(p){const q=P(p.x,p.y,p.z),s=P(p.x,0,p.z);oval(g,s[0],s[1],s[2]
 function mini(){/* large and central while the field is set, then shrinks into the corner */
  const R=Math.max(GR.a,GR.b),u=ph!='set'?0:still?1:Math.min(1,Math.max(0,(wait-t)/.35)),mix=(a,b)=>a+(b-a)*u,r0=Math.min(42*UI,W*.11),r=mix(r0,Math.min(W*.42,H*.27)),x=mix(W-r0-10,W/2),y=mix(H*.28+r0*1.5,H*.5),dot=Math.max(2.4,r*.042);
  g.globalAlpha=.88;oval(g,x,y,r*(.1+.9*GR.a/R),r*(.1+.9*GR.b/R),'#12382c');g.globalAlpha=1;mapRing((X,Z)=>[x+X/R*r*.9,y-(Z-8)/R*r*.85],u?2:1);g.fillStyle='#e8d09a';g.fillRect(x-r*.035,y-r*.17,r*.07,r*.32);for(const f of field)oval(g,x+f[0]/R*r*.9,y-(f[1]-8)/R*r*.85,f[2]?dot*1.5:dot,f[2]?dot*1.5:dot,f[2]?'#ff6b4a':'#ffd84d');
- /* the powerplay limit, under the map */
- const S=G&&M&&stage(M.f,G.b);if(!S||ph=='over')return;const big=u>.5,tx=big?(S.n?'Up to ':'Powerplay: only ')+S.cap+' outside the circle':S.n?'':'Powerplay';if(!tx)return;g.font=`700 ${(big?16:12)*UI}px Barlow,sans-serif`;const w=g.measureText(tx).width+(big?24:14)*UI,h=(big?28:20)*UI,X=Math.min(x,W-w/2-6),Y=y+r+(big?10:5);rr(g,X-w/2,Y,w,h,h/2,S.n?'#12382c':'#ffd84d');g.fillStyle=S.n?'#fff':'#12382c';g.textAlign='center';g.fillText(tx,X,Y+h/2+(big?5.5:4)*UI)}
+ /* a label under the map during the powerplay, and nothing after it */
+ const S=G&&M&&stage(M.f,G.b);if(!S||S.n||ph=='over')return;const big=u>.5,tx='Power play';g.font=`700 ${(big?16:12)*UI}px Barlow,sans-serif`;const w=g.measureText(tx).width+(big?24:14)*UI,h=(big?28:20)*UI,X=Math.min(x,W-w/2-6),Y=y+r+(big?10:5);rr(g,X-w/2,Y,w,h,h/2,'#ffd84d');g.fillStyle='#12382c';g.textAlign='center';g.fillText(tx,X,Y+h/2+(big?5.5:4)*UI)}
 /* how well set the batter on strike is */
 function eyeBar(y0){if(G&&G.at)panelled(()=>drawEye(y0))}
 function drawEye(y0){const hb=hot(),v=hb?hb/HOT.balls:eye(),full=v>=1||hb,x=12,w=138,y=y0+24;if(hb)flames(x,y0,w);g.globalAlpha=.88;rr(g,x,y0,w,62,9,hb?'#3a1a10':'#12382c');g.globalAlpha=1;g.font='700 14px Barlow,sans-serif';g.textAlign='left';g.fillStyle='#fff';g.fillText(ours()[G.at[0]%11].d,x+10,y0+18,w-20);g.fillStyle=hb?'#ff9a3d':full?'#ffd84d':'#fff';g.fillText(hb?'On fire: '+plural(hb,'ball'):full?'Eye in':'Getting set',x+10,y+17);rr(g,x+10,y+24,w-20,6,3,'#24594a');if(v>.03)rr(g,x+10,y+24,(w-20)*v,6,3,hb?'#ff6b2b':full?'#ffd84d':'#7fd3e6')}
@@ -1397,7 +1405,7 @@ function next(){react=null;if(G.nets){venue(0,0);$('board').hidden=true;return n
   if(!G.b&&!G.ses)G.ses=[0,0,0]}
  /* the light changes between overs */
  const was=LT;venue(isTest()?wearAt(M,testUsed()):0,darkness(M,Math.floor(G.b/6)*6));const lamps=G.b&&was<LAMPS&&lit()&&M.tod=='dn';
- const s=setField(fitField(base),G.h=G.h||[],S&&S.cap),k=s.moves.join(' and ');field=s.f.map(f=>[f[0]*side,f[1],f[2]]);b=fair(300+G.b,()=>makeBall(stg(),side,rx,bw.type,field));if(isTest())roughen(b,wearAt(M,testUsed()),bw.type);if(k&&k!=fkey){note='Field change';sub='Fielder '+k;wait=3.2}fkey=k;if(S&&G.b==S.start){note=S.n?S.n==1?'Powerplay over':'Last 10 overs':'Powerplay';sub=(S.n?'Now up to ':'Only ')+S.cap+' fielders outside the circle';wait=3.2}if(lamps&&!note){note='Lights on!';sub='The sun is going down';wait=3.2}if(news){[note,sub]=news;wait=3.2}if(G.lit!=null){if(G.lit==G.at[0]){note='On fire!';sub=x.d+' hits further and harder for '+plural(hot(),'ball');wait=3.2;G.lit=null;if(G.saw==G.at[0])G.saw=null;cry('cheer',.8,.4)}else if(!hot(G.lit))G.lit=null}
+ const s=setField(fitField(base),G.h=G.h||[],S&&S.cap),k=s.moves.join(' and ');field=s.f.map(f=>[f[0]*side,f[1],f[2]]);b=fair(300+G.b,()=>makeBall(stg(),side,rx,bw.type,field));if(isTest())roughen(b,wearAt(M,testUsed()),bw.type);if(k&&k!=fkey){note='Field change';sub='Fielder '+k;wait=3.2}fkey=k;if(S&&S.n==2&&G.b==S.start){note='Last 10 overs';sub='';wait=3.2}if(lamps&&!note){note='Lights on!';sub='The sun is going down';wait=3.2}if(news){[note,sub]=news;wait=3.2}if(G.lit!=null){if(G.lit==G.at[0]){note='On fire!';sub=x.d+' hits further and harder for '+plural(hot(),'ball');wait=3.2;G.lit=null;if(G.saw==G.at[0])G.saw=null;cry('cheer',.8,.4)}else if(!hot(G.lit))G.lit=null}
  if(G.saw!=null){if(G.saw==G.at[0]&&!note){note='Eye in!';sub=x.n+' '+x.s+' is seeing it well'}if(G.saw==G.at[0])G.saw=null}
  showSet()}
 /* each batter's [runs, balls, fours, sixes], and the milestone to celebrate when they pass 50, 100, 150 and so on */
