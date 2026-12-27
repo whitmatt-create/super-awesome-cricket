@@ -149,7 +149,7 @@ Career batting and bowling for each team you play as, kept by format in `save.ca
 
 ## Title screen and icon
 
-The title screen (`#splash`) shows for about four seconds, or until it is tapped. The words land, then the picture zooms out. `tools/make-icon.html` is the drawing the icons are made from.
+The title screen (`#splash`) shows for about four seconds, or until it is tapped. The words land with a normal bat crack, the pistol and the shotgun, the crowd cheers as the ball flies in, then the picture zooms out. The sound times are in `TITLE` and have to match the animation times in the style sheet. Browsers block sound until a page is touched, so it says "Tap to start" first, unless sound is already allowed. With Sound or Effects off it plays silently straight away. `tools/make-icon.html` is the drawing the icons are made from.
 
 ## Files
 

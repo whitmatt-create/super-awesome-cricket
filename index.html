@@ -85,6 +85,9 @@ p{margin:0}
 #splash .art{animation:jolt .32s 1.78s}
 @keyframes spin{to{transform:rotate(1turn)}}@keyframes land{0%{opacity:0;transform:scale(3.2)}60%{opacity:1}100%{transform:none}}@keyframes smack{0%{opacity:0;transform:translate(90cqw,-60cqh) scale(3)}10%{opacity:1}100%{transform:none}}
 @keyframes jolt{0%,100%{transform:rotate(-6deg)}25%{transform:rotate(-3deg) translate(-3cqw,1.5cqw) scale(1.05)}60%{transform:rotate(-7.5deg) translate(1.5cqw,-1cqw)}}
+/* held back until the sound can start */
+#splash.wait .zoom,#splash.wait .art,#splash.wait b,#splash.wait i{animation:none}#splash.wait .art{visibility:hidden}
+#splash p{position:absolute;margin:0;font:800 min(11cqw,9cqh)/1 'Barlow Condensed',Impact,'Arial Narrow',sans-serif;color:#fff;text-transform:uppercase;text-shadow:0 .08em 0 #0c2b21;animation:beat 1.1s ease-in-out infinite alternate}@keyframes beat{to{transform:scale(1.08)}}
 .still #splash *,.still #splash .rays{animation:none!important}
 /* a computer or TV: the game fills the window, and the score, batters and bowler share one line along the top. WIDE in the script uses the same rule */
 @media (min-aspect-ratio:11/10) and (min-height:480px){
@@ -121,7 +124,7 @@ header{display:flex;gap:6px 28px;padding:6px 16px;min-height:58px}#need{flex:1 1
 <div id="row"><button id="diff" class="quiet">Easy</button><button id="career" class="quiet">Player stats</button><button id="sets" class="quiet">Settings</button><button id="howto" class="quiet">How to play</button></div></div>
 <p id="fnote" role="status" hidden></p>
 </div></div><p id="lv" role="status" hidden></p></div>
-<div id="splash" role="img" aria-label="Super Awesome Cricket"><div class="zoom"><div class="rays"></div><div class="art" aria-hidden="true"><b>Super</b><b>Awesome</b><b>Cricket</b><i><svg viewBox="0 0 100 100"><defs><radialGradient id="sbL" cx=".36" cy=".3" r=".74"><stop offset="0" stop-color="#f4495a"/><stop offset=".4" stop-color="#cf1f37"/><stop offset=".78" stop-color="#94102a"/><stop offset="1" stop-color="#5e0719"/></radialGradient><radialGradient id="sbS" cx=".36" cy=".3" r=".74"><stop offset=".45" stop-color="#40000f" stop-opacity="0"/><stop offset="1" stop-color="#40000f" stop-opacity=".6"/></radialGradient><radialGradient id="sbG"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><clipPath id="sbC"><circle cx="50" cy="50" r="45"/></clipPath></defs><circle cx="50" cy="50" r="50" fill="#0c2b21"/><g clip-path="url(#sbC)"><circle cx="50" cy="50" r="45" fill="url(#sbL)"/><g fill="none" transform="rotate(28 50 50)"><path d="M50 3Q72 50 50 97" stroke="#7d0c22" stroke-width="23"/><path d="M50 3Q72 50 50 97" stroke="#b81a31" stroke-width="20"/><path d="M50 3Q72 50 50 97" stroke="#5e0719" stroke-width="1.6"/><path d="M46.032 3Q65.6 50 46.032 97M53.968 3Q78.4 50 53.968 97" stroke="#fff3dc" stroke-width="5.6" stroke-dasharray="2.7 3.1"/></g><circle cx="50" cy="50" r="45" fill="url(#sbS)"/><ellipse cx="31" cy="27" rx="15" ry="9.5" fill="url(#sbG)" transform="rotate(-42 31 27)"/><path d="M84 68A39 39 0 0 1 58 88" fill="none" stroke="#ff8d8d" stroke-opacity=".45" stroke-width="2.6" stroke-linecap="round"/></g></svg></i></div></div></div>
+<div id="splash" class="wait" role="img" aria-label="Super Awesome Cricket"><div class="zoom"><div class="rays"></div><div class="art" aria-hidden="true"><b>Super</b><b>Awesome</b><b>Cricket</b><i><svg viewBox="0 0 100 100"><defs><radialGradient id="sbL" cx=".36" cy=".3" r=".74"><stop offset="0" stop-color="#f4495a"/><stop offset=".4" stop-color="#cf1f37"/><stop offset=".78" stop-color="#94102a"/><stop offset="1" stop-color="#5e0719"/></radialGradient><radialGradient id="sbS" cx=".36" cy=".3" r=".74"><stop offset=".45" stop-color="#40000f" stop-opacity="0"/><stop offset="1" stop-color="#40000f" stop-opacity=".6"/></radialGradient><radialGradient id="sbG"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><clipPath id="sbC"><circle cx="50" cy="50" r="45"/></clipPath></defs><circle cx="50" cy="50" r="50" fill="#0c2b21"/><g clip-path="url(#sbC)"><circle cx="50" cy="50" r="45" fill="url(#sbL)"/><g fill="none" transform="rotate(28 50 50)"><path d="M50 3Q72 50 50 97" stroke="#7d0c22" stroke-width="23"/><path d="M50 3Q72 50 50 97" stroke="#b81a31" stroke-width="20"/><path d="M50 3Q72 50 50 97" stroke="#5e0719" stroke-width="1.6"/><path d="M46.032 3Q65.6 50 46.032 97M53.968 3Q78.4 50 53.968 97" stroke="#fff3dc" stroke-width="5.6" stroke-dasharray="2.7 3.1"/></g><circle cx="50" cy="50" r="45" fill="url(#sbS)"/><ellipse cx="31" cy="27" rx="15" ry="9.5" fill="url(#sbG)" transform="rotate(-42 31 27)"/><path d="M84 68A39 39 0 0 1 58 88" fill="none" stroke="#ff8d8d" stroke-opacity=".45" stroke-width="2.6" stroke-linecap="round"/></g></svg></i></div></div></div>
 </main>
 <script>
 /*LOGIC*/
@@ -571,15 +574,15 @@ function gun(ac,out,t,v,o){const w=ac.createWaveShaper(),c=new Float32Array(1025
 /* open-air stadium reverb: a dense tail that gets darker as it fades. gap is the time before the first reflection */
 function reverb(ac,out,len,wet,gap){const N=Math.ceil(len*SR),b=ac.createBuffer(1,N,SR),d=b.getChannelData(0);let y=0;for(let i=0;i<N;i++){const u=i/N,k=.62*Math.pow(1-u,2)+.035;y+=k*((rnd()*2-1)-y);d[i]=y/Math.sqrt(k)*Math.exp(-5.2*u)*Math.min(1,i/(SR*.02))}
  const i=ac.createGain(),z=ac.createDelay(1),c=ac.createConvolver(),g=ac.createGain();c.buffer=b;z.delayTime.value=gap;g.gain.value=wet;i.connect(out);i.connect(z);z.connect(c);c.connect(g);g.connect(out);return i}
-/* name: [seconds, loudest point, versions, how to make it] */
+/* name: [seconds, loudest point, versions, how to make it]. Made in this order, so the three on the title screen come first */
 const LIST={
+ pistol:[1,.6,1,(ac,o)=>{const e=reverb(ac,o,.7,.5,.03);wood(ac,e,0,.3,WILLOW,1.3);split(ac,e,0,.14,.05,5);gun(ac,e,.004,.8,{drive:3,len:.15,dark:900,snap:.7,plen:.09,punch:[[620,130,.9]]})}],
+ shotgun:[3.2,.95,1,(ac,o)=>{const e=reverb(ac,echo(ac,o,[[.24,.22,1500],[.5,.12,900]]),2.6,.55,.07);wood(ac,e,0,.3,WILLOW,1.6);split(ac,e,0,.15,.09,8);gun(ac,e,.006,.8,{drive:3.4,len:.42,dark:320,snap:.6,plen:.38,punch:[[210,42,1.2],[420,90,.6]]})}],
  crack:[.3,.8,4,(ac,o)=>{wood(ac,o,0,1);split(ac,o,0,.38,.03,3)}],
  rifle:[.7,.8,4,(ac,o)=>{const e=echo(ac,o,[[.085,.16,2600],[.19,.08,1600],[.31,.04,1000]]);wood(ac,e,0,1,WILLOW,1.15);split(ac,e,0,.5,.055,5)}],
  dull:[.2,.55,3,(ac,o)=>wood(ac,o,0,1,[[150,.6,20],[290,1,17],[505,.8,12],[840,.4,8],[1400,.15,4]],1,.15)],
  tap:[.15,.34,3,(ac,o)=>wood(ac,o,0,1,[[340,.7,11],[610,1,9],[1080,.7,6],[1900,.3,3]],.9,.15)],
- nick:[.08,.3,3,(ac,o)=>wood(ac,o,0,1,[[1900,.5,3],[2900,1,2.6],[4100,.8,2]],1,.3)],
- pistol:[1,.6,1,(ac,o)=>{const e=reverb(ac,o,.7,.5,.03);wood(ac,e,0,.3,WILLOW,1.3);split(ac,e,0,.14,.05,5);gun(ac,e,.004,.8,{drive:3,len:.15,dark:900,snap:.7,plen:.09,punch:[[620,130,.9]]})}],
- shotgun:[3.2,.95,1,(ac,o)=>{const e=reverb(ac,echo(ac,o,[[.24,.22,1500],[.5,.12,900]]),2.6,.55,.07);wood(ac,e,0,.3,WILLOW,1.6);split(ac,e,0,.15,.09,8);gun(ac,e,.006,.8,{drive:3.4,len:.42,dark:320,snap:.6,plen:.38,punch:[[210,42,1.2],[420,90,.6]]})}]};
+ nick:[.08,.3,3,(ac,o)=>wood(ac,o,0,1,[[1900,.5,3],[2900,1,2.6],[4100,.8,2]],1,.3)]};
 return async()=>{if(made)return;made=1;try{for(const [k,[len,vol,n,f]] of Object.entries(LIST))for(let i=0;i<n;i++){const c=new (window.OfflineAudioContext||webkitOfflineAudioContext)(1,Math.ceil(len*SR),SR),m=c.createGain();seed=5+i*977;m.connect(c.destination);f(c,m);
  const b=await new Promise((ok,no)=>{c.oncomplete=e=>ok(e.renderedBuffer);const q=c.startRendering();if(q&&q.catch)q.catch(no)}),d=b.getChannelData(0);let p=0;for(const v of d)p=Math.max(p,Math.abs(v));for(let j=0;j<d.length;j++)d[j]*=vol/p*Math.min(1,(d.length-j)/1300);(HITS[k]=HITS[k]||[]).push(b)}}catch(e){}}})();
 let hit0='';
@@ -1861,8 +1864,20 @@ const fxlab=()=>$('fx').textContent=still?'Effects off':'Effects on: confetti an
 document.addEventListener('visibilitychange',()=>{if(document.hidden){settle(.05);crowdTick()}if(document.hidden&&!paused&&!(G&&G.view))$('pause').onclick()});
 const ro=new ResizeObserver(size);ro.observe(cv);size();
 {const m=save.m;if(m&&FMT[m.f]&&DIFFS[m.d]&&Array.isArray(m.inn))M=m;if(!GROUNDS[save.gd])save.gd=0;/* lv: 1 once a choice saved before the levels moved along one has moved with them, so Hard stays Hard */if(!save.lv){save.lv=1;if(had)save.diff++}if(!LEVELS.includes(save.diff))save.diff=LEVELS[0];if(!TEAMS[save.team-OLD])save.team=OLD;if(save.vs!=-1&&!TEAMS[save.vs-OLD])save.vs=-1;delete save.comm;delete save.hand;crlab();if(!save.seed)save.seed=100+Math.floor(Math.random()*1e5);delete save.game;delete save.open;if(save.cup&&!(Array.isArray(save.cup.x)&&TEAMS[save.cup.tm-OLD]&&(save.cup.won!=null||cupMine(save.cup))))save.cup=null}
-/* the title screen goes by itself after a moment, or straight away with a tap */
-{const x=$('splash'),off=()=>{x.classList.add('off');setTimeout(()=>x.remove(),400)},n=setTimeout(off,4300);x.onclick=()=>{clearTimeout(n);wake();off()}}
+/* the title screen: a bat sound as each word lands, then the crowd as the ball flies in. It goes by itself after a moment, or straight away with a tap.
+   Browsers keep a page silent until it is touched, so unless sound is already allowed it asks for a tap before it starts. at: seconds from the start, matching the animation times in the style sheet */
+const TITLE={hits:[[.26,'crack'],[.66,'pistol'],[1.06,'shotgun']],cheer:1.4,end:4.3};
+{const x=$('splash'),loud=save.sound&&!still,on=()=>ac&&ac.state=='running',timers=[],shots=[];let state='';
+ const off=()=>{if(state=='off')return;state='off';timers.forEach(clearTimeout);removeEventListener('keydown',key,true);x.classList.add('off');setTimeout(()=>x.remove(),400)};
+ const run=()=>{state='run';x.classList.remove('wait');timers.push(setTimeout(off,TITLE.end*1000));if(!loud||!on())return;
+  for(const [at,k] of TITLE.hits)if(HITS[k]){const s=ac.createBufferSource();s.buffer=pick(HITS[k]);s.connect(ac.destination);s.start(ac.currentTime+at);shots.push(s)}
+  timers.push(setTimeout(()=>cry('cheer',.95),TITLE.cheer*1000))};
+ /* wait a moment for the sounds to be ready, but never for long */
+ const ready=()=>{state='load';const p=x.querySelector('p');if(p)p.remove();const t0=performance.now(),look=()=>{if(state!='load')return;if(on()&&TITLE.hits.every(h=>HITS[h[1]])&&(!save.crowd||stands.cheer)||performance.now()-t0>1500)run();else timers.push(setTimeout(look,30))};look()};
+ const ask=()=>{state='ask';x.setAttribute('role','button');x.setAttribute('aria-label','Super Awesome Cricket. Tap to start');const p=document.createElement('p');p.textContent='Tap to start';x.append(p)};
+ const key=e=>{if(state!='ask'||e.ctrlKey||e.metaKey||e.altKey)return;e.preventDefault();e.stopPropagation();x.click()};addEventListener('keydown',key,true);
+ x.onclick=()=>{wake();if(state=='ask')return ready();for(const s of shots)s.stop();settle(.1);off()};
+ if(loud){wake();const t0=performance.now(),look=()=>{if(state)return;if(on())ready();else if(performance.now()-t0>300)ask();else timers.push(setTimeout(look,30))};look()}else run()}
 if(M&&M.live&&(M.ph=='done'||!save.mp||!save.mp.S||save.mp.S.g!=M.live||!fresh(save.mp))){save.mp=null;M=save.hold||null;save.hold=null}
 {const start=()=>{if(!readLink()&&!invited())menu()};if(save.noHow)start();else howTo(start)}requestAnimationFrame(loop);
 /* saves the game on the phone, so it opens without a connection after the first visit */
