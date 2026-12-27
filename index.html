@@ -149,7 +149,7 @@ const LINE=-.35;
 /* the first two levels are the Easy from before each time the levels got harder. They can't be picked now, but they keep their places so that old matches and challenge links play exactly as they did.
  fine: how wide the band for perfect timing is, for the message, the fireball and how far the ball carries. 1 unless given.
  plan: how much the bowlers bowl to their field (see planned). cross: the chance that a well timed hit across the line goes wrong (see across). Neither if not given */
-const DIFFS=[{n:'Old Easy',ease:1.25,T:[1.05,1.3],ai:.86},{n:'Old Easy',ease:1.05,T:[.9,1.2],ai:1},{n:'Easy',ease:.88,T:[.7,1.02],ai:1.12,cross:.05},{n:'Medium',ease:.88,T:[.7,1.02],ai:1.12,fine:.63,plan:.5,cross:.16},{n:'Hard',ease:.74,T:[.7,1.02],ai:1.12,fine:.5,plan:.8,cross:.24}],LEVELS=[2,3,4];
+const DIFFS=[{n:'Old Easy',ease:1.25,T:[1.05,1.3],ai:.86},{n:'Old Easy',ease:1.05,T:[.9,1.2],ai:1},{n:'Easy',ease:.88,T:[.7,1.02],ai:1.12,cross:.05},{n:'Medium',ease:.88,T:[.7,1.02],ai:1.12,fine:.63,plan:.3,cross:.16},{n:'Hard',ease:.74,T:[.7,1.02],ai:1.12,fine:.5,plan:.42,cross:.24}],LEVELS=[2,3,4];
 /* the eight teams. c: colours for shirt, trousers, trim and cap. p: a squad of 12 in batting order, as Name|letters. L bats left-handed, k keeps wicket, f w s bowls fast, swing or spin, a bowls with the left arm.
  Each squad needs one keeper and at least six bowlers, because one player at random misses each match. Surnames are different from team to team */
 const TEAMS=[
@@ -213,14 +213,15 @@ const rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.random()*a.length|0];
 const KINDS=Object.fromEntries(Object.entries({fast:{pace:52,full:31,yorker:7,short:10},swing:{swing:40,pace:14,full:32,yorker:6,short:8},spin:{spin:66,full:28,short:6}}).map(([k,o])=>[k,Object.entries(o).flatMap(([n,c])=>Array(c).fill(n))]));
 /* a worn pitch, w from 0 to 1: spin turns further, and the odd ball keeps low or jumps. tough makes the timing window narrower */
 function roughen(b,w,type){if(!w)return b;const slow=type=='spin';b.tough=1-(slow?.13:.05)*w;b.dev*=1+.8*w;if(b.k!='yorker'&&Math.random()<.13*w){b.odd=Math.random()<.55?'low':'high';b.hb=b.odd=='low'?rnd(.12,.25):Math.min(1.6,b.hb+.45);b.tough*=.88}return b}
-/* what a field is set for. pitch: from -1, most of the fielders square, to 1, more of them straight than usual. line: from -1, packed on the leg side, to 1, packed on the off side */
-function fieldPlan(field,side){let v=0,off=0;for(const [x,z] of field){const a=Math.abs(Math.atan2(x,z));v+=clamp((.8-a)/.35)-clamp((a-.6)/.3)*clamp((2.5-a)/.3);off+=x*side>0?1:-1}
- return {pitch:clamp((v+2.6)/1.7,-1,1),line:clamp((Math.abs(off)-1)/4)*Math.sign(off)}}
-/* bowling to the field: with fielders straight there are more full balls, which are there to be driven, and with fielders square more short ones. A field packed on one side brings more balls on that side. Never every ball: plan (from the level) sets how strong it is */
-function planned(type,plan,to){const w={};for(const k of KINDS[type])w[k]=(w[k]||0)+Math.exp(plan*to.pitch*(k=='full'||k=='yorker'?1:k=='short'?-1:0));
- let u=Math.random()*Object.values(w).reduce((a,v)=>a+v,0);for(const k in w)if((u-=w[k])<0)return k;return 'full'}
+/* what a field is set for. pitch: from -1, the boundary fielders are square, to 1, they are straight. The two or more outside the circle decide it, because they are the ones waiting for the big shot. Bigger fields nearly always have somebody square, so they count as even a little sooner.
+ line: from -1, packed on the leg side, to 1, packed on the off side */
+function fieldPlan(field,side){let v=0,n=0,off=0;for(const p of field){off+=p[0]*side>0?1:-1;if(!isOut(p))continue;const a=Math.abs(Math.atan2(p[0],p[1]));n++;v+=clamp((.8-a)/.35)-clamp((a-.6)/.3)*clamp((2.9-a)/.4)}
+ const even=clamp((n-2)*.25,0,.5);return {pitch:n?clamp((v/n+even)/(1-even),-1,1):0,line:clamp((Math.abs(off)-1)/4)*Math.sign(off)}}
+/* bowling to the field: with the boundary fielders square, some balls are short on purpose, to tempt him into hitting to them, and with them straight some are full. The rest are the usual mix, so any ball can still turn up.
+ plan (from the level) is how often he does it when the field is set for it completely. A field packed on one side brings more balls on that side in the same way */
+function planned(type,plan,to){return Math.random()<plan*Math.abs(to.pitch)?to.pitch<0?'short':'full':pick(KINDS[type])}
 /* field: where the fielders are, when the bowler is bowling to them */
-function makeBall(st,side=1,rx=.5,type='fast',field=null){const slow=type=='spin',to=field&&st.plan?fieldPlan(field,side):null,aim=to&&Math.random()<.6*st.plan*Math.abs(to.line)?to.line:0;
+function makeBall(st,side=1,rx=.5,type='fast',field=null){const slow=type=='spin',to=field&&st.plan?fieldPlan(field,side):null,aim=to&&Math.random()<st.plan*Math.abs(to.line)?to.line:0;
  const k=to?planned(type,st.plan,to):pick(KINDS[type]), T=slow?st.T[1]*rnd(1.06,1.18):k=='short'||k=='yorker'?rnd(st.T[0],(st.T[0]+st.T[1])/2):rnd(...st.T);
  return {side,rx,k,T,zb:k=='yorker'?1.9:k=='short'?rnd(9,11):k=='full'?rnd(2.8,4.2):rnd(4.5,7.5),hb:k=='yorker'?.12:k=='short'?rnd(1.15,1.45):k=='full'?rnd(.3,.5):rnd(.45,.8),
   x1:(aim>0?rnd(.2,.6):aim<0?rnd(-.35,.05):rnd(-.35,.6))*side,cur:k=='swing'?pick([-1,1])*rnd(.3,.55):0,dev:slow?pick([-1,1])*rnd(.25,.5):0};
