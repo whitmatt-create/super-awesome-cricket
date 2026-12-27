@@ -210,7 +210,10 @@ With the wearing pitch on, spin turns further from day 3 and the odd ball keeps 
 
 ## Player stats
 
-Career batting and bowling for each team you play as, kept by format in `save.careers`, and added when an innings ends. Nets, challenges and live matches don't count. The other team's innings are simulated, and your bowlers get the figures on its scorecard. `save.stats` holds the original players from before there were teams.
+One page for the person playing, whichever teams they pick (`statsPage`), with a tab for each format. Nets, challenges and live matches don't count.
+
+- **Matches and shots** are kept by format in `save.me`: matches won, lost and level (`bookWin`, once for each match, including tournaments and series), what happened to each ball faced (`bookBall`: in the air, along the ground, blocked, left or ducked, or missed, listed in `SHOTS`; an edge behind counts as in the air), and the runs from each kind of shot. Series won are counted there too, and trophies are in `save.cups`. This began in late December 2026. The first time that version opens, it adds the matches in the saved tournament and series, and `old` marks a phone that had player stats before then, so the page can say that they go back further.
+- **Players** come from career batting and bowling, kept for each team and format in `save.careers` and added when an innings ends. The page puts all the teams together. The other team's innings are simulated, and your bowlers get the figures on its scorecard. `save.stats` holds the original players from before there were teams. Best average needs `STATS.least` innings.
 
 ## Title screen and icon
 
