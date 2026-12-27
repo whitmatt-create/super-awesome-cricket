@@ -1,0 +1,20 @@
+Copyright (c) 2026 whitmatt-create. All rights reserved.
+
+This notice covers the original code, artwork, sounds and text of Super Awesome
+Cricket. You are welcome to play the game at the link its owner shares. You may
+not copy, change, share, publish or sell it, or any part of it, without written
+permission from the owner.
+
+It does not limit any rights that the law or GitHub's Terms of Service give you,
+such as viewing and forking this repository on GitHub.
+
+Made by others
+
+The owner claims no rights in the following, which stay under their own licences:
+
+- The Barlow and Barlow Condensed fonts, by The Barlow Project Authors, under the
+  SIL Open Font License 1.1. They are loaded from Google Fonts and are also used
+  in the game's icons. https://github.com/jpt/barlow
+- Kokoro-82M, by hexgrad, under the Apache License 2.0. This speech model and its
+  voices were used to make the umpires' "over" calls. The model itself is not
+  included here. https://huggingface.co/hexgrad/Kokoro-82M
