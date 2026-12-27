@@ -269,18 +269,19 @@ const HOT={need:2,gift:.05,blaze:.01,balls:6,carry:4,extra:12,pace:1.2};
 const across=(ang,b)=>{const sd=b.side||1;return Math.abs(ang)>BEHIND?0:clamp((b.x1*sd-.15)/.3)*clamp((-ang*sd-.3)/.5)*(len(b)=='short'?.4:1)};
 /* when it goes wrong. late: how much bad timing adds to the chance, all of it by window seconds. miss: how often he misses altogether. The rest are leading edges, which go up in the air on the off side */
 const CROSS={late:1,window:.1,miss:.3};
-/* err: seconds, negative = early. returns the whole outcome of the ball */
+/* err: seconds, negative = early. returns the whole outcome of the ball.
+ st.sure: seconds either side that count as perfect timing. A shot inside it can't be caught behind, unless it is the wrong shot for the length or hit against the line. Old challenges leave it out */
 function strike(ang,pow,err,b,st,field){
  let sky=skied(ang,err,b,st);const fit=shotFit(ang,b),wide=len(b)=='short'?.08:.22;
- let q=1-Math.abs(err)/(.17*st.ease*(.78+.44*fit));
+ let q=1-Math.abs(err)/(.17*st.ease*(.78+.44*fit)),sure=Math.abs(err)<(st.sure||0)&&fit>=.3;
  if(q<=0)return {miss:1};
  q=Math.min(1,q*1.2);
  const sd=b.side||1,cross=!!st.cross&&Math.random()<st.cross*across(ang,b)*(1+CROSS.late*Math.min(1,Math.abs(err)/(CROSS.window*st.ease)));
- if(cross){if(Math.random()<CROSS.miss)return {miss:1,cross:1};sky=true;ang=rnd(.1,1.5)*sd;err=0}
- else if(Math.abs(ang)<2.6){if(b.x1*sd>.25&&ang*sd<-.3)q-=wide; if(b.x1*sd<-.12&&ang*sd>.3)q-=wide}
+ if(cross){if(Math.random()<CROSS.miss)return {miss:1,cross:1};sky=true;ang=rnd(.1,1.5)*sd;err=0;sure=false}
+ else if(Math.abs(ang)<2.6){if(b.x1*sd>.25&&ang*sd<-.3||b.x1*sd<-.12&&ang*sd>.3){q-=wide;sure=false}}
  q=Math.min(1,q+(fit>.5?(fit-.5)*.2:(fit-.5)*.5));
  if(q<.12){ if(Math.random()<.4)return {edge:1,out:'Caught behind'}; ang=pick([-1,1])*rnd(2.3,2.9);pow=.2;q=.25 }
- if(Math.random()<.008+CHIP*(1-q)**1.5)return {edge:1,out:'Caught behind'}; /* any mistimed shot can find the edge */
+ if(!sure&&Math.random()<.008+CHIP*(1-q)**1.5)return {edge:1,out:'Caught behind'}; /* any mistimed shot can find the edge */
  ang+=err*4+rnd(-.08,.08);const hot=st.hot?HOT.carry:0;if(sky)ang+=rnd(-.8,.8);
  /* how far it carries in the air. Even a little early or late costs up to 10 m, so a six needs power and close to perfect timing */
  const carry=sky?rnd(4,19):20+58*q*(.62+.38*pow)-10*Math.min(1,Math.abs(err)/(.06*st.ease*(st.fine||1)))+hot,loft=sky||pow>.55, sx=Math.sin(ang), sz=Math.cos(ang), path=[]; let d=0,v,land=0,i=0,dt=.04;
@@ -374,11 +375,11 @@ function sail(r,carry,extra=0){const e=r.path[r.end],D=Math.hypot(e[0],e[1]),far
  r.path=Array.from({length:n+1},(_,i)=>{const u=i/n;return [e[0]/D*c*u,e[1]/D*c*u,1+c*1.1*u*(1-u)]});r.end=n;r.tf=n*.04;r.dives=[];r.past=0;return r}
 const sixDist=r=>{const e=r.path[r.end];return Math.round(Math.hypot(e[0],e[1]))};
 const playEnd=r=>r.tt==null?r.tf:r.tt;
-/* a block: wide timing window, early taps forgiven most. Rarely scores, rarely out. A missed block can still be bowled. */
+/* a block: wide timing window, early taps forgiven most. Rarely scores, rarely out. A missed block can still be bowled. A perfectly timed one (st.sure) can't be caught behind, even off a yorker. */
 function blockBall(err,b,st,field){
  const late=.16*st.ease,early=.42*st.ease,bad=err>0?err/late:-err/early;
  if(bad>=1)return {miss:1};
- if(Math.random()<.01+.07*bad*bad+(b.k=='short'||b.k=='yorker'?.015:0))return {edge:1,out:'Caught behind'};
+ if(Math.abs(err)>=(st.sure||0)&&Math.random()<.01+.07*bad*bad+(b.k=='short'||b.k=='yorker'?.015:0))return {edge:1,out:'Caught behind'};
  const run=Math.random()<.08,ang=rnd(-1,1),D=run?rnd(13,17):rnd(3,8),n=run?34:22,path=[];
  for(let i=0;i<=n;i++){const d=D*(1-(1-i/n)**2);path.push([Math.sin(ang)*d,Math.cos(ang)*d,.1])}
  return gather({q:.4,block:1,loft:false,path,end:n,who:-1,all:[...field,[0,-13],bowlerAt(b)],runs:run?1:0});
@@ -573,7 +574,9 @@ const SETTLED={fresh:['Fresh','#7ee081'],set:['Getting set','#ffd84d'],in:['Eye 
 const settled=k=>{const v=G.eye&&G.eye[k]||0;return SETTLED[hot(k)?'hot':v>=1?'in':v>=EYE.fresh?'set':'fresh']};
 /* how wide the timing windows are for a swing at eye level v: narrower while he is fresh */
 const raw=v=>v<EYE.fresh&&G&&!G.nets&&!inCh()?EYE.raw:1;
-const perfect=()=>{const v=shot?shot.eye||0:eye();return .035*(stg().fine||1)*raw(v)*(1+EYE.fire*v)};
+const perfect=block=>{const v=shot?shot.eye||0:eye();return .035*(stg().fine||1)*(block?1:raw(v))*(1+EYE.fire*v)};
+/* the timing that can't be caught behind: perfect timing, for a shot or a block. Old challenges leave it out, so that links already sent play the same */
+const surely=block=>inCh()?0:perfect(block);
 function settleIn(runs){const k=G.at[0],o=shot&&shot.r,was=eye();let v=was+EYE.ball,run=G.run&&G.run[0]==k?G.run[1]:0;
  if(shot&&o.miss&&!o.duck){v=was-EYE.miss;run=0}else if(shot&&!shot.block&&o.q<.5){v=was-EYE.poor;run=0}else if(shot&&!shot.block&&o.q>=.7){v+=EYE.good+EYE.streak*Math.min(4,run);run++}
  if(!inCh())v=Math.max(v,was<EYE.fresh?was+EYE.ball:EYE.fresh);
@@ -1627,11 +1630,11 @@ function done(n,s,runs,out){react=out||runs>=4||res&&res.dropped||shot&&shot.r.h
  const heard=out?cry('cheer',.95,.2):runs==4?res.roar||cry('four',1,.3):runs==6?res.roar||cry('cheer',1,.3):0;
  if(runs>=4){if(!heard){snd(900,1.3,.25,1);snd(runs==6?660:520,.4,.15)}if(!still)for(let i=0;i<46;i++)bits.push({x:W/2,y:H*.35,vx:rnd(-240,240)*(WIDE?W/700:1),vy:rnd(-380,-60)*UI,c:pick(['#ff6b4a','#ffd84d','#fff','#7fd3e6'])})}else if(out&&!heard)snd(150,.5,.3);
  hud();if(!G.view)keep()}
-function play(ang,pow){if(ph!='fly'||shot||paused||G.view)return;shot={eye:eye(),hot:hot(),ang,age:0,err:t-b.T+.05,pow,len:len(b),fit:shotFit(ang,b)};const r=!inCh()&&headed(ang,b)||fair(400+G.b,()=>strike(ang,pow,shot.err,b,stg(),field));shot.r=r;shot.go=Math.max(t+.02,b.T);swing(shotType(ang*side,shot.len));if(r.head)setHead(shot);if(easy())G.errs=[...(G.errs||[]),shot.err].slice(-10)}
+function play(ang,pow){if(ph!='fly'||shot||paused||G.view)return;shot={eye:eye(),hot:hot(),ang,age:0,err:t-b.T+.05,pow,len:len(b),fit:shotFit(ang,b)};const r=!inCh()&&headed(ang,b)||fair(400+G.b,()=>strike(ang,pow,shot.err,b,{...stg(),sure:surely()},field));shot.r=r;shot.go=Math.max(t+.02,b.T);swing(shotType(ang*side,shot.len));if(r.head)setHead(shot);if(easy())G.errs=[...(G.errs||[]),shot.err].slice(-10)}
 /* where bat meets ball (mirrored for a left-hander), and how long after the swipe. A miss swings straight away and passes beside the ball */
 function swing(k){const e=ballAt(b,b.T);shot.sh=k;shot.ca=shot.r.miss?.11:shot.go-t;shot.side=side;shot.c=[e.x*side+(shot.r.miss?.16:0),e.y,HIT]}
 /* at: when the finger went down, so the length of the tap doesn't count against the player */
-function block(at){if(ph!='fly'||shot||paused||G.view)return;shot={eye:eye(),ang:0,age:0,err:at-b.T+.05,pow:0,block:1,len:len(b),fit:.5};shot.r=!inCh()&&ducks(b)?{miss:1,duck:1}:fair(400+G.b,()=>blockBall(shot.err,b,stg(),field));shot.go=Math.max(t+.02,b.T);swing('block');if(shot.r.duck)shot.ca=Math.max(.1,b.T-DIP.early-t)}
+function block(at){if(ph!='fly'||shot||paused||G.view)return;shot={eye:eye(),ang:0,age:0,err:at-b.T+.05,pow:0,block:1,len:len(b),fit:.5};shot.r=!inCh()&&ducks(b)?{miss:1,duck:1}:fair(400+G.b,()=>blockBall(shot.err,b,{...stg(),sure:surely(1)},field));shot.go=Math.max(t+.02,b.T);swing('block');if(shot.r.duck)shot.ca=Math.max(.1,b.T-DIP.early-t)}
 const kind=()=>shot.r.cross?'Across the line. ':shot.fit>=.3?NAMES[shot.sh]:Math.abs(shot.ang)>BEHIND?(shot.len=='full'?'Too full to hit behind. ':'Not short enough to hit behind. '):shot.len=='short'?'Too short to drive. ':'Too full to hit square. ';
 const tim=()=>{const e=shot.err,a=Math.abs(e),o=shot.r;if(o.duck)return 'Under the short ball';if(shot.block)return o.miss?(e<0?'Blocked too early':'Blocked too late'):o.edge?'Edged the block':o.runs?'Worked away for one':'Solid defence';if(o.cross&&a<perfect())return 'Hit across the line';return kind()+(a<perfect()?'Perfect timing':a>.25?(e<0?'Far too early':'Far too late'):e<0?(a<.09?'A touch early':'Too early'):(a<.09?'A touch late':'Too late'))};
 /* what the fielder did, then the shot if there is room for both */

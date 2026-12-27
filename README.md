@@ -10,7 +10,9 @@ Swipe as the ball reaches you:
 
 Driving a short ball is risky. However good the timing, there is a 40% chance that it hits the batter on the head, and then a 35% chance that it rolls onto the stumps and bowls them. That makes about one short drive in seven. The numbers are in `HEAD` in index.html. Old challenge links leave it out.
 
-Tap to block. A block rarely scores but is the safest way to keep your wicket.
+A perfectly timed shot can't be caught behind, as long as it suits the length and isn't hit against the line of the ball (`sure` in `strike`). Just outside perfect the chance is about 1 in 100, and it climbs as the timing gets worse (`CHIP`). Old challenge links leave this out.
+
+Tap to block. A block rarely scores but is the safest way to keep your wicket. A perfectly timed one can't be caught behind either, even off a yorker. It uses the same perfect band as a shot, except that a fresh batter's isn't narrower. Old challenge links leave this out too.
 
 Tapping to a short ball ducks under it instead (`ducks`, with the pose in `DUCK` and its timing in `DIP`). It is always safe and never scores. A short ball that keeps low on a worn pitch is still blocked with the bat. Old challenge links block as they always did.
 
