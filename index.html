@@ -895,7 +895,7 @@ const LOOKS=[
  c.fillStyle='#e9e3d3';for(let i=0;i<=n;i++)c.fillRect(i*w-2,top,4,by-top);
  if(!back)bunting(c,hz,top)},
 /* the big stadium: three decks that curve up around you, and a roof. A giant screen hangs from it at the other end */
-(c,hz,by,back,rand)=>{const up=x=>-hz*.09*((x/W-.5)*2)**2,at=v=>x=>hz*v+up(x),band=(a,b,col)=>{c.fillStyle=col;c.beginPath();for(let x=0;x<=W;x+=W/24)c.lineTo(x,a(x));for(let x=W;x>=-1;x-=W/24)c.lineTo(x,b(x));c.fill()};
+(c,hz,by,back,rand)=>{const up=x=>-hz*.09*((x/W-.5)*2)**2,at=v=>x=>hz*v+up(x),band=(a,b,col)=>{c.fillStyle=col;c.beginPath();for(let x=0;x<=W+1;x+=W/24)c.lineTo(x,a(x));for(let x=W;x>=-1;x-=W/24)c.lineTo(x,b(x));c.fill()};
  for(const x of [.14,.86])mast(c,W*x,at(.145)(W*x)-8,hz*.3,1.05);
  band(at(.2),()=>by,'#27404f');
  for(const [a,b,gap] of [[.25,.43,4.9],[.5,.68,5.6],[.76,1.09,6.5]]){band(at(a-.01),at(b),'#31566a');people(c,0,W,at(a),at(b),.93,gap,rand,15)}
@@ -972,17 +972,21 @@ const scene=()=>layer(c=>{const hz=H*V.hz,back=otherWay(),by=P(0,0,V.s<0?GR.c-GR
   heads=[];glows=[];LOOKS[gi](c,hz,by,back,rand);const sh=shades();
   if(LT)for(const q of sh[0]){c.save();c.globalCompositeOperation='source-atop';const l=c.createLinearGradient(0,hz*(gi==3?.24:.1),0,hz*(gi==3?.4:.5));l.addColorStop(0,q.replace(/[\d.]+\)$/,'0)'));l.addColorStop(1,q);c.fillStyle=l;c.fillRect(0,0,W,by);c.restore()}
   for(const f of glows)f();if(lit())for(const q of heads)lamp(c,...q);
+  /* rise: how far the far edge of the grass is above by, x along the screen. field: the outline of all the grass */
+  const tilt=GR.slope?SLOPE.drop/(2*GR.a)*1.5:0,rise=x=>tilt*(back?W-x:x),field=()=>{c.beginPath();c.moveTo(0,by-rise(0));c.lineTo(W,by-rise(W));c.lineTo(W,H);c.lineTo(0,H);c.closePath()};
   /* a sloping field: the grass and the boards climb towards the high side. A little steeper than it really is, so that it shows on a phone */
-  c.save();if(GR.slope){const k=SLOPE.drop/(2*GR.a)*1.5*(back?1:-1),low=back?W:0;for(const col of ['#609b48',...LT?sh[1]:[]]){c.fillStyle=col;c.beginPath();c.moveTo(low,by+1);c.lineTo(W-low,by+1);c.lineTo(W-low,by-W*Math.abs(k));c.lineTo(low,by);c.fill()}c.transform(1,k,0,1,0,-k*low)}
+  c.save();if(tilt)c.transform(1,back?tilt:-tilt,0,1,0,-rise(0));
   if(gi==3){c.fillStyle='#e9eee6';c.fillRect(0,by-9,W,2);c.fillRect(0,by-4,W,2);for(let x=1;x<W;x+=6.2)poly(c,[[x,by],[x,by-11],[x+1.8,by-13.5],[x+3.6,by-11],[x+3.6,by]],'#fff')}
   else{c.fillStyle='#fff';c.fillRect(0,by-11,W,11);for(let i=0,x=0;x<W;i++,x+=W/7)rr(c,x+2,by-10,W/7-4,9,1,['#ff6b4a','#12382c','#ffd84d','#1d7ea6'][i%4])}c.restore();
   /* the grass takes the longest to work out, so it is kept until the ground, the pitch or the screen changes */
   c.drawImage(lawns[V.s]=lawns[V.s]||layer(c=>{c.fillStyle='#528f38';c.fillRect(0,by,W,H);turf(c,by);
   paintRing((q,col)=>{if(q.every(([x,z])=>V.s*z+V.o>V.near*.8))poly(c,q.map(([x,z])=>P(x,0,z)),col)},.72,.24,4);
   for(const [z,w] of [[1.25,1.35],[0,1.35],[18.8,1.35],[20,1.35]])if(V.s*z+V.o>1)poly(c,[P(-w,0,z+.05),P(w,0,z+.05),P(w,0,z),P(-w,0,z)],'rgba(255,255,255,.93)')}),0,0,W,H);
-  if(LT)for(const q of sh[1]){c.fillStyle=q;c.fillRect(0,by,W,H)}
+  /* up the slope the furthest strip of grass is stretched to reach the boards, a column at a time, so the grass and its stripes carry on all the way */
+  if(tilt){const o=lawns[V.s],d=o.height/H,y=Math.ceil(by*d)+1,h=Math.round(W*tilt*3*d);for(let x=0;x<o.width;x+=2){const up=rise((x+1)/d);c.drawImage(o,x,y,2,h,x/d,by-up,2/d,(y+h)/d-by+up)}}
+  if(LT)for(const q of sh[1]){c.fillStyle=q;field();c.fill()}
   /* under lights the middle is brightest */
-  if(lit()){const k=clamp((LT-LAMPS)/.4),y=P(0,0,V.s<0?2:10)[1];c.save();c.translate(W/2,y);c.scale(1,.75);const l=c.createRadialGradient(0,0,0,0,0,H*.55);l.addColorStop(0,`rgba(236,246,255,${.15*k})`);l.addColorStop(.45,`rgba(236,246,255,${.05*k})`);l.addColorStop(.7,'rgba(2,8,26,0)');l.addColorStop(1,`rgba(2,8,26,${.16*k})`);c.fillStyle=l;c.fillRect(-W,(by-y)/.75,W*2,H*2);c.restore()}
+  if(lit()){const k=clamp((LT-LAMPS)/.4),y=P(0,0,V.s<0?2:10)[1];c.save();field();c.clip();c.translate(W/2,y);c.scale(1,.75);const l=c.createRadialGradient(0,0,0,0,0,H*.55);l.addColorStop(0,`rgba(236,246,255,${.15*k})`);l.addColorStop(.45,`rgba(236,246,255,${.05*k})`);l.addColorStop(.7,'rgba(2,8,26,0)');l.addColorStop(1,`rgba(2,8,26,${.16*k})`);c.fillStyle=l;c.fillRect(-W,(by-rise(back?0:W)-y)/.75,W*2,H*2);c.restore()}
  });
 
 /* ---------- the practice nets ---------- */
