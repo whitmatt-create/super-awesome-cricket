@@ -53,7 +53,7 @@ Easy shows the timing bar from the nets (`meter`), with the last ten swings of t
 
 How to play shows when the game opens until **Don't show this again** is ticked (`save.noHow`). Sound, crowd, effects and full screen are on the Settings screen.
 
-A small click plays when the scorecard comes up after an over, and one for each bar as the other team's innings is played back (`click`). The levels are in `CLICK`. They follow the Sound setting.
+A simple computer voice says "over" when the scorecard comes up after an over (`sayOver`). It is a short MP3 kept inside index.html in `OVER`, with its level. A small click plays for each bar as the other team's innings is played back (`click`, level in `CLICK`). Both follow the Sound setting.
 
 ## Offline
 
