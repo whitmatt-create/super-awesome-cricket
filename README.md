@@ -26,7 +26,11 @@ On a keyboard, the arrow keys swing, Shift keeps the ball down and space blocks.
 
 ## Levels
 
-Easy, Medium and Hard. Medium is Easy with a narrower band for perfect timing (`fine` in `DIFFS`), which also makes sixes harder. Hard narrows that band again, and the whole timing window (`ease`) with it, for blocks as well as shots. The bowling and the computer's batting are the same on all three.
+Easy, Medium and Hard. Medium is Easy with a narrower band for perfect timing (`fine` in `DIFFS`), which also makes sixes harder. Hard narrows that band again, and the whole timing window (`ease`) with it, for blocks as well as shots. The computer's batting is the same on all three, and so are the bowlers' speeds.
+
+On Medium and Hard the bowlers bowl to their field (`plan`, `planned`). With more fielders straight they bowl more full balls, with more fielders square they bowl more short ones, and a field packed on one side brings more balls on that side. It only changes the odds, so any ball can still turn up.
+
+Hitting a ball from outside off stump to the leg side can go wrong even with good timing, and more often with bad timing. The batter misses it, or gets a leading edge that goes up on the off side. The chance is `cross` in `DIFFS`: small on Easy, bigger on Medium and biggest on Hard. It grows with how wide the ball is and how far round the shot goes (`across`), and short balls are safer to pull. The other numbers are in `CROSS`. Nets and old challenges leave out both.
 
 The levels have moved along one twice, so the first two entries in `DIFFS` are older, easier levels that can't be picked now. They stay so that old matches and challenge links keep working, so don't remove them. A level that was already chosen keeps its name (`save.lv`).
 

@@ -129,7 +129,7 @@ header{display:flex;gap:6px 28px;padding:6px 16px;min-height:58px}#need{flex:1 1
 <script>
 /*LOGIC*/
 const R=70, HIT=1.2, RUN=2.5; /* RUN: seconds the batters need for one run */
-const CHIP=0.055;
+const CHIP=0.055,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 /* ---------- the grounds ---------- */
 /* the rope is an oval around [0, c]: a metres out to each side, and b metres out up and down the pitch. four and six: how often the computer hits them here, next to the City Ground, so its totals suit the size.
  The City Ground must stay first and must not change shape: challenges and matches from before there was a choice are played there. Add new grounds at the end, because saved matches know them by number */
@@ -147,8 +147,9 @@ const toRope=(a,q=GR)=>{const x=Math.sin(a)/q.a,z=Math.cos(a)/q.b,k=q.c/q.b,A=x*
 /* the boundary counts from the inside edge of the painted line, LINE metres in from its middle, so a ball landing on the line or past it is a six */
 const LINE=-.35;
 /* the first two levels are the Easy from before each time the levels got harder. They can't be picked now, but they keep their places so that old matches and challenge links play exactly as they did.
- fine: how wide the band for perfect timing is, for the message, the fireball and how far the ball carries. 1 unless given */
-const DIFFS=[{n:'Old Easy',ease:1.25,T:[1.05,1.3],ai:.86},{n:'Old Easy',ease:1.05,T:[.9,1.2],ai:1},{n:'Easy',ease:.88,T:[.7,1.02],ai:1.12},{n:'Medium',ease:.88,T:[.7,1.02],ai:1.12,fine:.63},{n:'Hard',ease:.74,T:[.7,1.02],ai:1.12,fine:.5}],LEVELS=[2,3,4];
+ fine: how wide the band for perfect timing is, for the message, the fireball and how far the ball carries. 1 unless given.
+ plan: how much the bowlers bowl to their field (see planned). cross: the chance that a well timed hit across the line goes wrong (see across). Neither if not given */
+const DIFFS=[{n:'Old Easy',ease:1.25,T:[1.05,1.3],ai:.86},{n:'Old Easy',ease:1.05,T:[.9,1.2],ai:1},{n:'Easy',ease:.88,T:[.7,1.02],ai:1.12,cross:.05},{n:'Medium',ease:.88,T:[.7,1.02],ai:1.12,fine:.63,plan:.5,cross:.16},{n:'Hard',ease:.74,T:[.7,1.02],ai:1.12,fine:.5,plan:.8,cross:.24}],LEVELS=[2,3,4];
 /* the eight teams. c: colours for shirt, trousers, trim and cap. p: a squad of 12 in batting order, as Name|letters. L bats left-handed, k keeps wicket, f w s bowls fast, swing or spin, a bowls with the left arm.
  Each squad needs one keeper and at least six bowlers, because one player at random misses each match. Surnames are different from team to team */
 const TEAMS=[
@@ -212,10 +213,17 @@ const rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.random()*a.length|0];
 const KINDS=Object.fromEntries(Object.entries({fast:{pace:52,full:31,yorker:7,short:10},swing:{swing:40,pace:14,full:32,yorker:6,short:8},spin:{spin:66,full:28,short:6}}).map(([k,o])=>[k,Object.entries(o).flatMap(([n,c])=>Array(c).fill(n))]));
 /* a worn pitch, w from 0 to 1: spin turns further, and the odd ball keeps low or jumps. tough makes the timing window narrower */
 function roughen(b,w,type){if(!w)return b;const slow=type=='spin';b.tough=1-(slow?.13:.05)*w;b.dev*=1+.8*w;if(b.k!='yorker'&&Math.random()<.13*w){b.odd=Math.random()<.55?'low':'high';b.hb=b.odd=='low'?rnd(.12,.25):Math.min(1.6,b.hb+.45);b.tough*=.88}return b}
-function makeBall(st,side=1,rx=.5,type='fast'){const slow=type=='spin';
- const k=pick(KINDS[type]), T=slow?st.T[1]*rnd(1.06,1.18):k=='short'||k=='yorker'?rnd(st.T[0],(st.T[0]+st.T[1])/2):rnd(...st.T);
+/* what a field is set for. pitch: from -1, most of the fielders square, to 1, more of them straight than usual. line: from -1, packed on the leg side, to 1, packed on the off side */
+function fieldPlan(field,side){let v=0,off=0;for(const [x,z] of field){const a=Math.abs(Math.atan2(x,z));v+=clamp((.8-a)/.35)-clamp((a-.6)/.3)*clamp((2.5-a)/.3);off+=x*side>0?1:-1}
+ return {pitch:clamp((v+2.6)/1.7,-1,1),line:clamp((Math.abs(off)-1)/4)*Math.sign(off)}}
+/* bowling to the field: with fielders straight there are more full balls, which are there to be driven, and with fielders square more short ones. A field packed on one side brings more balls on that side. Never every ball: plan (from the level) sets how strong it is */
+function planned(type,plan,to){const w={};for(const k of KINDS[type])w[k]=(w[k]||0)+Math.exp(plan*to.pitch*(k=='full'||k=='yorker'?1:k=='short'?-1:0));
+ let u=Math.random()*Object.values(w).reduce((a,v)=>a+v,0);for(const k in w)if((u-=w[k])<0)return k;return 'full'}
+/* field: where the fielders are, when the bowler is bowling to them */
+function makeBall(st,side=1,rx=.5,type='fast',field=null){const slow=type=='spin',to=field&&st.plan?fieldPlan(field,side):null,aim=to&&Math.random()<.6*st.plan*Math.abs(to.line)?to.line:0;
+ const k=to?planned(type,st.plan,to):pick(KINDS[type]), T=slow?st.T[1]*rnd(1.06,1.18):k=='short'||k=='yorker'?rnd(st.T[0],(st.T[0]+st.T[1])/2):rnd(...st.T);
  return {side,rx,k,T,zb:k=='yorker'?1.9:k=='short'?rnd(9,11):k=='full'?rnd(2.8,4.2):rnd(4.5,7.5),hb:k=='yorker'?.12:k=='short'?rnd(1.15,1.45):k=='full'?rnd(.3,.5):rnd(.45,.8),
-  x1:rnd(-.35,.6)*side,cur:k=='swing'?pick([-1,1])*rnd(.3,.55):0,dev:slow?pick([-1,1])*rnd(.25,.5):0};
+  x1:(aim>0?rnd(.2,.6):aim<0?rnd(-.35,.05):rnd(-.35,.6))*side,cur:k=='swing'?pick([-1,1])*rnd(.3,.55):0,dev:slow?pick([-1,1])*rnd(.25,.5):0};
 }
 function ballAt(b,t){
  const z=18.5-(18.5-HIT)*t/b.T, tb=b.T*(18.5-b.zb)/(18.5-HIT), rx=b.rx??.5, line=rx+(b.x1-b.dev-rx)*t/b.T; let x,y; /* the angle from the hand carries on after the bounce */
@@ -241,13 +249,19 @@ const headed=(ang,b)=>len(b)=='short'&&b.odd!='low'&&Math.abs(ang)<BEHIND&&shotF
 /* on fire: need boundaries in a row with your eye in starts it, and it lasts for balls more. Shots in the air carry this many metres further, sixes land extra metres deeper, and shots along the ground leave the bat pace times as fast.
  Before his eye is in, every need boundaries in a row have a small chance (gift) of getting it in straight away, and a tiny one (blaze) of setting him on fire as well */
 const HOT={need:2,gift:.05,blaze:.01,balls:6,carry:4,extra:12,pace:1.2};
+/* hitting across the line: a ball outside off stump dragged to the leg side, from 0 to 1. It grows with how wide the ball is and how far round the shot goes. Less for short balls, which are there to be pulled */
+const across=(ang,b)=>{const sd=b.side||1;return Math.abs(ang)>BEHIND?0:clamp((b.x1*sd-.15)/.3)*clamp((-ang*sd-.3)/.5)*(len(b)=='short'?.4:1)};
+/* when it goes wrong. late: how much bad timing adds to the chance, all of it by window seconds. miss: how often he misses altogether. The rest are leading edges, which go up in the air on the off side */
+const CROSS={late:1,window:.1,miss:.3};
 /* err: seconds, negative = early. returns the whole outcome of the ball */
 function strike(ang,pow,err,b,st,field){
- const sky=skied(ang,err,b,st),fit=shotFit(ang,b),wide=len(b)=='short'?.08:.22;
+ let sky=skied(ang,err,b,st);const fit=shotFit(ang,b),wide=len(b)=='short'?.08:.22;
  let q=1-Math.abs(err)/(.17*st.ease*(.78+.44*fit));
  if(q<=0)return {miss:1};
  q=Math.min(1,q*1.2);
- const sd=b.side||1;if(Math.abs(ang)<2.6){if(b.x1*sd>.25&&ang*sd<-.3)q-=wide; if(b.x1*sd<-.12&&ang*sd>.3)q-=wide}
+ const sd=b.side||1,cross=!!st.cross&&Math.random()<st.cross*across(ang,b)*(1+CROSS.late*Math.min(1,Math.abs(err)/(CROSS.window*st.ease)));
+ if(cross){if(Math.random()<CROSS.miss)return {miss:1,cross:1};sky=true;ang=rnd(.1,1.5)*sd;err=0}
+ else if(Math.abs(ang)<2.6){if(b.x1*sd>.25&&ang*sd<-.3)q-=wide; if(b.x1*sd<-.12&&ang*sd>.3)q-=wide}
  q=Math.min(1,q+(fit>.5?(fit-.5)*.2:(fit-.5)*.5));
  if(q<.12){ if(Math.random()<.4)return {edge:1,out:'Caught behind'}; ang=pick([-1,1])*rnd(2.3,2.9);pow=.2;q=.25 }
  if(Math.random()<.008+CHIP*(1-q)**1.5)return {edge:1,out:'Caught behind'}; /* any mistimed shot can find the edge */
@@ -269,13 +283,13 @@ function strike(ang,pow,err,b,st,field){
   if(c.f==all.length-1&&c.i*dt<BOWLER.ready&&Math.random()>=(c.air?BOWLER.catch:BOWLER.stop))continue; /* off balance: it beats him */
   if(c.gap)dives.push(c);
   if(c.air){
-   if(Math.random()<(c.gap?DIVE.catch(c.gap):.85))return {q,sky,loft,path,end:c.i,who:c.f,all,dives,dive:c.gap?1:0,out:'Caught',tf:c.i*dt};
+   if(Math.random()<(c.gap?DIVE.catch(c.gap):.85))return {q,sky,cross,loft,path,end:c.i,who:c.f,all,dives,dive:c.gap?1:0,out:'Caught',tf:c.i*dt};
    if(c.gap&&Math.random()<.6){past=1;c.miss=1;continue}
    dropped=1}
   else if(c.gap&&Math.random()>DIVE.stop(c.gap)){past=1;c.miss=1;continue}
   who=c.f;at=c.i;dive=c.gap?1:0;break}
- if(who<0&&rope){const o={q,loft,path,end,who,all,dives,past,runs:rope,tf:end*dt,short:rope==4&&loft&&rim(path[land][0],path[land][1],LINE-4)>1};return rope==6?sail(o,carry-hot,hot?HOT.extra:0):o}
- return gather({q,sky,loft,path,end:at,who,all,dropped,dives,dive,past});
+ if(who<0&&rope){const o={q,cross,loft,path,end,who,all,dives,past,runs:rope,tf:end*dt,short:rope==4&&loft&&rim(path[land][0],path[land][1],LINE-4)>1};return rope==6?sail(o,carry-hot,hot?HOT.extra:0):o}
+ return gather({q,sky,cross,loft,path,end:at,who,all,dropped,dives,dive,past});
 }
 /* diving: reach is how far beyond his running range a fielder can stretch, in metres. The longer the dive, the less likely he holds or stops it (a catch on his feet is .85, a stop on his feet is certain). down: seconds on the ground afterwards */
 /* the bowler is still following through when the ball is hit. ready: seconds until he is balanced enough to move or dive. Until then he can only stick out a hand (reach, in metres), and stop and catch are how often it works */
@@ -525,7 +539,7 @@ function settleIn(runs){const k=G.at[0],o=shot&&shot.r,was=eye();let v=was+EYE.b
  G.eye=G.eye||{};G.eye[k]=clamp(v);G.run=[k,run];if(was<1&&v>=1)G.saw=k}
 /* the skill of the batter on strike */
 const skill=()=>SKILL[G&&G.at&&(ours()[G.at[0]%11]||{}).role||'all'];
-const stg=()=>{const k=1+EYE.ease*eye();if(!M||G&&G.nets)return {...NETS,ease:NETS.ease*k,hot:hot()};const d=DIFFS[M.d];return {...d,ease:d.ease*FMT[M.f].ease*k*skill().ease*(ph=='fly'&&b&&b.tough||1),hot:hot()}};
+const stg=()=>{const k=1+EYE.ease*eye();if(!M||G&&G.nets)return {...NETS,ease:NETS.ease*k,hot:hot()};const d=DIFFS[M.d];return {...d,ease:d.ease*FMT[M.f].ease*k*skill().ease*(ph=='fly'&&b&&b.tough||1),hot:hot(),...(inCh()?{plan:0,cross:0}:{})}};
 /* balls gone in a Test before and during this innings */
 const testUsed=()=>usedBy(M,M.inn.length-1)+(G?G.b:0),isTest=()=>!!(M&&M.f=='test'&&!(G&&G.nets));
 /* balls left on fire for batter k, 0 when he isn't */
@@ -806,7 +820,7 @@ function drawMeter(sw){const E=G.errs||[],w=meterW(),x=(sw-w)/2,y=12,X=e=>x+w/2+
 
 function stumps(z){for(const x of [-.11,0,.11]){const a=P(x,0,z),e=P(x+(bowled&&z<1?x*3+.05:0),bowled&&z<1?.55:.72,z);limb(g,[a,e],a[2]*.045,'#f7e3b0')}if(!(bowled&&z<1)){const a=P(-.13,.73,z),e=P(.13,.73,z);limb(g,[a,e],a[2]*.035,'#c98f45')}}
 /* ---------- people: jointed 3D figures. x is the off side, y is up, z is towards the bowler ---------- */
-const mix3=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u),ease=u=>u*u*(3-2*u),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const mix3=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u),ease=u=>u*u*(3-2*u);
 const mixPose=(a,b,u)=>{const o={};for(const k in a)o[k]=k in b?(Array.isArray(a[k])?mix3(a[k],b[k],u):a[k]+(b[k]-a[k])*u):a[k];return o};
 /* middle joint of a two-bone limb from a to b, bending towards pole */
 function joint(a,b,l,pole){const d=b.map((v,i)=>v-a[i]),L=Math.hypot(...d)||.001,m=mix3(a,b,.5),h=Math.sqrt(Math.max(0,l*l-L*L/4)),k=(pole[0]*d[0]+pole[1]*d[1]+pole[2]*d[2])/(L*L),n=pole.map((v,i)=>v-d[i]*k),N=Math.hypot(...n)||1;return m.map((v,i)=>v+n[i]/N*h)}
@@ -1363,14 +1377,14 @@ function netNext(){ph='set';t=0;wait=G.b?.7:1.6;shot=res=null;note=sub='';bowled
  crew();side=hand(0);mate=1;bw=G.bw;rx=release(bw.arm,side>0?bw.R:bw.L);b=makeBall(stg(),side,rx,bw.type);hud()}
 function next(){react=null;if(G.nets){venue(0,0);$('board').hidden=true;return netNext()}$('board').hidden=true;if(G.b%6==0)G.log=[];ph='set';t=0;wait=G.b%6==0?2.8:2.2;shot=res=null;note=sub='';bowled=false;const S=stage(M.f,G.b),F=S?SETS[S.cap]:FIELDS;if(G.b%6==0||inCh()||!F.includes(base))base=fair(100+Math.floor(G.b/6),()=>pick(F));
  crew();const us=ours();side=hand(0);mate=hand(1);bw=G.bw;const way=side>0?bw.R:bw.L,x=us[G.at[0]%11];rx=release(bw.arm,way);
- pair();b=fair(300+G.b,()=>makeBall(stg(),side,rx,bw.type));
- let news=null;if(isTest()){const u=testUsed(),w=wearAt(M,u),k=breakAt(M,u),c=clock(M,u);roughen(b,w,bw.type);
+ pair();
+ let news=null;if(isTest()){const u=testUsed(),w=wearAt(M,u),k=breakAt(M,u),c=clock(M,u);
   if(k&&G.b&&G.brk!=G.b){G.brk=G.b;G.ses=[G.r,G.w,G.b];for(const j of G.at)if(G.eye&&G.eye[j])G.eye[j]*=1-TEST.rest;const turn=c.s==0&&w>wearAt(M,u-1);
    news=[c.s==0?'Day '+c.day:c.s==1?'After lunch':'After tea',turn?(w<.5?'The pitch is starting to wear':'The pitch is wearing. Watch the spin'):'Batters need to get their eye in again'];keep()}
   if(!G.b&&!G.ses)G.ses=[0,0,0]}
  /* the light changes between overs */
  const was=LT;venue(isTest()?wearAt(M,testUsed()):0,darkness(M,Math.floor(G.b/6)*6));const lamps=G.b&&was<LAMPS&&lit()&&M.tod=='dn';
- const s=setField(fitField(base),G.h=G.h||[],S&&S.cap),k=s.moves.join(' and ');field=s.f.map(f=>[f[0]*side,f[1],f[2]]);if(k&&k!=fkey){note='Field change';sub='Fielder '+k;wait=3.2}fkey=k;if(S&&G.b==S.start){note=S.n?S.n==1?'Powerplay over':'Last 10 overs':'Powerplay';sub=(S.n?'Now up to ':'Only ')+S.cap+' fielders outside the circle';wait=3.2}if(lamps&&!note){note='Lights on!';sub='The sun is going down';wait=3.2}if(news){[note,sub]=news;wait=3.2}if(G.lit!=null){if(G.lit==G.at[0]){note='On fire!';sub=x.d+' hits further and harder for '+plural(hot(),'ball');wait=3.2;G.lit=null;if(G.saw==G.at[0])G.saw=null;cry('cheer',.8,.4)}else if(!hot(G.lit))G.lit=null}
+ const s=setField(fitField(base),G.h=G.h||[],S&&S.cap),k=s.moves.join(' and ');field=s.f.map(f=>[f[0]*side,f[1],f[2]]);b=fair(300+G.b,()=>makeBall(stg(),side,rx,bw.type,field));if(isTest())roughen(b,wearAt(M,testUsed()),bw.type);if(k&&k!=fkey){note='Field change';sub='Fielder '+k;wait=3.2}fkey=k;if(S&&G.b==S.start){note=S.n?S.n==1?'Powerplay over':'Last 10 overs':'Powerplay';sub=(S.n?'Now up to ':'Only ')+S.cap+' fielders outside the circle';wait=3.2}if(lamps&&!note){note='Lights on!';sub='The sun is going down';wait=3.2}if(news){[note,sub]=news;wait=3.2}if(G.lit!=null){if(G.lit==G.at[0]){note='On fire!';sub=x.d+' hits further and harder for '+plural(hot(),'ball');wait=3.2;G.lit=null;if(G.saw==G.at[0])G.saw=null;cry('cheer',.8,.4)}else if(!hot(G.lit))G.lit=null}
  if(G.saw!=null){if(G.saw==G.at[0]&&!note){note='Eye in!';sub=x.n+' '+x.s+' is seeing it well'}if(G.saw==G.at[0])G.saw=null}
  showSet()}
 /* each batter's [runs, balls, fours, sixes], and the milestone to celebrate when they pass 50, 100, 150 and so on */
@@ -1385,7 +1399,7 @@ function play(ang,pow){if(ph!='fly'||shot||paused||G.view)return;shot={eye:eye()
 function swing(k){const e=ballAt(b,b.T);shot.sh=k;shot.ca=shot.r.miss?.11:shot.go-t;shot.side=side;shot.c=[e.x*side+(shot.r.miss?.16:0),e.y,HIT]}
 /* at: when the finger went down, so the length of the tap doesn't count against the player */
 function block(at){if(ph!='fly'||shot||paused||G.view)return;shot={eye:eye(),ang:0,age:0,err:at-b.T+.05,pow:0,block:1,len:len(b),fit:.5};shot.r=fair(400+G.b,()=>blockBall(shot.err,b,stg(),field));shot.go=Math.max(t+.02,b.T);swing('block')}
-const kind=()=>shot.fit>=.3?NAMES[shot.sh]:Math.abs(shot.ang)>BEHIND?(shot.len=='full'?'Too full to hit behind. ':'Not short enough to hit behind. '):shot.len=='short'?'Too short to drive. ':'Too full to hit square. ';
+const kind=()=>shot.r.cross?'Across the line. ':shot.fit>=.3?NAMES[shot.sh]:Math.abs(shot.ang)>BEHIND?(shot.len=='full'?'Too full to hit behind. ':'Not short enough to hit behind. '):shot.len=='short'?'Too short to drive. ':'Too full to hit square. ';
 const tim=()=>{const e=shot.err,a=Math.abs(e),o=shot.r;if(shot.block)return o.miss?(e<0?'Blocked too early':'Blocked too late'):o.edge?'Edged the block':o.runs?'Worked away for one':'Solid defence';return kind()+(a<perfect()?'Perfect timing':a>.25?(e<0?'Far too early':'Far too late'):e<0?(a<.09?'A touch early':'Too early'):(a<.09?'A touch late':'Too late'))};
 /* what the fielder did, then the shot if there is room for both */
 const say=f=>{const w=f+tim();return f&&w.length>44?f.trim():w};
@@ -1743,7 +1757,7 @@ function viewTidy(m){const num=(v,a,b)=>{if(typeof v!='number'||!(v>=a&&v<=b))th
   if(o.k=='set')return {...o,field:list(m.field,9,9,f=>[num(f[0],-99,99),num(f[1],-99,99),f[2]?1:0]),eye:list(m.eye,2,2,v=>num(v,0,1)),hot:list(m.hot,2,2,v=>int(v,0,HOT.balls)),note:text(m.note),sub:text(m.sub)};
   const q=m.b,b=o.b={side:sg(q.side),k:one(q.k,['pace','full','yorker','short','swing','spin']),T:num(q.T,.3,4),zb:num(q.zb,1.3,14),hb:num(q.hb,0,3)};for(const v of ['rx','x1','cur','dev'])b[v]=num(q[v],-4,4);opt(b,q,'tough',v=>num(v,.1,2));opt(b,q,'odd',v=>one(v,['low','high']));
   o.shot=null;if(m.shot){const s=m.shot,r=s.r,z={},w=o.shot={ang:num(s.ang,-4,4),pow:num(s.pow,0,1),err:num(s.err,-6,6),fit:num(s.fit,-1,1),len:one(s.len,['short','full','good']),block:s.block?1:0,sh:one(s.sh,['block',...Object.keys(NAMES)]),eye:num(s.eye,0,1),hot:int(s.hot??0,0,HOT.balls),t0:num(s.t0,0,9),go:num(s.go,0,9),ca:num(s.ca,-9,9),c:at(3)(s.c),side:sg(s.side),r:z};
-   for(const v of ['miss','head','stumps','edge','sky','loft','fire','block','dive','dropped','past','short','far'])if(r[v])z[v]=1;opt(z,r,'out',text);opt(z,r,'q',v=>num(v,-9,9));opt(z,r,'runs',v=>int(v,0,6));
+   for(const v of ['miss','cross','head','stumps','edge','sky','loft','fire','block','dive','dropped','past','short','far'])if(r[v])z[v]=1;opt(z,r,'out',text);opt(z,r,'q',v=>num(v,-9,9));opt(z,r,'runs',v=>int(v,0,6));
    if(z.head){w.hd=at(3)(s.hd);w.from=num(s.from,0,9);w.at=num(s.at,0,9)}
    if(z.edge)z.k={dive:!!r.k.dive,x:num(r.k.x,0,3),h:num(r.k.h,0,3)};
    if(!z.miss&&!z.edge){z.path=list(r.path,1,600,at(3));z.end=int(r.end,0,z.path.length-1);z.all=list(r.all,11,11,f=>[num(f[0],-99,99),num(f[1],-99,99)]);z.who=int(r.who,-1,10);z.tf=num(r.tf,0,30);opt(z,r,'tp',v=>num(v,0,30));opt(z,r,'tt',v=>num(v,0,30));opt(z,r,'to',at(2));if((z.tp==null)!=(z.tt==null)||z.tp!=null&&!z.to)throw 0;
