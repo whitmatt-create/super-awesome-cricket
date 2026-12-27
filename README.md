@@ -74,6 +74,8 @@ There are four, listed in `GROUNDS`. You pick one before each match, and it is k
 
 A metre or two on the rope changes the number of sixes a lot, because the best normal hit carries 78 metres. `four` and `six` change how often the computer hits them, so its totals suit the ground. The fields are written for the City Ground, and `fitField` moves the outfielders with the rope. `LOOKS` draws each ground from the pitch and `stadium` draws it from above.
 
+Play changes ends after every over, as in real cricket (`END`), so every second over is seen from the other end. Everything about a ball is measured from the batter, so the rope and the fields are the same from both ends, and only the surroundings change: `scene` draws the other end of the ground (`back` in `LOOKS`), and `fieldView` turns everything outside the rope half way round. The other ends have a press box at the City Ground, a giant screen at the Colosseum (`screen`), white sail roofs at Cathedral Oval and the old stand at Windy Basin. Each innings starts from the first end, and nets have only one.
+
 In a tournament each round has its own ground and time of day, listed in `CUP_AT`, and the final is at the Colosseum at night. Challenges are always at the City Ground in daylight, and it must keep its size and stay first in the list, so that challenge links already sent play the same. Matches from before there was a choice are there too.
 
 ### Traffic at Windy Basin
