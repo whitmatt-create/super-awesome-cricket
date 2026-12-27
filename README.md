@@ -138,7 +138,7 @@ A nick to the keeper cuts to a slow-motion shot of the catch from down the pitch
 
 The bowler is still following through when the ball is hit, so for about the first second he can only stick out a hand, and most balls go past him. The numbers are in `BOWLER`.
 
-After a block with no run, the bowler or keeper jogs to the ball instead of sprinting. The numbers are in `JOG`.
+After a block with no run, the bowler or keeper has a set pace to the ball. The numbers are in `JOG`.
 
 A dropped catch is announced the moment it happens.
 
