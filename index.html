@@ -149,8 +149,9 @@ const LINE=-.35;
 /* the first two levels are the Easy from before each time the levels got harder. They can't be picked now, but they keep their places so that old matches and challenge links play exactly as they did.
  fine: how wide the band for perfect timing is, for the message, the fireball and how far the ball carries. 1 unless given.
  plan: how much the bowlers bowl to their field (see planned). cross: the chance that a well timed hit across the line goes wrong (see across). Neither if not given.
- speed: how many times as fast the bowling is, 1 unless given. hold: what differs from HOLD, for dropped catches. was: the timing window (ease) that old challenges on this level keep */
-const DIFFS=[{n:'Old Easy',ease:1.25,T:[1.05,1.3],ai:.86},{n:'Old Easy',ease:1.05,T:[.9,1.2],ai:1},{n:'Easy',ease:.88,T:[.7,1.02],ai:1.12,cross:.05,hold:{keep:.2}},{n:'Medium',ease:.81,was:.88,speed:1.06,T:[.7,1.02],ai:1.12,fine:.63,plan:.3,cross:.16,safe:1,hold:{still:.07,run:0,dive:.25,long:0,keep:.1}},{n:'Hard',ease:.74,T:[.7,1.02],ai:1.12,fine:.5,plan:.42,cross:.24,safe:1,speed:1.08,hold:{keep:.08}}],LEVELS=[2,3,4];
+ speed: how many times as fast the bowling is, 1 unless given. hold: what differs from HOLD, for dropped catches. was: the timing that old challenges on this level keep.
+ Medium is halfway between Easy and Hard on everything, so when one of those changes, change it too */
+const DIFFS=[{n:'Old Easy',ease:1.25,T:[1.05,1.3],ai:.86},{n:'Old Easy',ease:1.05,T:[.9,1.2],ai:1},{n:'Easy',ease:.88,T:[.7,1.02],ai:1.12,cross:.05,hold:{keep:.2}},{n:'Medium',ease:.81,was:{ease:.88,fine:.63},speed:1.08,T:[.7,1.02],ai:1.12,fine:.75,plan:.21,cross:.145,safe:1,hold:{still:.085,run:.015,dive:.155,long:.125,keep:.14}},{n:'Hard',ease:.74,T:[.7,1.02],ai:1.12,fine:.5,plan:.42,cross:.24,safe:1,speed:1.16,hold:{keep:.08}}],LEVELS=[2,3,4];
 /* the eight teams. c: colours for shirt, trousers, trim and cap. p: a squad of 12 in batting order, as Name|letters. L bats left-handed, k keeps wicket, f w s bowls fast, swing or spin, a bowls with the left arm.
  Each squad needs one keeper and at least six bowlers, because one player at random misses each match. Surnames are different from team to team */
 const TEAMS=[
@@ -580,7 +581,7 @@ function settleIn(runs){const k=G.at[0],o=shot&&shot.r,was=eye();let v=was+EYE.b
  G.eye=G.eye||{};G.eye[k]=clamp(v);G.run=[k,run];if(was<1&&v>=1)G.saw=k}
 /* the skill of the batter on strike */
 const skill=()=>SKILL[G&&G.at&&(ours()[G.at[0]%11]||{}).role||'all'];
-const stg=()=>{const k=(1+EYE.ease*eye())*(shot&&shot.block?1:raw(eye()));const own=!M||G&&G.nets,/* nets play like a T20 on the level last chosen */d=DIFFS[own?save.diff:M.d];return {...d,ease:(inCh()&&d.was||d.ease)*FMT[own?'t20':M.f].ease*k*skill().ease*(ph=='fly'&&b&&b.tough||1),hot:hot(),keep:1,...(inCh()?{plan:0,cross:0,safe:0,keep:0,speed:1}:{})}};
+const stg=()=>{const k=(1+EYE.ease*eye())*(shot&&shot.block?1:raw(eye()));const own=!M||G&&G.nets,/* nets play like a T20 on the level last chosen */d=DIFFS[own?save.diff:M.d];return {...d,ease:(inCh()&&d.was||d).ease*FMT[own?'t20':M.f].ease*k*skill().ease*(ph=='fly'&&b&&b.tough||1),hot:hot(),keep:1,...(inCh()?{plan:0,cross:0,safe:0,keep:0,speed:1,fine:(d.was||d).fine}:{})}};
 /* balls gone in a Test before and during this innings */
 const testUsed=()=>usedBy(M,M.inn.length-1)+(G?G.b:0),isTest=()=>!!(M&&M.f=='test'&&!(G&&G.nets));
 /* balls left on fire for batter k, 0 when he isn't */
