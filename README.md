@@ -8,7 +8,7 @@ Swipe as the ball reaches you:
 - **Flick speed** sets loft and power. A quick flick goes in the air and a slower swipe stays on the ground.
 - **Length** decides the shot. Hit short balls left, right or behind you, and drive full balls straight.
 
-Driving a short ball is risky. However good the timing, there is a 40% chance that it hits the batter on the head, and then a 35% chance that it rolls onto the stumps and bowls them. That makes about one short drive in seven. The numbers are in `HEAD` in index.html. Old challenge links leave it out.
+Driving a short ball is risky. There is a 40% chance that it hits the batter on the head, or 30% if the timing is good (perfect, or only a touch early or late: within 0.09 seconds). After a hit on the head there is a 15% chance that the ball rolls onto the stumps and bowls them. That makes about one well-timed short drive in 22, and one in 17 otherwise. The numbers are in `HEAD` in index.html. Old challenge links leave it out.
 
 A perfectly timed shot can't be caught behind, as long as it suits the length and isn't hit against the line of the ball (`sure` in `strike`). Just outside perfect the chance is about 1 in 100, and it climbs as the timing gets worse (`CHIP`). Old challenge links leave this out.
 

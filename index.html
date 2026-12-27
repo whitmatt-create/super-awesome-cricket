@@ -270,10 +270,10 @@ function shotFit(ang,b){const a=Math.abs(ang),l=len(b),c=v=>Math.max(0,Math.min(
 /* a ramp (any shot behind the batter) can go straight up. good and full: the chance when the ball isn't short. late: how much bad timing adds, from a quarter of the way out to window seconds */
 const SKY={short:.03,good:.2,full:.45,late:.7,window:.12};
 const skied=(ang,err,b,st)=>Math.abs(ang)>BEHIND&&Math.random()<Math.min(.9,SKY[len(b)]+SKY.late*Math.max(0,Math.min(1,Math.abs(err)/(SKY.window*st.ease))-.25));
-/* driving a ball that is too short. hit: the chance it hits him on the head instead of the bat, however good the timing. stumps: the chance it then rolls onto the stumps. A ball that keeps low can't get up there.
+/* driving a ball that is too short. hit: the chance it hits him on the head instead of the bat. good: the same when the timing is good, which is anything the game calls perfect or a touch early or late (within window seconds). stumps: the chance it then rolls onto the stumps. A ball that keeps low can't get up there.
  Old challenges leave it out, so that a link already sent still plays the same */
-const HEAD={hit:.4,stumps:.35};
-const headed=(ang,b)=>len(b)=='short'&&b.odd!='low'&&Math.abs(ang)<BEHIND&&shotFit(ang,b)<.3&&Math.random()<HEAD.hit?{miss:1,head:1,stumps:Math.random()<HEAD.stumps}:null;
+const HEAD={hit:.4,good:.3,window:.09,stumps:.15};
+const headed=(ang,b,err)=>len(b)=='short'&&b.odd!='low'&&Math.abs(ang)<BEHIND&&shotFit(ang,b)<.3&&Math.random()<(Math.abs(err)<HEAD.window?HEAD.good:HEAD.hit)?{miss:1,head:1,stumps:Math.random()<HEAD.stumps}:null;
 /* blocking a very short ball: he ducks under it instead, which is always safe and never scores. One that keeps low can't be ducked. Old challenges leave it out */
 const ducks=b=>len(b)=='short'&&b.odd!='low';
 /* on fire: need boundaries in a row with your eye in starts it, and it lasts for balls more. Shots in the air carry this many metres further, sixes land extra metres deeper, and shots along the ground leave the bat pace times as fast.
@@ -1923,7 +1923,7 @@ function done(n,s,runs,out){react=out||runs>=4||res&&res.dropped||shot&&shot.r.h
  const heard=out?cry('cheer',.95,.2):runs==4?res.roar||cry('four',1,.3):runs==6?res.roar||cry('cheer',1,.3):0;
  if(runs>=4){if(!heard){snd(900,1.3,.25,1);snd(runs==6?660:520,.4,.15)}if(!still)for(let i=0;i<46;i++)bits.push({x:W/2,y:H*.35,vx:rnd(-240,240)*(WIDE?W/700:1),vy:rnd(-380,-60)*UI,c:pick(['#ff6b4a','#ffd84d','#fff','#7fd3e6'])})}else if(out&&!heard)snd(150,.5,.3);
  hud();if(!G.view)keep()}
-function play(ang,pow){if(ph!='fly'||shot||paused||G.view)return;shot={eye:eye(),hot:hot(),ang,age:0,err:t-b.T+.05,pow,len:len(b),fit:shotFit(ang,b)};const r=!inCh()&&headed(ang,b)||fair(400+G.b,()=>strike(ang,pow,shot.err,b,{...stg(),sure:surely()},field));shot.r=r;shot.go=Math.max(t+.02,b.T);swing(shotType(ang*side,shot.len));if(r.head)setHead(shot);if(easy())G.errs=[...(G.errs||[]),shot.err].slice(-10)}
+function play(ang,pow){if(ph!='fly'||shot||paused||G.view)return;shot={eye:eye(),hot:hot(),ang,age:0,err:t-b.T+.05,pow,len:len(b),fit:shotFit(ang,b)};const r=!inCh()&&headed(ang,b,shot.err)||fair(400+G.b,()=>strike(ang,pow,shot.err,b,{...stg(),sure:surely()},field));shot.r=r;shot.go=Math.max(t+.02,b.T);swing(shotType(ang*side,shot.len));if(r.head)setHead(shot);if(easy())G.errs=[...(G.errs||[]),shot.err].slice(-10)}
 /* where bat meets ball (mirrored for a left-hander), and how long after the swipe. A miss swings straight away and passes beside the ball */
 function swing(k){const e=ballAt(b,b.T);shot.sh=k;shot.ca=shot.r.miss?.11:shot.go-t;shot.side=side;shot.c=[e.x*side+(shot.r.miss?.16:0),e.y,HIT]}
 /* at: when the finger went down, so the length of the tap doesn't count against the player */
