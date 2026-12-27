@@ -302,8 +302,8 @@ function chances(path,end,land,all){const o=[];
    if(t>=(bo?BOWLER.ready+.2:.5)&&y<1.9&&g<=DIVE.reach&&(!best||g<best.gap))best={i,f,air,gap:Math.max(.01,g)}}
   if(up||best)o.push(up||best)}});
  return o.sort((a,b)=>a.i-b.i||a.f-b.f)}
-/* after a block that nobody runs on there is no hurry, so the bowler, keeper and close fielders jog in. pace: metres a second. ready: seconds until the bowler sets off */
-const JOG={pace:4.5,ready:.7},jog=r=>r.block&&!r.runs;
+/* after a block that nobody runs on there is no hurry, so the bowler, keeper and close fielders come in at a set pace. pace: metres a second. ready: seconds until the bowler sets off */
+const JOG={pace:9,ready:.35},jog=r=>r.block&&!r.runs;
 /* who fields the ball, when he has it (tf), when he throws (tp), when the throw arrives (tt) and at which end. Keeper is second last in all, bowler last */
 function gather(r){
  const p=r.path[r.end],n=r.all.length,dv=r.dives||[],J=jog(r),need=j=>{const c=dv.find(x=>x.f==j),a=c?diveSpot(r,c):r.all[j],D=Math.hypot(a[0]-p[0],a[1]-p[1]);return (c?c.i*.04+DIVE.down:j==n-1?J?JOG.ready:BOWLER.ready:.35)+(J?D/JOG.pace:Math.max(0,D-1)/5.6)};r.tf=r.end*.04;
