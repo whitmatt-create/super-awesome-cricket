@@ -41,11 +41,11 @@ On Medium and Hard the bowlers bowl to their field (`plan`, `planned`). The fiel
 
 In the power play of a T20 or a shorter live match, about three overs in four start with both boundary fielders straight, on every level, and on Medium and Hard the bowlers lean towards full balls whatever the field. The fields and numbers are in `OPENING`.
 
-Hitting a ball from outside off stump to the leg side can go wrong even with good timing, and more often with bad timing. The batter misses it, or gets a leading edge that goes up on the off side. The chance is `cross` in `DIFFS`: small on Easy, bigger on Medium and biggest on Hard. It grows with how wide the ball is and how far round the shot goes (`across`), and short balls are safer to pull. The other numbers are in `CROSS`. Nets and old challenges leave out both.
+Hitting a ball from outside off stump to the leg side can go wrong even with good timing, and more often with bad timing. The batter misses it, or gets a leading edge that goes up on the off side. The chance is `cross` in `DIFFS`: small on Easy, bigger on Medium and biggest on Hard. It grows with how wide the ball is and how far round the shot goes (`across`), and short balls are safer to pull. The other numbers are in `CROSS`. The nets leave out bowling to a field, as there isn't one, and old challenges leave out both.
 
 The levels have moved along one twice, so the first two entries in `DIFFS` are older, easier levels that can't be picked now. They stay so that old matches and challenge links keep working, so don't remove them. A level that was already chosen keeps its name (`save.lv`).
 
-A match keeps the level it began on. Changing the level during a match offers to start it again. Tournament matches and challenges are locked.
+A match keeps the level it began on. Changing the level during a match offers to start it again. Tournament matches and challenges are locked. From the nets the button changes the level for the nets and the next match (`save.diff`), and leaves any match already under way alone.
 
 Easy shows the timing bar from the nets (`meter`), with the last ten swings of the innings. Its perfect band widens as the batter gets his eye in. In the nets, a circle also shows where the ball will reach the bat, and a ring closes onto it.
 
@@ -61,7 +61,7 @@ A voice says "over" when the scorecard comes up after an over (`sayOver`), as if
 
 ## Nets
 
-Nets have their own venue (`netScene`) with only the batter and the bowler. There are no runs or wickets. After each ball the game says how early or late the swing was, and `meter` marks the last ten. The ball stops in the netting (`netBall`). The batter and bowler change every six balls.
+Nets have their own venue (`netScene`) with only the batter and the bowler. The timing and the bowling are those of a T20 on the level chosen (`stg`), and the timing bar shows on every level, with that level's perfect band. Changing the level starts its marks and the counts again. There are no runs or wickets. After each ball the game says how early or late the swing was, and `meter` marks the last ten. The ball stops in the netting (`netBall`). The batter and bowler change every six balls.
 
 ## Grounds
 
@@ -94,7 +94,7 @@ Eight teams play T20s in two groups of four. The top two in each group go into t
 
 ## Player ability
 
-Batters and keepers have a wider timing window than all-rounders, and bowlers a slightly narrower one. Batters also get their eye in soonest. The numbers are in `SKILL`, which the computer's batters use too. Nets ignore it.
+Batters and keepers have a wider timing window than all-rounders, and bowlers a slightly narrower one. Batters also get their eye in soonest. The numbers are in `SKILL`, which the computer's batters use too. It counts in the nets too.
 
 ## Live matches
 

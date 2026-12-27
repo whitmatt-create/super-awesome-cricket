@@ -183,7 +183,6 @@ const FMT={
  /* live matches against a friend, by length */
  l5:{n:'5 over live match',o:5,ease:1,hide:1},l10:{n:'10 over live match',o:10,ease:1,hide:1},l20:{n:'20 over live match',o:20,ease:1,hide:1},
  test:{n:'Test match',d:'2 innings each, 5 days',ease:0.95,p:[.17,.045,.065,.005],wk:1/62}};
-const NETS={n:'Nets',ease:1.2,T:[.95,1.25]};
 const FIELDS=[
 [[26,14],[14,30],[-14,30],[-26,12],[-24,-16],[9,-9],[60,10],[-38,50],[30,-50]],
 [[25,8],[18,28],[-20,24],[-27,2],[24,-14],[-42,-44],[56,28],[-56,28],[12,64]],
@@ -578,7 +577,7 @@ function settleIn(runs){const k=G.at[0],o=shot&&shot.r,was=eye();let v=was+EYE.b
  G.eye=G.eye||{};G.eye[k]=clamp(v);G.run=[k,run];if(was<1&&v>=1)G.saw=k}
 /* the skill of the batter on strike */
 const skill=()=>SKILL[G&&G.at&&(ours()[G.at[0]%11]||{}).role||'all'];
-const stg=()=>{const k=(1+EYE.ease*eye())*(shot&&shot.block?1:raw(eye()));if(!M||G&&G.nets)return {...NETS,ease:NETS.ease*k,hot:hot()};const d=DIFFS[M.d];return {...d,ease:d.ease*FMT[M.f].ease*k*skill().ease*(ph=='fly'&&b&&b.tough||1),hot:hot(),keep:1,...(inCh()?{plan:0,cross:0,safe:0,keep:0}:{})}};
+const stg=()=>{const k=(1+EYE.ease*eye())*(shot&&shot.block?1:raw(eye()));const own=!M||G&&G.nets,/* nets play like a T20 on the level last chosen */d=DIFFS[own?save.diff:M.d];return {...d,ease:d.ease*FMT[own?'t20':M.f].ease*k*skill().ease*(ph=='fly'&&b&&b.tough||1),hot:hot(),keep:1,...(inCh()?{plan:0,cross:0,safe:0,keep:0}:{})}};
 /* balls gone in a Test before and during this innings */
 const testUsed=()=>usedBy(M,M.inn.length-1)+(G?G.b:0),isTest=()=>!!(M&&M.f=='test'&&!(G&&G.nets));
 /* balls left on fire for batter k, 0 when he isn't */
@@ -1548,11 +1547,11 @@ function netDone(){const o=shot&&shot.r,e=shot?shot.err:0,a=Math.abs(e),way=e<0?
  if(shot&&o.head){note='Hit on the head';sub='Too short to drive'+(bowled?', and it bowled you':'')}
  else if(!shot){note='No shot';sub=bowled?'It would have bowled you':''}
  else if(shot.block){note=o.miss?'Too '+way:o.edge?'Edged':'Blocked';sub=o.miss?(bowled?'Bowled':'Missed'):o.edge?'Too '+way:'Solid defence'}
- else{note=ok?'Perfect!':a>.25?'Far too '+way:a<.09?'A touch '+way:'Too '+way;const s=a.toFixed(2)+' seconds '+way;sub=o.miss?(bowled?'Bowled. ':'Missed. ')+(ok?'Wrong shot for that length':s):shot.fit<.3?kind().trim():(o.edge?'Edged. ':kind())+(ok?'':s);
+ else{note=ok?'Perfect!':a>.25?'Far too '+way:a<.09?'A touch '+way:'Too '+way;const s=a.toFixed(2)+' seconds '+way;sub=o.miss?(bowled?'Bowled. ':'Missed. ')+(o.cross?'Hit across the line':ok?'Wrong shot for that length':s):shot.fit<.3?kind().trim():(o.edge?'Edged. ':kind())+(ok?'':s);
   G.errs=[...(G.errs||[]),e].slice(-10);if(ok)G.pf=(G.pf||0)+1;else if(a<.09)G.cl=(G.cl||0)+1}
  hud()}
 /* a new batter and bowler every six balls, so you get left and right-handers and every type of bowling */
-function netNext(){ph='set';t=0;wait=G.b?.7:1.6;shot=res=null;note=sub='';bowled=false;field=[];fkey='';if(G.b%6==0){const k=G.b/6%11;G.at=[k,(k+1)%11]}
+function netNext(){if(G.d!=save.diff){/* the level has changed, so the counts and the timing bar start again */G.d=save.diff;G.b=G.pf=G.cl=0;G.errs=[];G.done={};G.bw=null}ph='set';t=0;wait=G.b?.7:1.6;shot=res=null;note=sub='';bowled=false;field=[];fkey='';if(G.b%6==0){const k=G.b/6%11;G.at=[k,(k+1)%11]}
  crew();side=hand(0);mate=1;bw=G.bw;rx=release(bw.arm,side>0?bw.R:bw.L);b=makeBall(stg(),side,rx,bw.type);hud()}
 function next(){react=null;if(G.nets){venue(0,0);$('board').hidden=true;return netNext()}$('board').hidden=true;if(G.b%6==0)G.log=[];ph='set';t=0;wait=G.b%6==0?2.8:2.2;shot=res=null;note=sub='';bowled=false;const S=stage(M.f,G.b),F=S?SETS[S.cap]:FIELDS,early=powerPlay(M.f,S);if(G.b%6==0||inCh()||!F.includes(base)&&!(early&&OPENING.sets.includes(base)))base=fair(100+Math.floor(G.b/6),()=>pick(early&&Math.random()<OPENING.often?OPENING.sets:F));
  crew();const us=ours();side=hand(0);mate=hand(1);bw=G.bw;const way=side>0?bw.R:bw.L,x=us[G.at[0]%11];rx=release(bw.arm,way);
@@ -2051,10 +2050,10 @@ $('sheet').onclick=e=>{e.stopPropagation();if(ph=='card'&&!paused&&t>.4)scorePag
 $('career').onclick=()=>statsPage();
 $('cup').onclick=()=>{wake();if(save.full)goFull();save.cup&&save.cup.won==null?cupPage():cupStart()};
 $('dec').onclick=()=>sure($('dec'),'Tap again to declare',()=>{G.dec=true;finish()});
-/* a match keeps the level it began on. Tournament matches and challenges can't change it at all, and any other match has to start again */
-const playing=()=>M&&M.ph!='done'?M:null,locked=()=>{const q=playing();return !!(q&&(q.cup||q.ch||q.live))},diffLab=()=>DIFFS[playing()?M.d:save.diff].n+(locked()?' level, locked':' level');
+/* in the nets the level can always be changed, and it leaves any match alone. A match keeps the level it began on. Tournament matches and challenges can't change it at all, and any other match has to start again */
+const playing=()=>M&&M.ph!='done'&&!(G&&G.nets)?M:null,locked=()=>{const q=playing();return !!(q&&(q.cup||q.ch||q.live))},diffLab=()=>DIFFS[playing()?M.d:save.diff].n+(locked()?' level, locked':' level');
 $('diff').onclick=()=>{const q=playing(),say=x=>{$('fnote').textContent=x;$('fnote').hidden=false;$('fnote').scrollIntoView({block:'nearest'})};
- if(!q){save.diff=LEVELS[(LEVELS.indexOf(save.diff)+1)%LEVELS.length];$('diff').textContent=diffLab();keep();if(save.cup&&save.cup.won==null)say('This is for your other matches. Your tournament stays on '+DIFFS[save.cup.d].n+'.');return}
+ if(!q){save.diff=LEVELS[(LEVELS.indexOf(save.diff)+1)%LEVELS.length];$('diff').textContent=diffLab();keep();if(M&&M.ph!='done'&&!M.cup)say('This is for the nets and your next match. Your '+(M.ch?'challenge':M.live?'live match':FMT[M.f].n)+' stays on '+DIFFS[M.d].n+'.');else if(save.cup&&save.cup.won==null)say('This is for your other matches. Your tournament stays on '+DIFFS[save.cup.d].n+'.');return}
  if(locked())return say(q.cup?'Your tournament stays on '+DIFFS[q.d].n+' level, which was set when the draw was made.':'This '+(q.live?'live match':'challenge')+' stays on '+DIFFS[q.d].n+' level, so you and your friend get the same game.');
  const begun=q.inn.some(x=>x.b),back=()=>{if(G&&!G.nets)go();else menu()};panel('Change the level?',`This ${FMT[q.f].n} is on ${DIFFS[q.d].n} level. To change it, the match has to start again${begun?', and you will lose your score so far':''}.`,[['Keep playing on '+DIFFS[q.d].n,back],...DIFFS.map((x,i)=>[i,x.n]).filter(([i])=>i!=q.d&&LEVELS.includes(i)).map(([i,n])=>['Restart on '+n,()=>{save.diff=i;q.tm==null?newMatch(q.f):startMatch(q.f,q.tm,q.opp,{gd:q.gd||0,tod:q.tod||'day',...(q.f=='test'?{len:q.len||'full',wear:!!q.wear}:{})})},1])])};
 $('pause').onclick=()=>{if(!paused&&G&&G.view)return viewOnly(0);if(!paused){/* a ball already hit counts, so a challenge can't be replayed by pausing */if((inCh()||M&&M.live)&&shot)for(let i=0;i<2000&&['fly','hit','field','edge','head'].includes(ph);i++)step(.02);if((ph=='over'||ph=='mile'||ph=='card')&&end())return;settle();menu('Paused')}};
