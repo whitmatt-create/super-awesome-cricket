@@ -53,7 +53,7 @@ Easy shows the timing bar from the nets (`meter`), with the last ten swings of t
 
 How to play shows when the game opens until **Don't show this again** is ticked (`save.noHow`). Sound, crowd, effects and full screen are on the Settings screen.
 
-A voice says "over" when the scorecard comes up after an over (`sayOver`), as if over a radio, with a burst of static after it. There are three voices, two men and a woman. One is picked at random for each match and kept for all of it (`overVoice`, `M.ov`). They are short MP3s kept inside index.html in `OVER`, with their level. A small click plays for each bar as the other team's innings is played back (`click`, level in `CLICK`). Both follow the Sound setting.
+A voice says "over" when the scorecard comes up after an over (`sayOver`), as if over a radio, with a burst of static after it. There are three voices, two men and a woman. Two are picked at random for each match, one for each umpire, and they take alternate overs (`overVoice`, `M.ov`). They are short MP3s kept inside index.html in `OVER`, with their level. A small click plays for each bar as the other team's innings is played back (`click`, level in `CLICK`). Both follow the Sound setting.
 
 ## Offline
 
