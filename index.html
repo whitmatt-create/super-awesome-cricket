@@ -148,8 +148,9 @@ const toRope=(a,q=GR)=>{const x=Math.sin(a)/q.a,z=Math.cos(a)/q.b,k=q.c/q.b,A=x*
 const LINE=-.35;
 /* the first two levels are the Easy from before each time the levels got harder. They can't be picked now, but they keep their places so that old matches and challenge links play exactly as they did.
  fine: how wide the band for perfect timing is, for the message, the fireball and how far the ball carries. 1 unless given.
- plan: how much the bowlers bowl to their field (see planned). cross: the chance that a well timed hit across the line goes wrong (see across). Neither if not given */
-const DIFFS=[{n:'Old Easy',ease:1.25,T:[1.05,1.3],ai:.86},{n:'Old Easy',ease:1.05,T:[.9,1.2],ai:1},{n:'Easy',ease:.88,T:[.7,1.02],ai:1.12,cross:.05},{n:'Medium',ease:.88,T:[.7,1.02],ai:1.12,fine:.63,plan:.3,cross:.16,safe:1},{n:'Hard',ease:.74,T:[.7,1.02],ai:1.12,fine:.5,plan:.42,cross:.24,safe:1}],LEVELS=[2,3,4];
+ plan: how much the bowlers bowl to their field (see planned). cross: the chance that a well timed hit across the line goes wrong (see across). Neither if not given.
+ speed: how many times as fast the bowling is, 1 unless given. hold: what differs from HOLD, for dropped catches. was: the timing window (ease) that old challenges on this level keep */
+const DIFFS=[{n:'Old Easy',ease:1.25,T:[1.05,1.3],ai:.86},{n:'Old Easy',ease:1.05,T:[.9,1.2],ai:1},{n:'Easy',ease:.88,T:[.7,1.02],ai:1.12,cross:.05,hold:{keep:.2}},{n:'Medium',ease:.81,was:.88,speed:1.06,T:[.7,1.02],ai:1.12,fine:.63,plan:.3,cross:.16,safe:1,hold:{still:.07,run:0,dive:.25,long:0,keep:.1}},{n:'Hard',ease:.74,T:[.7,1.02],ai:1.12,fine:.5,plan:.42,cross:.24,safe:1,speed:1.08,hold:{keep:.08}}],LEVELS=[2,3,4];
 /* the eight teams. c: colours for shirt, trousers, trim and cap. p: a squad of 12 in batting order, as Name|letters. L bats left-handed, k keeps wicket, f w s bowls fast, swing or spin, a bowls with the left arm.
  Each squad needs one keeper and at least six bowlers, because one player at random misses each match. Surnames are different from team to team */
 const TEAMS=[
@@ -233,7 +234,7 @@ function planned(type,plan,to){return Math.random()<plan*Math.abs(to.pitch)?to.p
 /* field: where the fielders are, when the bowler is bowling to them. fuller: added to what the field asks for */
 function makeBall(st,side=1,rx=.5,type='fast',field=null,fuller=0){const slow=type=='spin',to=field&&st.plan?fieldPlan(field,side):null,aim=to&&Math.random()<st.plan*Math.abs(to.line)?to.line:0;
  if(to)to.pitch=clamp(to.pitch+fuller,-1,1);
- const k=to?planned(type,st.plan,to):pick(KINDS[type]), T=slow?st.T[1]*rnd(1.06,1.18):k=='short'||k=='yorker'?rnd(st.T[0],(st.T[0]+st.T[1])/2):rnd(...st.T);
+ const k=to?planned(type,st.plan,to):pick(KINDS[type]), T=(slow?st.T[1]*rnd(1.06,1.18):k=='short'||k=='yorker'?rnd(st.T[0],(st.T[0]+st.T[1])/2):rnd(...st.T))/(st.speed||1);
  return {side,rx,k,T,zb:k=='yorker'?1.9:k=='short'?rnd(9,11):k=='full'?rnd(2.8,4.2):rnd(4.5,7.5),hb:k=='yorker'?.12:k=='short'?rnd(1.15,1.45):k=='full'?rnd(.3,.5):rnd(.45,.8),
   x1:(aim>0?rnd(.2,.6):aim<0?rnd(-.35,.05):rnd(-.35,.6))*side,cur:k=='swing'?pick([-1,1])*rnd(.3,.55):0,dev:slow?pick([-1,1])*rnd(.25,.5):0};
 }
@@ -297,7 +298,7 @@ function strike(ang,pow,err,b,st,field){
   if(c.air){
    const sure=c.f==all.length-2?st.keep:st.safe; /* safe hands */
    if(sure&&c.gap&&Math.random()<.6*(1-DIVE.catch(c.gap))){past=1;c.miss=1;continue} /* he never gets a hand to it, as often as on any level */
-   if(sure?Math.random()>=spill(c,path,all):Math.random()<(c.gap?DIVE.catch(c.gap):.85))return {q,sky,cross,loft,path,end:c.i,who:c.f,all,dives,dive:c.gap?1:0,out:'Caught',tf:c.i*dt};
+   if(sure?Math.random()>=spill(c,path,all,st.hold):Math.random()<(c.gap?DIVE.catch(c.gap):.85))return {q,sky,cross,loft,path,end:c.i,who:c.f,all,dives,dive:c.gap?1:0,out:'Caught',tf:c.i*dt};
    if(!sure&&c.gap&&Math.random()<.6){past=1;c.miss=1;continue}
    dropped=1}
   else if(c.gap&&Math.random()>DIVE.stop(c.gap)){past=1;c.miss=1;continue}
@@ -309,10 +310,10 @@ function strike(ang,pow,err,b,st,field){
 /* the bowler is still following through when the ball is hit. ready: seconds until he is balanced enough to move or dive. Until then he can only stick out a hand (reach, in metres), and stop and catch are how often it works */
 const BOWLER={ready:1.1,reach:1.3,stop:.42,catch:.12},bowlerAt=b=>[b.rx<0?-1.5:1.5,17.5];
 const DIVE={reach:2,down:1,catch:g=>.58-.2*g,stop:g=>.8-.22*g};
-/* safe hands: how often a catch is dropped once he has a hand to it. Fielders have them on the levels marked safe, and the keeper on every level. Old challenges leave them out.
+/* safe hands: how often a catch is dropped once he has a hand to it. Fielders have them on the levels marked safe, and the keeper on every level. Old challenges leave them out. These are the numbers for Hard, and a level's own (hold in DIFFS) replace them.
  still: standing under it. run: added when he has to run for it, all of it by far metres. dive: when he dives, plus long for every metre of it. The keeper only ever drops a big dive: keep is how often. big is that dive in metres in the field, and wide the same for a nick, measured from where he crouches */
 const HOLD={still:.02,run:.03,far:5,dive:.1,long:.04,keep:.12,big:1,wide:1.45};
-function spill(c,path,all){const p=all[c.f],q=path[c.i];if(c.f==all.length-2)return c.gap>=HOLD.big?HOLD.keep:0;return c.gap?HOLD.dive+HOLD.long*c.gap:HOLD.still+HOLD.run*clamp((Math.hypot(p[0]-q[0],p[1]-q[1])-1)/HOLD.far)}
+function spill(c,path,all,own){const H={...HOLD,...own},p=all[c.f],q=path[c.i];if(c.f==all.length-2)return c.gap>=H.big?H.keep:0;return c.gap?H.dive+H.long*c.gap:H.still+H.run*clamp((Math.hypot(p[0]-q[0],p[1]-q[1])-1)/H.far)}
 function chances(path,end,land,all){const o=[];
  all.forEach((p,f)=>{for(const air of [true,false]){let best=null,up=null;for(let i=air?0:land;i<(air?Math.min(land,end):end);i++){const t=i*.04,[x,z,y]=path[i];if(y>2.3||air&&t<.3)continue;
    const bo=f==all.length-1,g=Math.hypot(p[0]-x,p[1]-z)-(bo?BOWLER.reach:1)-Math.max(0,t-(bo?BOWLER.ready:.35))*5.6;if(g<0){up={i,f,air,gap:0};break}
@@ -577,7 +578,7 @@ function settleIn(runs){const k=G.at[0],o=shot&&shot.r,was=eye();let v=was+EYE.b
  G.eye=G.eye||{};G.eye[k]=clamp(v);G.run=[k,run];if(was<1&&v>=1)G.saw=k}
 /* the skill of the batter on strike */
 const skill=()=>SKILL[G&&G.at&&(ours()[G.at[0]%11]||{}).role||'all'];
-const stg=()=>{const k=(1+EYE.ease*eye())*(shot&&shot.block?1:raw(eye()));const own=!M||G&&G.nets,/* nets play like a T20 on the level last chosen */d=DIFFS[own?save.diff:M.d];return {...d,ease:d.ease*FMT[own?'t20':M.f].ease*k*skill().ease*(ph=='fly'&&b&&b.tough||1),hot:hot(),keep:1,...(inCh()?{plan:0,cross:0,safe:0,keep:0}:{})}};
+const stg=()=>{const k=(1+EYE.ease*eye())*(shot&&shot.block?1:raw(eye()));const own=!M||G&&G.nets,/* nets play like a T20 on the level last chosen */d=DIFFS[own?save.diff:M.d];return {...d,ease:(inCh()&&d.was||d.ease)*FMT[own?'t20':M.f].ease*k*skill().ease*(ph=='fly'&&b&&b.tough||1),hot:hot(),keep:1,...(inCh()?{plan:0,cross:0,safe:0,keep:0,speed:1}:{})}};
 /* balls gone in a Test before and during this innings */
 const testUsed=()=>usedBy(M,M.inn.length-1)+(G?G.b:0),isTest=()=>!!(M&&M.f=='test'&&!(G&&G.nets));
 /* balls left on fire for batter k, 0 when he isn't */
@@ -1209,7 +1210,7 @@ const edgeEnd=()=>CUT+(FLY-NICK)/SLOW;
 /* seconds since the ball touched the bat */
 const edgeTime=()=>ph=='over'?FLY+t:t<CUT?t:NICK+(t-CUT)*SLOW;
 /* poses for a catch on his right, mirrored for a left-hander. x and h: where the gloves meet the ball */
-function setEdge(r){const dive=Math.random()<.45;r.k={dive,x:dive?rnd(1.3,1.6):rnd(.2,.7),h:dive?rnd(.4,.8):rnd(.5,1.35)};if(dive&&r.k.x>=HOLD.wide&&!inCh()&&Math.random()<HOLD.keep){r.dropped=1;delete r.out}}
+function setEdge(r){const dive=Math.random()<.45;r.k={dive,x:dive?rnd(1.3,1.6):rnd(.2,.7),h:dive?rnd(.4,.8):rnd(.5,1.35)};if(dive&&r.k.x>=HOLD.wide&&!inCh()&&Math.random()<(stg().hold?.keep??HOLD.keep)){r.dropped=1;delete r.out}}
 /* a dropped nick: the ball pops out of his gloves and rolls away. a: seconds since it reached them */
 function spilt(a){const k=res.k,T=.12+Math.sqrt(.0144+k.h/4.9),w=a-T,s=1-Math.exp(-Math.max(0,w)*2.2);return {x:(k.x+.35*Math.min(a,T)+.3*s)*side,y:w<0?Math.max(.05,k.h+1.18*a-4.9*a*a):.05+.16*Math.abs(Math.sin(w*9))*Math.exp(-5*w),z:KEEP_Z+.45+.9*Math.min(a,T)+.55*s}}
 function edgeBall(v){const k=res.k,u=clamp(v/FLY),c=shot.c;return {x:c[0]*side+(k.x*side-c[0]*side)*u,y:c[1]+(k.h-c[1])*u+.9*u*(1-u),z:HIT+(KEEP_Z+.45-HIT)*u}}
@@ -1787,7 +1788,7 @@ $('inv').onclick=()=>save.inv&&invite(save.inv);
  Two phones, one batting at a time. The other sees every ball. The phones talk straight to each other over WebRTC, the way Super Awesome Golf does it: PeerJS's free public server only introduces them, and its relays help when they can't reach each other.
  MP: {host, code, token, k: 0 for the host or 1, room: {o, wear, d, gd, tod, p: the two players}, met: whether they have been in touch since the game was opened, S: the match (see liveNew), line, up: connected, view: 'room' while in the lobby, on: the screen now showing, key: what it was drawn for}
  VER: two phones only play together if this matches. Raise it when the messages, the teams, the grounds or the levels change */
-const VER=4,NET={broker:'wss://0.peerjs.com/peerjs?key=peerjs&version=1.5.5',name:'super-awesome-cricket-',ice:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]},
+const VER=5,NET={broker:'wss://0.peerjs.com/peerjs?key=peerjs&version=1.5.5',name:'super-awesome-cricket-',ice:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]},
  uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),v=>(v%36).toString(36)).join(''),gameCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(4)),v=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[v%32]).join(''),codeOf=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4),
  el=(t,x,k)=>{const e=document.createElement(t);if(x!=null)e.append(x);if(k)e.className=k;return e};
 if(!save.id)save.id=uid();
