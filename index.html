@@ -1532,7 +1532,7 @@ function hud(){const n=$('need');$('pause').textContent=G&&G.view?'Commentary':'
  n.textContent=tg&&inCh()&&G.r<tg?`Need ${tg-G.r} from ${bl}. `+(G.b?`${foe()} had ${(q=>q.r+'/'+q.w)(tally(M.ch.a.l,G.b))}`:''):tg?(G.r>=tg?'Target reached':`Need ${tg-G.r} from ${bl}. Over ${overs(G.b)}`):`Over ${overs(G.b)} of ${FMT[M.f].o}`}
 /* sets up who is batting and bowling. Safe to call again: it only fills in what is missing for this over */
 /* k: a different number for each thing being decided */
-const inCh=()=>!!(M&&M.ch&&!(G&&G.nets)),fair=(k,fn)=>inCh()?seeded(M.ch.s+k*7919,fn):fn(),/* where the two teams are kept: nets has its own, and so does an innings being watched */
+const inCh=()=>!!(M&&M.ch&&!(G&&G.nets)),fair=(k,fn)=>inCh()?seeded(M.ch.s+k*7919,fn):fn(),/* the same again if the game is stopped before the ball is played: the field of an over and the ball itself are drawn from a number kept with the innings until over or ball n has gone. w: 'field' or 'ball' */same=(w,n,k,fn)=>{if(inCh())return fair(k+n,fn);const o=G.sd=G.sd||{};if(!o[w]||o[w][0]!=n)o[w]=[n,Math.floor(Math.random()*2e9)];return seeded(o[w][1],fn)},/* where the two teams are kept: nets has its own, and so does an innings being watched */
  side0=()=>G&&(G.nets||G.view)?G:M,ours=()=>{const q=side0();return q&&q.tm!=null?eleven(q.tm,q.out[0]):squad(inCh()?M.ch.s%99991+1:save.seed)},theirs=()=>{const q=side0();return q.tm!=null?eleven(q.opp,q.out[1]):squad(q.opp??G.opp)};
 /* which side of the wicket the batter in place i (0 is on strike) stands: 1 for right-handed */
 const hand=i=>ours()[G.at[i]%11].h=='L'?-1:1;
@@ -1607,7 +1607,7 @@ function netDone(){const o=shot&&shot.r,e=shot?shot.err:0,a=Math.abs(e),way=e<0?
 /* a new batter and bowler every six balls, so you get left and right-handers and every type of bowling */
 function netNext(){if(G.d!=save.diff){/* the level has changed, so the counts and the timing bar start again */G.d=save.diff;G.b=G.pf=G.cl=0;G.errs=[];G.done={};G.bw=null}ph='set';t=0;wait=G.b?.7:1.6;shot=res=null;note=sub='';bowled=false;field=[];fkey='';if(G.b%6==0){const k=G.b/6%11;G.at=[k,(k+1)%11]}
  crew();side=hand(0);mate=1;bw=G.bw;rx=release(bw.arm,side>0?bw.R:bw.L);b=makeBall(stg(),side,rx,bw.type);hud()}
-function next(){react=null;if(G.nets){venue(0,0);$('board').hidden=true;return netNext()}$('board').hidden=true;if(G.b%6==0)G.log=[];ph='set';t=0;wait=G.b%6==0?2.8:2.2;shot=res=null;note=sub='';bowled=false;const S=stage(M.f,G.b),F=S?SETS[S.cap]:FIELDS,early=powerPlay(M.f,S);if(G.b%6==0||inCh()||!F.includes(base)&&!(early&&OPENING.sets.includes(base)))base=fair(100+Math.floor(G.b/6),()=>pick(early&&Math.random()<OPENING.often?OPENING.sets:F));
+function next(){react=stay=null;if(G.nets){venue(0,0);$('board').hidden=true;return netNext()}$('board').hidden=true;G.mile=null;if(G.b%6==0)G.log=[];ph='set';t=0;wait=G.b%6==0?2.8:2.2;shot=res=null;note=sub='';bowled=false;const S=stage(M.f,G.b),F=S?SETS[S.cap]:FIELDS,early=powerPlay(M.f,S);base=same('field',Math.floor(G.b/6),100,()=>pick(early&&Math.random()<OPENING.often?OPENING.sets:F));
  crew();const us=ours();side=hand(0);mate=hand(1);bw=G.bw;const way=side>0?bw.R:bw.L,x=us[G.at[0]%11];rx=release(bw.arm,way);
  pair();
  let news=null;if(isTest()){const u=testUsed(),w=wearAt(M,u),k=breakAt(M,u),c=clock(M,u);
@@ -1616,7 +1616,7 @@ function next(){react=null;if(G.nets){venue(0,0);$('board').hidden=true;return n
   if(!G.b&&!G.ses)G.ses=[0,0,0]}
  /* the light changes between overs */
  const was=LT;venue(isTest()?wearAt(M,testUsed()):0,darkness(M,Math.floor(G.b/6)*6));const lamps=G.b&&was<LAMPS&&lit()&&M.tod=='dn';
- const s=setField(fitField(base),G.h=G.h||[],S&&S.cap),k=s.moves.join(' and ');field=s.f.map(f=>[f[0]*side,f[1],f[2]]);b=fair(300+G.b,()=>makeBall(stg(),side,rx,bw.type,field,early?OPENING.fuller:0));if(isTest())roughen(b,wearAt(M,testUsed()),bw.type);if(k&&k!=fkey){note='Field change';sub='Fielder '+k;wait=3.2}fkey=k;if(S&&S.n==2&&G.b==S.start){note='Last 10 overs';sub='';wait=3.2}if(lamps&&!note){note='Lights on!';sub='The sun is going down';wait=3.2}if(news){[note,sub]=news;wait=3.2}if(G.lit!=null){if(G.lit==G.at[0]){note='On fire!';sub=x.d+' hits further and harder for '+plural(hot(),'ball');wait=3.2;G.lit=null;if(G.saw==G.at[0])G.saw=null;cry('cheer',.8,.4)}else if(!hot(G.lit))G.lit=null}
+ const s=setField(fitField(base),G.h=G.h||[],S&&S.cap),k=s.moves.join(' and ');field=s.f.map(f=>[f[0]*side,f[1],f[2]]);b=same('ball',G.b,300,()=>{const q=makeBall(stg(),side,rx,bw.type,field,early?OPENING.fuller:0);return isTest()?roughen(q,wearAt(M,testUsed()),bw.type):q});if(k&&k!=fkey){note='Field change';sub='Fielder '+k;wait=3.2}fkey=k;if(S&&S.n==2&&G.b==S.start){note='Last 10 overs';sub='';wait=3.2}if(lamps&&!note){note='Lights on!';sub='The sun is going down';wait=3.2}if(news){[note,sub]=news;wait=3.2}if(G.lit!=null){if(G.lit==G.at[0]){note='On fire!';sub=x.d+' hits further and harder for '+plural(hot(),'ball');wait=3.2;G.lit=null;if(G.saw==G.at[0])G.saw=null;cry('cheer',.8,.4)}else if(!hot(G.lit))G.lit=null}
  if(G.saw!=null){if(G.saw==G.at[0]&&!note){note='Eye in!';sub=x.n+' '+x.s+' is seeing it well'}if(G.saw==G.at[0])G.saw=null}
  showSet()}
 /* each batter's [runs, balls, fours, sixes], and the milestone to celebrate when they pass 50, 100, 150 and so on */
@@ -1661,7 +1661,7 @@ function statsPage(f='all',tm=M&&M.tm!=null&&!M.ch&&!M.live?M.tm:save.team){pane
  if(!B.length&&!W.length)out.push(el('p',f=='all'?'Finish an innings with '+(tm<0?'them':OPPS[tm])+' and the players will show up here.':'No finished innings in this format yet.'));
  else out.push(el('p',(B.length?plural(B.reduce((s,x)=>s+x[1][8],0),'four')+' and '+B.reduce((s,x)=>s+x[1][9],0)+(B.reduce((s,x)=>s+x[1][9],0)==1?' six':' sixes')+'. ':'')+'* means not out. Nets, challenges and live matches do not count.'));
  box.replaceChildren(...out)}
-function finish(){bookBat();G.card=cardOf(M,G);const top=Object.entries(G.bat||{}).sort((a,b)=>b[1][0]-a[1][0]||a[1][1]-b[1][1])[0];if(top&&!G.nets){const x=ours()[top[0]%11];G.top=[x.n+' '+x.s,bats(top[0])]}for(const k of ['brk','ses','h','at','bw','opp','done','log','fresh','eye','run','saw','bat','mile','sl','how','fow','fig','hot','row','lit','errs','seq','hat'])delete G[k];G=null;ph='idle';note='';res=null;M.ph=M.ch||result(M)?'done':'break';keep();flow();
+function finish(){bookBat();G.card=cardOf(M,G);const top=Object.entries(G.bat||{}).sort((a,b)=>b[1][0]-a[1][0]||a[1][1]-b[1][1])[0];if(top&&!G.nets){const x=ours()[top[0]%11];G.top=[x.n+' '+x.s,bats(top[0])]}for(const k of ['brk','ses','h','at','bw','opp','done','log','fresh','eye','run','saw','bat','mile','sl','how','fow','fig','hot','row','lit','errs','seq','hat','sd'])delete G[k];G=null;ph='idle';note='';res=null;M.ph=M.ch||result(M)?'done':'break';keep();flow();
  /* the screen comes up by itself, so a late tap meant for the game must not press its buttons */
  $('acts').inert=true;setTimeout(()=>$('acts').inert=false,600)}
 function step(dt){for(const c of bits){c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy+=700*dt}bits=bits.filter(c=>c.y<H+20);if(paused||ph=='idle')return;t+=dt;if(!still)driven+=dt;if(shot)shot.age+=dt;if(ph=='field'||ph=='over'&&res&&res.bike)follow(dt);if(G.view&&!viewStep())return;
@@ -1831,7 +1831,7 @@ function invite(c){const mine=(save.sent||[]).includes(c.s),a=tally(c.a.l),A=c.a
   return scoreTabs({f:'ch',tm:c.tm,opp:c.opp,out:c.tm==null?null:chOut(c.s,c.tm,c.opp),ch:{s:c.s,a:c.a},names:{ai:mine?'You':A,you:c.b.n||'Your friend'},inn:[{who:'ai',...tally(c.a.l)},{who:'you',...tally(c.b.l),l:c.b.l}]})}
  if(M&&M.ch&&M.ch.s==c.s&&M.ch.a&&M.ph!="done")return flow();
  panel(mine?'This is your own challenge':A+' has challenged you',(mine?'You can chase your own score, but you have already seen these balls. ':'')+`Score ${a.r+1} from 5 overs to win. You'll face the same bowlers and the same balls, on ${DIFFS[c.d].n} level.`+(c.tm==null?'':` You bat for ${OPPS[c.tm]} against ${OPPS[c.opp]}.`)+(k&&!mine?` You have already had a go, so your result will say this was your ${nth(k+1)} try.`:''),[['Take the challenge',()=>takeCh(c)],back],chRows(c,mine?'a':''))}
-function readLink(){const m=/^#c=([\w-]+)$/.exec(location.hash);if(!m)return false;if(!MP)$('board').hidden=true;history.replaceState(null,'',location.pathname+location.search);const c=unpack(m[1]);if(!MP)ph=='over'&&G&&end();
+function readLink(){const m=/^#c=([\w-]+)$/.exec(location.hash);if(!m)return false;if(!MP&&!paused)$('pause').onclick();if(!MP)$('board').hidden=true;history.replaceState(null,'',location.pathname+location.search);const c=unpack(m[1]);if(!MP)ph=='over'&&G&&end();
  if(!c&&MP)return true;if(!c){panel('That link did not work','It may have been cut short when it was sent. Ask your friend to send it again.',[['Main menu',()=>menu()]]);return true}
  if(!c.b)save.inv=c;keep();if(MP)return true;settle();invite(c);return true}
 addEventListener('hashchange',()=>readLink()||invited());
@@ -2096,7 +2096,7 @@ async function goFull(tell){if(asApp||isFull())return;const d=document.documentE
 const flab=()=>{$('full').textContent=isFull()?'Exit full screen':'Go full screen'};flab();
 for(const x of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(x,flab);
 $('full').onclick=()=>{save.full=!isFull();keep();if(save.full)goFull(true);else{$('fnote').hidden=true;(document.exitFullscreen||document.webkitExitFullscreen).call(document)}};
-function go(){wake();if(save.full)goFull();paused=false;$('menu').hidden=true;bits=[];next();hud();keep()}
+function go(){wake();if(save.full)goFull();paused=false;$('menu').hidden=true;bits=[];/* paused after a ball: carry on from its result */if(!(stay&&stay==G&&(ph=='over'||ph=='mile')))next();stay=null;hud();keep()}
 $('levels').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;const f=x.id.slice(2);wake();if(f=='nets'){const tm=save.team,opp=rival(tm);G={nets:1,tm,opp,out:[twelfth(tm),twelfth(opp)],r:0,w:0,b:0};go();return}if(save.full)goFull();if(M)sure(x,save.hold?'Tap again to drop both matches':'Tap again to drop your current match',()=>newMatch(f));else newMatch(f)});
 $('resume').onclick=()=>G?go():flow();$('cont').onclick=()=>{if(M&&M.ch&&save.hold)return M.ph=='done'?leave():sure($('cont'),'Tap again to drop your '+(M.live?'live match':'challenge'),leave);G=null;flow()};
 $('board').onclick=proceed;
@@ -2110,11 +2110,18 @@ $('diff').onclick=()=>{const q=playing(),say=x=>{$('fnote').textContent=x;$('fno
  if(!q){save.diff=LEVELS[(LEVELS.indexOf(save.diff)+1)%LEVELS.length];$('diff').textContent=diffLab();keep();if(M&&M.ph!='done'&&!M.cup)say('This is for the nets and your next match. Your '+(M.ch?'challenge':M.live?'live match':FMT[M.f].n)+' stays on '+DIFFS[M.d].n+'.');else if(save.cup&&save.cup.won==null)say('This is for your other matches. Your tournament stays on '+DIFFS[save.cup.d].n+'.');return}
  if(locked())return say(q.cup?'Your tournament stays on '+DIFFS[q.d].n+' level, which was set when the draw was made.':'This '+(q.live?'live match':'challenge')+' stays on '+DIFFS[q.d].n+' level, so you and your friend get the same game.');
  const begun=q.inn.some(x=>x.b),back=()=>{if(G&&!G.nets)go();else menu()};panel('Change the level?',`This ${FMT[q.f].n} is on ${DIFFS[q.d].n} level. To change it, the match has to start again${begun?', and you will lose your score so far':''}.`,[['Keep playing on '+DIFFS[q.d].n,back],...DIFFS.map((x,i)=>[i,x.n]).filter(([i])=>i!=q.d&&LEVELS.includes(i)).map(([i,n])=>['Restart on '+n,()=>{save.diff=i;q.tm==null?newMatch(q.f):startMatch(q.f,q.tm,q.opp,{gd:q.gd||0,tod:q.tod||'day',...(q.f=='test'?{len:q.len||'full',wear:!!q.wear}:{})})},1])])};
-$('pause').onclick=()=>{if(!paused&&G&&G.view)return viewOnly(0);if(!paused){/* a ball already hit counts, so a challenge can't be replayed by pausing */if((inCh()||M&&M.live)&&shot)for(let i=0;i<2000&&['fly','hit','field','edge','head'].includes(ph);i++)step(.02);if((ph=='over'||ph=='mile'||ph=='card')&&end())return;settle();menu('Paused')}};
+/* the innings that was stopped, so it carries on from the same place */
+let stay=null;
+/* a ball that has been hit, missed or has reached the bat counts, so nobody gets out of a catch by stopping the game. It is played out at once. A ball still on its way is bowled again, the same one (same) */
+function playOut(){const on=()=>ph=='fly'?shot||t>=b.T:['hit','field','edge','head'].includes(ph);if(!G||G.nets||G.view||!on())return false;for(let i=0;i<2000&&on();i++)step(.02);return true}
+$('pause').onclick=()=>{if(paused)return;if(G&&G.view)return viewOnly(0);const counted=playOut();if((ph=='over'||ph=='mile'||ph=='card')&&end())return;settle();stay=G;keep();const said=counted?'That ball counted: '+[note,sub].filter(Boolean).map(x=>/[.!?]$/.test(x)?x:x+'.').join(' '):'';menu('Paused');if(said&&!MP){$('blurb').textContent=said;$('blurb').hidden=false}};
 const lab=()=>$('snd').textContent=save.sound?'Sound on':'Sound off';$('snd').onclick=()=>{save.sound=!save.sound;if(!save.sound)settle();wake();lab();keep()};lab();
 const crlab=()=>{$('crowd').textContent=save.crowd?'Crowd on':'Crowd off'};$('crowd').onclick=()=>{save.crowd=!save.crowd;if(!save.crowd)settle();crlab();keep();wake()};
 const fxlab=()=>$('fx').textContent=still?'Effects off':'Effects on: confetti and movement';$('fx').onclick=()=>{still=!still;save.fx=!still;document.documentElement.classList.toggle('still',still);if(still)bits=[];fxlab();keep()};fxlab();
-document.addEventListener('visibilitychange',()=>{if(document.hidden){settle(.05);crowdTick()}if(document.hidden&&!paused&&!(G&&G.view))$('pause').onclick()});
+const away=()=>{if(!paused&&!(G&&G.view))$('pause').onclick()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){settle(.05);crowdTick()}if(document.hidden)away()});
+/* closing or reloading the page */
+addEventListener('pagehide',()=>away());
 const ro=new ResizeObserver(size);ro.observe(cv);size();
 {const m=save.m;if(m&&FMT[m.f]&&DIFFS[m.d]&&Array.isArray(m.inn))M=m;if(!GROUNDS[save.gd])save.gd=0;/* lv: 1 once a choice saved before the levels moved along one has moved with them, so Hard stays Hard */if(!save.lv){save.lv=1;if(had)save.diff++}if(!LEVELS.includes(save.diff))save.diff=LEVELS[0];if(!TEAMS[save.team-OLD])save.team=OLD;if(save.vs!=-1&&!TEAMS[save.vs-OLD])save.vs=-1;delete save.comm;delete save.hand;crlab();if(!save.seed)save.seed=100+Math.floor(Math.random()*1e5);delete save.game;delete save.open;if(save.cup&&!(Array.isArray(save.cup.x)&&TEAMS[save.cup.tm-OLD]&&(save.cup.won!=null||cupMine(save.cup))))save.cup=null}
 /* the title screen: a bat sound as each word lands, then the crowd as the ball flies in. It goes by itself after a moment, or straight away with a tap.

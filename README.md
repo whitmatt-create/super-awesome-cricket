@@ -59,6 +59,10 @@ How to play shows when the game opens until **Don't show this again** is ticked 
 
 A voice says "over" when the scorecard comes up after an over (`sayOver`), as if over a radio, with a burst of static after it. There are three voices, two men and a woman. Two are picked at random for each match, one for each umpire, and they take alternate overs (`overVoice`, `M.ov`). They are short MP3s kept inside index.html in `OVER`, with their level. A small click plays for each bar as the other team's innings is played back (`click`, level in `CLICK`). Both follow the Sound setting.
 
+## Stopping during a ball
+
+Opening the menu, switching to another app, or closing or reloading the page can't undo a ball. Once it has been hit, missed or has reached the bat, it is played out at once and counts (`playOut`), and the menu says what happened. A ball that hasn't reached the bat, with no shot played, is bowled again on the way back. It is the same ball to the same field, because both come from numbers kept with the innings (`sd`, `same`). Nets are left out, as nothing counts there.
+
 ## Offline
 
 `sw.js` saves the game on the phone at the first visit, so it opens without a connection after that. When there is a connection the newest page is always used. If a sound or icon changes, or a file is added, update `FILES` and raise the number in `NAME`. Live matches need a connection.
