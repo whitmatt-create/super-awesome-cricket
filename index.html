@@ -459,19 +459,19 @@ const ORDER='bat bat bat bat all bat bowl bowl bowl bowl bowl'.split(' ');
 function simInn(M,bat,bowl){
  const T=M.f=='test',quick=T&&M.len=='quick',f0=quick?{...FMT.test,...TEST.fast}:FMT[M.f],gr=GROUNDS[M.gd||0]||GROUNDS[0],f={...f0,p:[f0.p[0],f0.p[1],f0.p[2]*gr.four,f0.p[3]*gr.six]},i=M.inn.length,before=T?usedBy(M,i):0,lim=limit(M,i),tg=target(M,i),ai=DIFFS[M.d].ai,gs=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.random());
  const form=Math.exp(gs()*.12)*ai,luck=Math.exp(gs()*.26)/ai,mean=f.p[0]+2*f.p[1]+4*f.p[2]+6*f.p[3],own=M.f=='test'&&i>1?M.inn[i-2].r:0,opp=i?M.f=='test'&&i>1?M.inn[i-1].r:M.inn[0].r:0;
- const [d1,d2,d3,d4]=TEST.decl[quick?'quick':'full'],decAt=d1+Math.random()*d2,leadAt=d3+Math.random()*d4;let r=0,w=0,b=0,dec=false;const o=[],at=[0,1],B={0:[0,0,0,0],1:[0,0,0,0]},F={},fow=[],used={};let bw=-1;
+ const [d1,d2,d3,d4]=TEST.decl[quick?'quick':'full'],decAt=d1+Math.random()*d2,leadAt=d3+Math.random()*d4;let r=0,w=0,b=0,dec=false;const o=[],at=[0,1],B={0:[0,0,0,0],1:[0,0,0,0]},F={},fow=[],used={},seq={},hats=[];let bw=-1;
  while(b<lim&&w<10&&!(tg&&r>=tg)){
   if(bowl&&b%6==0){bw=nextBowler(bowl,used,bw,f.o?f.o/5:0,b/6).i;used[bw]=(used[bw]||0)+1;F[bw]=F[bw]||[0,0,0]}
-  const k=at[0],me=SKILL[bat?bat[k].role:ORDER[k]],q=B[k],fig=F[bw]||[0,0,0];q[1]++;fig[0]++;let n=0;
+  const k=at[0],me=SKILL[bat?bat[k].role:ORDER[k]],q=B[k],fig=F[bw]||[0,0,0],was=w;q[1]++;fig[0]++;let n=0;
   let g=form*me.run;if(f.o){const u=b/lim;g*=AI.pace[M.f].find(q=>u<q[0])[1];g*=tg?Math.max(.8,Math.min(AI.cap,((tg-r)/(lim-b)/(mean*g))**AI.push)):AI.first}
   /* a Test. The pitch wears. Batting last it goes for the runs if they can be had in time, and otherwise blocks for a draw */
   let risk=1;if(T){const w=wearAt(M,before+b);if(w)risk*=1+w*(bowl&&bowl[bw].type=='spin'?.45:.2);if(tg){const need=(tg-r)/(lim-b)/(mean*g);if(need>1.7){g*=.5;risk*=.6}else if(need>1){const k=Math.min(1.35,need);g*=k;risk*=k**1.4}}}
   if(Math.random()<f.wk*risk*luck*(AI.wk+.02*w)*me.wk*(f.o?Math.max(.8,g/form/me.run)**1.3:1)){w++;fig[2]++;fow.push([r,k,b+1]);if(bowl)q[4]=simOut(bowl,bw);if(w<10){at[0]=w+1;B[w+1]=[0,0,0,0]}}
   else{let x=Math.random()/g;for(let k=3;k>=0;k--){if(x<f.p[k]){n=[1,2,4,6][k];break}x-=f.p[k]}r+=n;q[0]+=n;fig[1]+=n;if(n==4)q[2]++;if(n==6)q[3]++;if(n==1)at.reverse()}
-  b++;if(b%6==0)at.reverse();if(b%6==0||w>=10||tg&&r>=tg)o.push([r,w]);
+  b++;if(streak(seq,bw,w>was))hats.push([bw,Math.ceil(b/6)]);if(b%6==0)at.reverse();if(b%6==0||w>=10||tg&&r>=tg)o.push([r,w]);
   if(!f.o&&b%6==0&&w<10&&(i<2&&r>=decAt||i==2&&lim-b>=30&&own+r-opp>=Math.min(leadAt,Math.max(quick?130:200,(lim-b)/6*(quick?6:5))))){dec=true;break}
  }
- return {r,w,b,dec,ov:o,...(bowl?{card:{bat:B,bowl:F,fow}}:{})}}
+ return {r,w,b,dec,ov:o,...(bowl?{hats,card:{bat:B,bowl:F,fow}}:{})}}
 /* a way of getting out, written as a scorecard does. bw: the bowler's place */
 function simOut(team,bw){const b=team[bw].d,u=Math.random(),K=team.findIndex(x=>x.keep);if(u<.27)return 'b '+b;if(u<.31)return 'c & b '+b;if(u<.5&&K>=0)return 'c \u2020'+team[K].d+' b '+b;return 'c '+team[pick(team.map((x,i)=>i).filter(i=>i!=bw&&i!=K))].d+' b '+b}
 /* the bowling hand is next to the stumps over the wicket (way 1), and the far side of the body around it (way -1) */
@@ -514,8 +514,10 @@ const LIVE={away:120,told:24,overs:[5,10,20,'quick','full'],keep:[72e5,2592e6]};
 const isT=S=>typeof S.o=='string',liveName=o=>typeof o=='string'?(o=='quick'?'Quick':'Full')+' Test':o+' overs';
 const liveNew=(set,p)=>({g:Date.now(),o:set.o,wear:set.wear?1:0,d:set.d,gd:set.gd,tod:set.tod,p:p.map(x=>({n:x.n,tm:x.tm})),out:p.map(x=>twelfth(x.tm)),toss:Math.random()<.5?0:1,first:null,inn:(isT(set)?[0,1,2,3]:[0,1]).map(()=>({go:0,end:'',l:[]})),quit:null});
 /* a list of balls as an innings, in the shape the game keeps the one being played */
-function ballsToInn(l,who){const I={who,r:0,w:0,b:0,at:[0,1],bat:{},how:{},fow:[],fig:{},done:{},log:[]};
- for(const [c,bw,how] of l){if(I.b%6==0){I.log=[];I.done[bw]=(I.done[bw]||0)+1}const k=I.at[0],n=+c||0,q=I.bat[k]=I.bat[k]||[0,0,0,0],f=I.fig[bw]=I.fig[bw]||[0,0,0];q[0]+=n;q[1]++;q[2]+=n==4;q[3]+=n==6;f[0]++;f[1]+=n;I.log.push(c);
+/* wickets in consecutive balls for each bowler, which carry on into the bowler's next over. q: {place: how many}. Every third one makes a hat-trick */
+const streak=(q,bw,out)=>{q[bw]=out?(q[bw]||0)+1:0;return out&&q[bw]%3==0};
+function ballsToInn(l,who){const I={who,r:0,w:0,b:0,at:[0,1],bat:{},how:{},fow:[],fig:{},done:{},log:[],seq:{}};
+ for(const [c,bw,how] of l){if(I.b%6==0){I.log=[];I.done[bw]=(I.done[bw]||0)+1}const k=I.at[0],n=+c||0,q=I.bat[k]=I.bat[k]||[0,0,0,0],f=I.fig[bw]=I.fig[bw]||[0,0,0];q[0]+=n;q[1]++;q[2]+=n==4;q[3]+=n==6;f[0]++;f[1]+=n;I.hat=streak(I.seq,bw,c=='W');I.log.push(c);
   if(c=='W'){f[2]++;I.how[k]=how||'out';I.fow.push([I.r,k,I.b+1]);I.w++;I.at[0]=Math.max(...I.at)+1}else if(n%2)I.at.reverse();I.r+=n;I.b++;if(I.b%6==0)I.at.reverse()}
  return I}
 const liveSum=q=>({r:q.l.reduce((a,x)=>a+(+x[0]||0),0),w:q.l.filter(x=>x[0]=='W').length,b:q.l.length});
@@ -650,7 +652,7 @@ const crowdOn=()=>ac&&save.sound&&save.crowd&&!(G&&G.nets);
 /* everything goes through a limiter, so layers can stack up without distorting */
 let stand=null;const bus=()=>{if(!stand){stand=ac.createDynamicsCompressor();stand.threshold.value=-9;stand.ratio.value=8;stand.attack.value=.01;stand.release.value=.3;const v=ac.createGain();v.gain.value=.82;stand.connect(v);v.connect(ac.destination)}return stand};
 /* how excited the crowd should be right now, as [applause, cheering] from 0 to 1. It grows as a boundary or a catch becomes likely, before it happens */
-function mood(){if(ph=='mile')return t<2.2?[1,mile.m>=100?.9:.45]:[.3,.1];if(!res||!shot)return [0,0];const up=(a,z)=>ease(clamp((t-a)/Math.max(.2,z-a)));
+function mood(){if(ph=='mile')return t<2.2?[1,mile.hat||mile.m>=100?.9:.45]:[.3,.1];if(!res||!shot)return [0,0];const up=(a,z)=>ease(clamp((t-a)/Math.max(.2,z-a)));
  if(ph=='edge')return [0,.6*up(CUT,edgeEnd(res))];
  if(ph=='over'){if(t>1)return [0,0];if(res.out)return [.5,1];if(res.runs==6)return [.7,1];if(res.runs==4)return [1,.45];return res.block?[0,0]:[res.dive?.4:(res.runs||0)*.1,0]}
  if(ph!='hit'&&ph!='field'||res.block)return [0,0];
@@ -1191,12 +1193,21 @@ function keepPose(v){const {dive,x,h}=res.k,sh=(p,d)=>{const o={...p};for(const 
  return mixPose(sh(JOY[0],b0),sh(JOY[1],b0),still?0:Math.abs(Math.sin((a-land-up*1.25)*7)))}
 /* a batter reaches a milestone: bat raised to the crowd, and the helmet comes off for a hundred */
 let mile=null;
-function mileView(){bg2=bg2||reverse();const sd=mile.h;V={...REV,x:REV.x*sd,fk:REV.fk*sd};try{g.save();if(sd<0){g.translate(W,0);g.scale(-1,1)}g.drawImage(bg2,0,0,W,H);g.restore();
+function mileView(){if(mile.hat)return hatView();bg2=bg2||reverse();const sd=mile.h;V={...REV,x:REV.x*sd,fk:REV.fk*sd};try{g.save();if(sd<0){g.translate(W,0);g.scale(-1,1)}g.drawImage(bg2,0,0,W,H);g.restore();
  for(const f of field.filter(f=>f[1]<-11).sort((a,b)=>a[1]-b[1]))man([f[0],f[1]],FACING,as(bowlKit(),yours(field.indexOf(f)),ph=='mile'?0:4),1,1,YK,field.indexOf(f));
  const big=mile.m>=100,z=-.7,u=ease(clamp((t-.25)/.55)),w=still?0:Math.sin(t*5)*u,c=still?.5:Math.abs(Math.sin(t*9)),x=REV.x-REV.fk*(REV.o-z)/(H*REV.f);
  man([(x+.95)*sd,-3.2],{...FACING,roll:0,L:[-.04-.1*c,1.32,.36],R:[.04+.1*c,1.32,.36]},as(batKit(),G&&G.at?mine(G.at.find(k=>k!=mile.k)):null,1),1,1,YK-.5,G&&G.at?G.at[1]:1);
  const p=mixPose({...STAND,yaw:YK,roll:0,F:[-.13,0,.02],B:[.13,0,0],L:[-.3,.92,.16],R:[.3,.92,.12],bat:[-.12,-1,.12]},{...STAND,yaw:YK,roll:.06*w,F:[-.15,0,.04],B:[.15,0,0],L:[-.36+.05*w,1.9,.18],R:big?[.44+.03*w,1.84,.16]:[.3,.92,.12],bat:[-.16+.16*w,1,.12]},u);
  if(FIG.on){p.lid=big;p.free=1;p.nod=-.12}man([x*sd,z],p,{...as(batKit(),mine(mile.k),1),...(big?{bare:1}:{thin:1})},0,sd,YK,mile.k);FIG.flush();if(big&&!FIG.on){const q=P((x+p.R[0])*sd,p.R[1]+.12,z+p.R[2]),s=q[2];oval(g,q[0],q[1],s*.14,s*.125,batKit().cap);limb(g,[[q[0]-s*.13,q[1]+s*.06],[q[0]+s*.13,q[1]+s*.06]],s*.035,'#0b241c')}}finally{V=CAM}}
+/* a hat-trick: the bowler holds the ball up to the crowd, with the keeper and a fielder celebrating alongside */
+function hatView(){bg2=bg2||reverse();V=REV;try{g.drawImage(bg2,0,0,W,H);
+ const z=-.7,x=REV.x-REV.fk*(REV.o-z)/(H*REV.f),m=mile.arm=='R'?1:-1,u=ease(clamp((t-.2)/.45)),hop=(a,k=1)=>still?0:k*Math.abs(Math.sin(t*6+a))*u,up=(p,h)=>{const o={...p};for(const k of ['hip','chest','head','F','B','L','R'])o[k]=[p[k][0],p[k][1]+h,p[k][2]];return o};
+ for(const [j,dx,a,keep] of [[9,-.95,.9,1],[0,.95,2.1,0]])man([x+dx,-2.3],mixPose({...FACING,roll:0},mixPose(JOY[0],JOY[1],hop(a)),u),{...as(bowlKit(),yours(j),1),...(keep?{keep}:{})},1,1,YK-dx*.3,j);
+ if(FIG.on)FIG.flush();
+ const w=still?0:Math.sin(t*5)*u,p=up(mixPose({...STAND,yaw:YK,roll:0,F:[-.13,0,.02],B:[.13,0,0],L:[-.3,.92,.16],R:[.3,.92,.12]},{...STAND,yaw:YK,roll:.05*w,F:[-.17,0,.04],B:[.17,0,0],L:[-.42,1.12,.2],R:[.27+.05*w,2.08,.14]},u),hop(0,.09));
+ man([x,z],{...p,nod:-.12},{...as(bowlKit(),yours(10),1),bare:1},0,m,YK,mile.k+3);if(FIG.on)FIG.flush();
+ /* in the fingertips and a little oversized, so it can be seen on a phone */
+ const o=P(x+p.R[0]*m,p.R[1]+.13,z+p.R[2]+.05);sphere(o[0],o[1],o[2]*.062)}finally{V=CAM}}
 function reverseView(){bg2=bg2||reverse();V={...REV,x:REV.x*side,fk:REV.fk*side};try{g.save();if(side<0){g.translate(W,0);g.scale(-1,1)}g.drawImage(bg2,0,0,W,H);g.restore();const v=edgeTime(),p=edgeBall(v),kit={...as(bowlKit(),yours(9),edgeTime()>=FLY?res.dropped?2:1:3),keep:1};
  for(const f of field.filter(f=>f[1]<-11).sort((a,b)=>a[1]-b[1]))man([f[0],f[1]],FACING,as(bowlKit(),yours(field.indexOf(f)),ph=='mile'?0:4),1,1,YK,field.indexOf(f));
  const q=keepPose(v),ball=()=>{if(v<FLY){const n=[];for(let j=0;j<=8;j++){const e=edgeBall(Math.max(NICK*.5,v-.12+.015*j)),o=P(e.x,e.y,e.z);n.push(o)}for(let j=1;j<n.length;j++)limb(g,[n[j-1],n[j]],n[j][2]*.05*j/8,`rgba(255,255,255,${.5*j/8})`);drawBall(p)}};
@@ -1469,7 +1480,7 @@ function next(){react=null;if(G.nets){venue(0,0);$('board').hidden=true;return n
 function credit(runs){const k=G.at[0],a=(G.bat=G.bat||{})[k]||[0,0,0,0],m=Math.floor((a[0]+runs)/50)*50;if(m>a[0])G.mile={k,m,r:a[0]+runs,b:a[1]+1,h:side};G.bat[k]=[a[0]+runs,a[1]+1,(a[2]||0)+(runs==4),(a[3]||0)+(runs==6)]}
 const bats=k=>{const a=G.bat&&G.bat[k]||[0,0];return a[0]+' ('+a[1]+')'};
 const survives=()=>ours()[G.at[0]%11].d+' survives on '+bats(G.at[0]).split(' ')[0];
-function done(n,s,runs,out){react=out||runs>=4||res&&res.dropped||shot&&shot.r.head?{k:G.at[0],x:mine(G.at[0]),mood:out?2:runs>=4?1:4}:null;credit(runs);pair();{const F=G.fig=G.fig||{},a=F[G.bw.i]=F[G.bw.i]||[0,0,0];a[0]++;a[1]+=runs;if(out){a[2]++;(G.how=G.how||{})[G.at[0]]=howOut(n);(G.fow=G.fow||[]).push([G.r,G.at[0],G.b+1])}}if(G.view);else if(!out){settleIn(runs);heat(runs)}else for(const x of [G.eye,G.hot,G.row])if(x)delete x[G.at[0]];ph='over';frozen=t;t=0;note=n;sub=s;G.log=[...(G.log||[]),out?'W':''+runs].slice(-6);if(inCh())G.l=(G.l||'')+(out?'W':runs);if(M.live&&!G.view)liveBall(out?'W':''+runs,n,s);G.r+=runs;G.b++;if(runs>0&&res?.path&&!res.block){const e=res.path[res.end];G.h=[...(G.h||[]),[Math.round(e[0]*side),Math.round(e[1]),runs]].slice(-8)}if(out){G.w++;G.at[0]=Math.max(...G.at)+1}else if(runs%2)G.at.reverse();if(G.b%6==0)G.at.reverse();
+function done(n,s,runs,out){react=out||runs>=4||res&&res.dropped||shot&&shot.r.head?{k:G.at[0],x:mine(G.at[0]),mood:out?2:runs>=4?1:4}:null;credit(runs);pair();{const F=G.fig=G.fig||{},a=F[G.bw.i]=F[G.bw.i]||[0,0,0];a[0]++;a[1]+=runs;if(streak(G.seq=G.seq||{},G.bw.i,out))G.mile={hat:1,k:G.bw.i,arm:G.bw.arm};if(out){a[2]++;(G.how=G.how||{})[G.at[0]]=howOut(n);(G.fow=G.fow||[]).push([G.r,G.at[0],G.b+1])}}if(G.view);else if(!out){settleIn(runs);heat(runs)}else for(const x of [G.eye,G.hot,G.row])if(x)delete x[G.at[0]];ph='over';frozen=t;t=0;note=n;sub=s;G.log=[...(G.log||[]),out?'W':''+runs].slice(-6);if(inCh())G.l=(G.l||'')+(out?'W':runs);if(M.live&&!G.view)liveBall(out?'W':''+runs,n,s);G.r+=runs;G.b++;if(runs>0&&res?.path&&!res.block){const e=res.path[res.end];G.h=[...(G.h||[]),[Math.round(e[0]*side),Math.round(e[1]),runs]].slice(-8)}if(out){G.w++;G.at[0]=Math.max(...G.at)+1}else if(runs%2)G.at.reverse();if(G.b%6==0)G.at.reverse();
  const heard=out?cry('cheer',.95,.2):runs==4?res.roar||cry('four',1,.3):runs==6?res.roar||cry('cheer',1,.3):0;
  if(runs>=4){if(!heard){snd(900,1.3,.25,1);snd(runs==6?660:520,.4,.15)}if(!still)for(let i=0;i<46;i++)bits.push({x:W/2,y:H*.35,vx:rnd(-240,240)*(WIDE?W/700:1),vy:rnd(-380,-60)*UI,c:pick(['#ff6b4a','#ffd84d','#fff','#7fd3e6'])})}else if(out&&!heard)snd(150,.5,.3);
  hud();if(!G.view)keep()}
@@ -1507,7 +1518,7 @@ function statsPage(f='all',tm=M&&M.tm!=null&&!M.ch&&!M.live?M.tm:save.team){pane
  if(!B.length&&!W.length)out.push(el('p',f=='all'?'Finish an innings with '+(tm<0?'them':OPPS[tm])+' and the players will show up here.':'No finished innings in this format yet.'));
  else out.push(el('p',(B.length?plural(B.reduce((s,x)=>s+x[1][8],0),'four')+' and '+B.reduce((s,x)=>s+x[1][9],0)+(B.reduce((s,x)=>s+x[1][9],0)==1?' six':' sixes')+'. ':'')+'* means not out. Nets, challenges and live matches do not count.'));
  box.replaceChildren(...out)}
-function finish(){bookBat();G.card=cardOf(M,G);const top=Object.entries(G.bat||{}).sort((a,b)=>b[1][0]-a[1][0]||a[1][1]-b[1][1])[0];if(top&&!G.nets){const x=ours()[top[0]%11];G.top=[x.n+' '+x.s,bats(top[0])]}for(const k of ['brk','ses','h','at','bw','opp','done','log','fresh','eye','run','saw','bat','mile','sl','how','fow','fig','hot','row','lit','errs'])delete G[k];G=null;ph='idle';note='';res=null;M.ph=M.ch||result(M)?'done':'break';keep();flow();
+function finish(){bookBat();G.card=cardOf(M,G);const top=Object.entries(G.bat||{}).sort((a,b)=>b[1][0]-a[1][0]||a[1][1]-b[1][1])[0];if(top&&!G.nets){const x=ours()[top[0]%11];G.top=[x.n+' '+x.s,bats(top[0])]}for(const k of ['brk','ses','h','at','bw','opp','done','log','fresh','eye','run','saw','bat','mile','sl','how','fow','fig','hot','row','lit','errs','seq','hat'])delete G[k];G=null;ph='idle';note='';res=null;M.ph=M.ch||result(M)?'done':'break';keep();flow();
  /* the screen comes up by itself, so a late tap meant for the game must not press its buttons */
  $('acts').inert=true;setTimeout(()=>$('acts').inert=false,600)}
 function step(dt){for(const c of bits){c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy+=700*dt}bits=bits.filter(c=>c.y<H+20);if(paused||ph=='idle')return;t+=dt;if(shot)shot.age+=dt;if(ph=='field')follow(dt);if(G.view&&!viewStep())return;
@@ -1528,8 +1539,8 @@ function step(dt){for(const c of bits){c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy+=700*dt}bi
  else if(ph=='over'&&t>(res&&res.k?2:1.25)){if(G.mile)salute();else onward()}
  else if(ph=='mile'&&t>3.4)onward()}
 const onward=()=>{G.mile=null;if(G.view)return viewNext();if(G.nets||!end()&&G.b%6)next();else if(G)overCard()};
-function salute(){const m=G.mile,x=ours()[m.k%11];ph='mile';t=0;shot=res=null;bowled=false;mile=m;note=m.m==50?'Fifty!':m.m==100?'Hundred!':m.m+'!';sub=x.n+' '+x.s+', '+m.r+' from '+m.b+(m.b==1?' ball':' balls');
- if(!cry(m.m>=100?'cheer':'four',1,.35))snd(660,.5,.15);if(!still)for(let i=0;i<(m.m>=100?90:46);i++)bits.push({x:rnd(0,W),y:rnd(-H*.25,H*.1),vx:rnd(-50,50),vy:rnd(-60,60),c:pick(['#ff6b4a','#ffd84d','#fff','#7fd3e6'])})}
+function salute(){const m=G.mile,x=(m.hat?theirs():ours())[m.k%11],big=m.hat||m.m>=100;ph='mile';t=0;shot=res=null;bowled=false;mile=m;if(m.hat){note='Hat-trick!';sub=x.n+' '+x.s+', three wickets in three balls'}else{note=m.m==50?'Fifty!':m.m==100?'Hundred!':m.m+'!';sub=x.n+' '+x.s+', '+m.r+' from '+m.b+(m.b==1?' ball':' balls')}
+ if(!cry(big?'cheer':'four',1,.35))snd(660,.5,.15);if(!still)for(let i=0;i<(big?90:46);i++)bits.push({x:rnd(0,W),y:rnd(-H*.25,H*.1),vx:rnd(-50,50),vy:rnd(-60,60),c:pick(['#ff6b4a','#ffd84d','#fff','#7fd3e6'])})}
 /* typical gap between frames over the last second and a half of play */
 let beat=[],was=0;function pace(n){const d=n-was;was=n;if(paused||document.hidden||d>200){beat=[];return}beat.push(d);if(beat.length>=90){FIG.slow(beat.sort((a,b)=>a-b)[45]);beat=[]}}
 let last=0;function loop(n){const dt=Math.min(.04,(n-last)/1000||0);last=n;try{step(dt);draw()}catch(e){/* what the other phone sent couldn't be drawn: go back to the commentary */if(!(G&&G.view))throw e;V=CAM;MP.see=0;liveFlow()}pace(n);crowdTick();requestAnimationFrame(loop)}
@@ -1812,7 +1823,7 @@ const told=x=>x[3]+(/[!.?]$/.test(x[3])||!x[4]?'':'.')+(x[4]?' '+x[4]:'');
 function watchLive(i,shut,acts){const S=MP.S,N=mateName(),q=S.inn[i],I=ballsToInn(q.l,'ai'),us=ours(),them=theirs(),test=isT(S),tg=target(M,i),left=test?0:S.o*6-I.b,rest=test&&I.b?breakAt(M,usedBy(M,i)+I.b):null,last=q.l[q.l.length-1],at=b=>Math.floor(b/6)+'.'+(b%6+1);
  panel(q.go?N+' is batting':N+' bats next',(test?(rest?`${rest.name[0].toUpperCase()+rest.name.slice(1)}, day ${rest.day}. `:'')+liveTest(i,tg):i&&!I.b?`You made ${tg-1}. They need ${tg} to win.`:'')+(q.go?'':' Waiting for them to start.')+(MP.see?' The picture will come up at the next ball.':'')+shut,acts);const now=el('div',null,'now'),out=[now];
  now.append(el('b',I.r+'/'+I.w),el('span',`Over ${overs(I.b)}`+(test?I.b?`. Run rate ${(I.r*6/I.b).toFixed(1)}`:'':` of ${S.o}`+(tg?`. Need ${tg-I.r} from ${plural(left,'ball')}`:I.b?`. Run rate ${(I.r*6/I.b).toFixed(1)}`:''))));
- if(q.go||I.b){const balls=el('div',null,'balls');for(const c of I.log)balls.append(el('i',c,c=='W'?'w':c=='4'||c=='6'?'b':''));out.push(balls,el('p',last?told(last):'The bowler is on the way in.','last'));
+ if(q.go||I.b){const balls=el('div',null,'balls');for(const c of I.log)balls.append(el('i',c,c=='W'?'w':c=='4'||c=='6'?'b':''));out.push(balls,el('p',last?(I.hat?'Hat-trick for '+us[last[1]].d+'! ':'')+told(last):'The bowler is on the way in.','last'));
   const t=el('table'),h=el('thead'),b=el('tbody');h.append(cardRow(['Batter','R','B','4s','6s','SR'],'',1));b.append(...[...I.at].filter(k=>k<11).sort((a,b)=>a-b).map(k=>{const a=I.bat[k]||[0,0,0,0];return cardRow([them[k].d+(k==I.at[0]?' *':''),...a,rate(a[0],a[1])],k==I.at[0]?'in':'')}));t.append(h,b);out.push(t);
   if(last){const f=I.fig[last[1]],t=el('table'),h=el('thead'),b=el('tbody');h.append(cardRow(BOWLS,'',1));b.append(figures(us[last[1]].d,f));t.append(h,b);out.push(t);
    const feed=el('div',null,'feed');q.l.map((x,j)=>[x,j]).slice(-18).reverse().forEach(([x,j])=>{const d=el('div');d.append(el('b',at(j)),el('span',us[x[1]].d+': '+told(x)+(x[0]=='W'&&x[2]?' ('+x[2]+')':'')));feed.append(d)});out.push(feed)}}
@@ -1922,8 +1933,8 @@ function nextInn(){const i=M.inn.length;if(whoBats(M,i)=='you'){M.inn.push({who:
 let tick=0;function watch(s,tg){clearInterval(tick);const I=M.inn[M.inn.length-1],intro=tg?`They need ${tg} to win.`:'',stop=()=>{clearInterval(tick);flow()};let on=false;panel(OPPS[M.opp]+' batting',intro,[['Carry on',()=>{if(!on)return stop();$('act0').hidden=true;$('blurb').textContent=intro;$('blurb').hidden=!intro;on=false;run()}],['Skip to the end',stop,1]]);$('act0').hidden=true;hud();$('sim').hidden=false;
  const n=s.ov.length,g=Math.ceil(n/50),bars=[];for(let i=0;i<n;i+=g){const e=s.ov[Math.min(n,i+g)-1],q=i?s.ov[i-1]:[0,0];bars.push([e[0]-q[0],e[1]>q[1]])}
  const top=Math.max(1,...bars.map(x=>x[0]));$('bars').innerHTML=bars.map(x=>`<i class="${x[1]?'w':''}" style="height:${Math.round(x[0]/top*100)}%;visibility:hidden"></i>`).join('');
- let at=0,seen=[0,0];const by=Math.max(1,n/60),el=$('bars').children,u0=M.f=='test'?usedBy(M,M.inn.length-1):0,stops=M.f=='test'?s.ov.map((x,i)=>i+1).filter(k=>k<n&&breakAt(M,u0+k*6)):[];
- const run=()=>{tick=setInterval(()=>{const rest=stops.find(k=>k>at);at=Math.min(n,at+by,rest||n);const k=Math.max(1,Math.floor(at)),e=s.ov[k-1];$('simr').textContent=e[0]+'/'+e[1];$('simo').textContent='Over '+(k==n?overs(s.b):k)+'. Orange bars have a wicket.';let up=0;for(let j=0;j<el.length&&j*g<k;j++)if(el[j].style.visibility){el[j].style.visibility='';up=1}if(up)click(CLICK.bar);
+ const hats=s.hats||[];let at=0,seen=[0,0];const by=Math.max(1,n/60),el=$('bars').children,u0=M.f=='test'?usedBy(M,M.inn.length-1):0,stops=M.f=='test'?s.ov.map((x,i)=>i+1).filter(k=>k<n&&breakAt(M,u0+k*6)):[];
+ const run=()=>{tick=setInterval(()=>{const rest=stops.find(k=>k>at);at=Math.min(n,at+by,rest||n);const k=Math.max(1,Math.floor(at)),e=s.ov[k-1];$('simr').textContent=e[0]+'/'+e[1];$('simo').textContent='Over '+(k==n?overs(s.b):k)+'. Orange bars have a wicket.'+hats.filter(h=>h[1]<=k).map(h=>' Hat-trick for '+ours()[h[0]].d+' in over '+h[1]+'!').join('');let up=0;for(let j=0;j<el.length&&j*g<k;j++)if(el[j].style.visibility){el[j].style.visibility='';up=1}if(up)click(CLICK.bar);
   if(at==rest){clearInterval(tick);const q=breakAt(M,u0+k*6);on=true;$('blurb').textContent=`${q.name[0].toUpperCase()+q.name.slice(1)}. Day ${q.day}, end of session ${q.s}. They made ${e[0]-seen[0]} for ${e[1]-seen[1]} in the session.`;$('blurb').hidden=false;$('act0').hidden=false;seen=e}
   if(at>=n){clearInterval(tick);$('act0').textContent='See the scorecard';$('act0').hidden=false;$('act1').hidden=true}},70)};run()}
 const isFull=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
