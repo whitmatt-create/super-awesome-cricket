@@ -917,13 +917,13 @@ function flat(o,p,c,simple,flip=1){ /* flip -1 mirrors the whole figure: a left-
  const q=[sl,sr,pr,pl].map(v=>P(...v)),w=q[0][2]*.17;g.fillStyle=g.strokeStyle=c.shirt;g.lineWidth=w;g.lineJoin='round';g.beginPath();q.forEach((v,i)=>i?g.lineTo(v[0],v[1]):g.moveTo(v[0],v[1]));g.closePath();g.fill();g.stroke();
  limb(g,[P(...pl),P(...pr)],q[2][2]*.17,c.leg);
  bone(ch,hd,.055,.055,c.skind);bone(ch,mix3(ch,hd,.42),.12,.075,c.shirt);
- const h=P(...hd),s=h[2],tail=()=>{if(c.fem&&c.cut!='short'&&c.cut!='quiff'){const k=-f[0]*V.s;limb(g,[[h[0]+s*.08*k,h[1]+s*.03],[h[0]+s*.13*k,h[1]+s*.12],[h[0]+s*.1*k,h[1]+s*.24]],s*.055,c.hair||'#3a2417')}};if(f[2]*V.s<=0)tail();
+ const h=P(...hd),s=h[2],tail=()=>{if(c.fem&&f[2]*V.s>-.5&&c.cut!='short'&&c.cut!='quiff'){const k=-f[0]*V.s;limb(g,[[h[0]+s*.08*k,h[1]+s*.03],[h[0]+s*.13*k,h[1]+s*.12],[h[0]+s*.1*k,h[1]+s*.24]],s*.055,c.hair||'#3a2417')}};
  const facing=f[2]*V.s<-.7,eyes=()=>{for(const x of [-.035,.035])oval(g,h[0]+s*x,h[1]+s*.012,s*.012,s*.014,'#2a1a10')};
  if(c.bare){oval(g,h[0],h[1]-s*.03,s*.108,s*.115,'#3a2417');oval(g,h[0],h[1]+s*.02,s*.09,s*.1,c.skin);eyes();if(c.pads)limb(g,[[h[0]-s*.03,h[1]+s*.06],[h[0],h[1]+s*.072],[h[0]+s*.03,h[1]+s*.06]],s*.012,'#7a3b2a')}
  else if(c.pads&&facing){oval(g,h[0],h[1]-s*.02,s*.128,s*.13,c.cap);oval(g,h[0],h[1]+s*.035,s*.084,s*.085,c.skin);eyes();limb(g,[[h[0]-s*.105,h[1]-s*.03],[h[0]+s*.105,h[1]-s*.03]],s*.032,'#0b241c');for(const y of [.055,.09])limb(g,[[h[0]-s*.08,h[1]+s*y],[h[0]+s*.08,h[1]+s*y]],s*.011,'#c9d4cf')}
  else if(c.pads){oval(g,h[0],h[1]+s*.02,s*.1,s*.12,c.skin);oval(g,h[0]-s*.01,h[1]-s*.025,s*.128,s*.125,c.cap);const k=f[0]*V.s;limb(g,[[h[0]+s*.04*k,h[1]+s*.01],[h[0]+s*.19*k,h[1]+s*.02]],s*.035,'#0b241c');if(Math.abs(k)>.3)for(const y of [.05,.085,.12])limb(g,[[h[0]+s*.07*Math.sign(k),h[1]+s*y],[h[0]+s*.155*k,h[1]+s*y]],s*.013,'#c9d4cf');oval(g,h[0]-s*.045,h[1]-s*.07,s*.035,s*.026,'#3f7a67')}
  else{oval(g,h[0],h[1],s*.095,s*.12,c.skin);g.fillStyle=c.cap;g.beginPath();g.ellipse(h[0],h[1]-s*.035,s*.1,s*.09,0,Math.PI,TAU);g.fill();if(f[2]*V.s<0)limb(g,[[h[0]-s*.075,h[1]-s*.03],[h[0]+s*.075,h[1]-s*.03]],s*.03,c.peak||c.shade);if(!simple&&s>24){for(const x of [-.035,.035])oval(g,h[0]+s*x,h[1]+s*.012,s*.012,s*.014,'#2a1a10')}}
- if(f[2]*V.s>0)tail();
+ tail();
  if(front){arm(second[0],second[1],c.shirt,c.skin);bat();gloves()}else{arm(second[0],second[1],c.shirt,c.skin);if(c.pads)gloves()}
 }
 /* ---------- the same people as lit 3D bodies, drawn with WebGL2. The flat figures above are the backup ----------
@@ -1583,7 +1583,7 @@ function career(f,tm){const from=(tm<0?save.stats:(save.careers||{})[tm])||{},o=
  for(const k in s.bowl||{}){const a=s.bowl[k],q=o.bowl[k];if(!q){o.bowl[k]=[...a];continue}for(let i=0;i<4;i++)q[i]+=a[i];if(a[4]>q[4]||a[4]==q[4]&&a[5]<q[5]){q[4]=a[4];q[5]=a[5]}}}return o}
 function statsPage(f='all',tm=M&&M.tm!=null&&!M.ch&&!M.live?M.tm:save.team){panel('Player stats','',[['Back',()=>menu()]]);const c=career(f,tm),us=tm<0?squad(save.seed):squad(tm),el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e},box=$('stats');box.hidden=false;
  const tabs=el('div');tabs.id='fmts';for(const [k,n] of [['all','All'],['t20','T20'],['odi','50 over'],['test','Test']]){const x=el('button',n);x.setAttribute('aria-pressed',k==f);x.onclick=()=>statsPage(k,tm);tabs.append(x)}
- const sel=el('select');sel.setAttribute('aria-label','Team');for(const [t,l] of [["Men's",[...league(OLD),...(save.stats?[-1]:[])]],["Women's",league(OLD+SIDES)]]){const q=el('optgroup');q.label=t;for(const v of l){const o=el('option',v<0?'Original team':OPPS[v]);o.value=v;o.selected=v==tm;q.append(o)}sel.append(q)}sel.onchange=()=>statsPage(f,+sel.value);
+ const sel=el('select');sel.setAttribute('aria-label','Team');for(const [t,l] of [["Men's",[...league(OLD),...(save.stats?[-1]:[])]],["Women's",league(OLD+SIDES)]]){const q=el('optgroup');q.label=t;for(const v of l){const o=el('option',v<0?'Original team':OPPS[v]+(isW(v)?' women':''));o.value=v;o.selected=v==tm;q.append(o)}sel.append(q)}sel.onchange=()=>statsPage(f,+sel.value);
  const table=(head,list)=>{const e=el('table'),h=el('thead'),b=el('tbody'),line=(q,t)=>{const l=el('tr');q.forEach((v,i)=>l.append(el(t||(i?'td':'th'),v)));return l};h.append(line(head,'th'));b.append(...list.map(q=>line(q)));e.append(h,b);return e},per=(a,b,d=1)=>b?(a/b).toFixed(d):'-',nm=k=>us[k].d;
  const B=Object.entries(c.bat).sort((a,b)=>b[1][2]-a[1][2]||a[0]-b[0]),W=Object.entries(c.bowl).sort((a,b)=>b[1][3]-a[1][3]||a[1][2]-b[1][2]),out=[sel,tabs];
  if(B.length)out.push(table(['Batting','Inn','Runs','Best','Avg','SR','50/100'],B.map(([k,a])=>[nm(k),a[0],a[2],a[4]+(a[5]?'*':''),per(a[2],a[0]-a[1]),per(100*a[2],a[3],0),a[6]+'/'+a[7]])));
