@@ -287,10 +287,12 @@ function chances(path,end,land,all){const o=[];
    if(t>=(bo?BOWLER.ready+.2:.5)&&y<1.9&&g<=DIVE.reach&&(!best||g<best.gap))best={i,f,air,gap:Math.max(.01,g)}}
   if(up||best)o.push(up||best)}});
  return o.sort((a,b)=>a.i-b.i||a.f-b.f)}
+/* after a block that nobody runs on there is no hurry, so the bowler, keeper and close fielders jog in. pace: metres a second. ready: seconds until the bowler sets off */
+const JOG={pace:4.5,ready:.7},jog=r=>r.block&&!r.runs;
 /* who fields the ball, when he has it (tf), when he throws (tp), when the throw arrives (tt) and at which end. Keeper is second last in all, bowler last */
 function gather(r){
- const p=r.path[r.end],n=r.all.length,dv=r.dives||[],need=j=>{const c=dv.find(x=>x.f==j),a=c?diveSpot(r,c):r.all[j],D=Math.hypot(a[0]-p[0],a[1]-p[1]);return (c?c.i*.04+DIVE.down:j==n-1?BOWLER.ready:.35)+Math.max(0,D-1)/5.6};r.tf=r.end*.04;
- if(r.who<0){r.who=r.all.map((f,j)=>j).sort((a,b)=>need(a)-need(b))[0];const w=need(r.who);r.tf=Math.max(r.tf,r.block?Math.min(w,1.2):w)}
+ const p=r.path[r.end],n=r.all.length,dv=r.dives||[],J=jog(r),need=j=>{const c=dv.find(x=>x.f==j),a=c?diveSpot(r,c):r.all[j],D=Math.hypot(a[0]-p[0],a[1]-p[1]);return (c?c.i*.04+DIVE.down:j==n-1?J?JOG.ready:BOWLER.ready:.35)+(J?D/JOG.pace:Math.max(0,D-1)/5.6)};r.tf=r.end*.04;
+ if(r.who<0){r.who=r.all.map((f,j)=>j).sort((a,b)=>need(a)-need(b))[0];r.tf=Math.max(r.tf,need(r.who))}
  r.far=r.who==n-2||dv.some(c=>c.f==n-2)||(r.who!=n-1&&Math.hypot(p[0],p[1]-20)<Math.hypot(p[0],p[1]));r.to=[0,r.far?20:0];
  r.tp=r.tf+(r.dropped?.9:.25)+(r.dive?.65:0);r.tt=r.tp+Math.max(.18,Math.hypot(p[0]-r.to[0],p[1]-r.to[1])/30);
  if(r.runs==null)r.runs=Math.min(3,Math.floor(r.tt/RUN));
@@ -313,9 +315,9 @@ function fieldPos(r,j,v){
  const c=(r.dives||[]).find(q=>q.f==j);if(c&&(j!=r.who||c.miss||r.dive)){const S=diveSpot(r,c),L=Math.hypot(S[0]-x,S[1]-z)||1,t=c.i*.04,k=Math.max(0,1-1.6/L),t0=Math.min(.35,t*.3),a=t-.26;
   if(v<a)return to(S,k*Math.max(0,Math.min(1,(v-t0)/Math.max(.05,a-t0))));if(v<t)return to(S,k+(1-k)*(v-a)/.26);
   const up=t+DIVE.down;if(j==r.who&&c.miss&&v>up){const w=Math.min(1,(v-up)/Math.max(.05,r.tf-up));return [S[0]+(e[0]-S[0])*w,S[1]+(e[1]-S[1])*w]}return S}
- if(j==r.who){const d=bo?Math.min(BOWLER.ready,r.tf*.6):Math.min(.35,r.tf*.3);return to(e,Math.max(0,Math.min(1,(v-d)/Math.max(.05,r.tf-d))))}
+ if(j==r.who){const d=bo?Math.min(jog(r)?JOG.ready:BOWLER.ready,r.tf*.6):Math.min(.35,r.tf*.3);return to(e,Math.max(0,Math.min(1,(v-d)/Math.max(.05,r.tf-d))))}
  if(r.to&&j==(r.far?n-1:n-2))return to(r.far?[.6,21]:[0,-1.2],bo?Math.max(0,Math.min(1,(v-BOWLER.ready)/Math.max(.6,r.tp-BOWLER.ready))):Math.min(1,v/Math.max(.6,r.tp)));
- if((r.ch=r.ch||chase(r,3)).includes(j))return to(e,Math.min(Math.max(0,D-2.5),6*Math.max(0,v-.35))/D);
+ if((r.ch=r.ch||chase(r,3)).includes(j))return to(e,Math.min(Math.max(0,D-2.5),(jog(r)?JOG.pace:6)*Math.max(0,v-.35))/D);
  return to(e,Math.min(D*.25,1.6*Math.max(0,v-.5))/D)}
 /* the path has a point every .04 s, which is only 25 a second. This gives the place in between, so the ball moves on every frame */
 function along(r,v){const i=Math.max(0,Math.min(r.end,v/.04)),j=Math.floor(i),a=r.path[j],b=r.path[Math.min(r.end,j+1)],u=i-j;return a.map((q,k)=>q+(b[k]-q)*u)}
