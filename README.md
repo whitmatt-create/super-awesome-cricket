@@ -14,7 +14,7 @@ Tap to block. A block rarely scores but is the safest way to keep your wicket.
 
 Tapping to a short ball ducks under it instead (`ducks`, with the pose in `DUCK` and its timing in `DIP`). It is always safe and never scores. A short ball that keeps low on a worn pitch is still blocked with the bat. Old challenge links block as they always did.
 
-Do nothing to leave the ball. Once it is too late to play a shot, the batter lifts the bat out of the way (`LEFT`, timed by `LEAVE`). He steps inside a ball that is close to him. He is bowled if it was hitting the stumps. A leave or a duck counts towards getting your eye in just as a block does.
+Do nothing to leave the ball. Once it is too late to play a shot, the batter lifts the bat out of the way (`LEFT`, timed by `LEAVE`), and steps inside a ball that is close to him. He is bowled if it was hitting the stumps. A leave or a duck counts towards getting your eye in just as a block does.
 
 Each batter gets their eye in by spending time at the crease. Every ball survived counts, including blocks, leaves and singles, and well timed shots, fours and sixes add extra. The bar at the top left shows how set they are, and the batter's name changes colour there and in the score (`SETTLED`):
 
@@ -127,6 +127,10 @@ So does a bowler who takes a hat-trick, three wickets in three balls (`streak`).
 ## Players
 
 Players are lit 3D bodies built from their pose each frame and drawn with WebGL2, with no libraries (`FIG` in `index.html`). Phones without WebGL2, or where it runs too slowly, get the older flat figures (`flat`).
+
+Building the bodies is the slow part, so whatever never bends (a head, a bat) and anyone standing still is worked out once, kept, and then only moved into place (`rigid`, and `FIG.still` for the poses). Add anything new that changes a head's look to `looks`, or players will share it by mistake.
+
+A shot runs through three poses from `shotPoses`: contact, then two of follow through. `swingPose` starts it from however he is standing. The bat always reaches the ball on time, and the feet and body follow within the times in `SWING`, so a very late swipe doesn't make him jump. He leans after a wide ball (`stretch`, `REACH`). Nothing moves before a swipe except the backlift, which is the same for every ball. Directions are blended with `turn3`, so the bat swings round, and `LOWER` brings it down in front of him and clear of his helmet.
 
 The look is slightly cartoony: bigger heads, hands and shoes, flat shading and a dark outline. The sizes are in `TOON`.
 
