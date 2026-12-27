@@ -161,13 +161,18 @@ const TEAMS=[
 {n:'Whiney Blues',c:['#1f49c9','#163591','#7fc8f8','#163591'],p:'Grant Grizzle,Stan Whinge,Moe Sulkington|L,Eddie Grumbler,Harvey Moanahan|s,Trent Sooky|k,Bruce Bleater|f,Clive Sniffle|w,Frank Tantrum|f,Kev Huffington|Lsa,Gary Pouter|f,Noel Mopeworth|w'},
 {n:'Potty Beach',c:['#18b5b0','#0e7c86','#ffd93b','#ffd93b'],p:'Sandy Duneworth,Cliff Rockpool|L,Finn Seagull,Marlon Driftwood,Kai Lifeguard|s,Murray Towel|k,Dusty Eskyman|f,Wade Shallows|w,Bodhi Rashie|f,Chip Sunscreen|s,Reef Boardshort|f,Barney Shorebreak|Lwa'},
 {n:'The Combs',c:['#f47b20','#1c2b52','#1c2b52','#1c2b52'],p:'Barry Fringe,Harry Mullet|L,Curly Cowlick,Russ Dandruff,Rod Perm|s,Dan Sideburns|k,Shaun Clippers|f,Perry Pompadour|w,Ringo Ringlet|f,Mo Hawkins|Lsa,Bob Quiff|f,Lou Curlington|w'}];
+/* the women's teams: the same eight again, in the same order, with these first names in front of the same surnames. They follow the men's in TEAMS, so a women's team is known by a number SIDES higher, and has its own squad, career numbers and trophies */
+const SIDES=TEAMS.length,WOMEN=['Matilda Priya Gabriella Daniela Jade Niamh Francesca Mia Thandi Zoe Bronte Aaliyah','Ruby Isla Anjali Thuy Valentina Nina Jedda Soraya Hana Chloe Destiny Wen','Amara Phoebe Leilani Lucia Yasmin Kiri Ciara Billie Ingrid Mei Fatima Rosie','Stella Kavya Luna Olympia Freya Isabella Rania Linh Greta Olivia Uma Ebony','Harriet Xin Beatrice Sunita Thea Imogen Aroha Noor Poppy Eleni Charlotte Yuki','Georgia Lakshmi Simone Adut Maeve Suki Bianca Shanti Tahlia Halima Paige Marlee','Sienna Coral Talia Marina Kirra Tamsin Dimitra Aisha Moana Summer Indi Bridie','Frankie Hayley Carmen Deepa Paloma Sadie Shani Penelope Rina Monique Quynh Lauren'];
+TEAMS.push(...WOMEN.map((w,i)=>({...TEAMS[i],p:TEAMS[i].p.split(',').map((m,j)=>w.split(' ')[j]+m.slice(m.indexOf(' '))).join()})));
 /* how good each kind of player is with the bat. ease: how wide the timing window is. eye: how fast he gets his eye in. run and wk: the same idea for the computer's batters, as scoring rate and chance of getting out.
  Keepers count as batters. Anyone who bowls is an all-rounder in the top six of the squad and a bowler below that */
 const SKILL={bat:{ease:1.11,eye:1.3,run:1.05,wk:.8},all:{ease:1,eye:1,run:1,wk:1},bowl:{ease:.94,eye:.75,run:.85,wk:1.45}};
 /* a team is known by its place in OPPS. The first six are the teams from before there was a choice, kept so that old matches and challenges can be finished */
 const OLD=6,OPPS=['Paddock XI','Harbour Gulls','Tin Roof CC','Red Dust Rovers','Night Watchmen','The Thunderbolts',...TEAMS.map(x=>x.n)];
-/* any team but this one */
-const rival=tm=>{const i=OLD+Math.floor(Math.random()*(TEAMS.length-1));return i>=tm?i+1:i};
+/* women's team or not, the eight teams that play against tm, and the team with tm's name that plays against another one */
+const isW=tm=>tm>=OLD+SIDES,league=tm=>TEAMS.map((x,i)=>i+OLD).filter(i=>isW(i)==isW(tm)),like=(tm,to)=>OLD+(tm-OLD)%SIDES+(isW(to)?SIDES:0);
+/* any team tm can play */
+const rival=tm=>pick(league(tm).filter(i=>i!=tm));
 /* the place in the squad of the player who misses out. Never the keeper */
 const twelfth=tm=>{const q=squad(tm);return pick(q.map((x,i)=>i).filter(i=>!q[i].keep))};
 /* p: chance per ball of 1, 2, 4 and 6 in a simulated innings. wk: chance of a wicket. ease: bowling is tighter in longer formats, so your timing window shrinks. */
@@ -433,7 +438,7 @@ function result(M){
 /* where and when each round is played: three group matches, the semi-finals and the final. gd is the place in GROUNDS */
 const CUP_AT=[{gd:3,tod:'day'},{gd:2,tod:'night'},{gd:0,tod:'day'},{gd:2,tod:'night'},{gd:1,tod:'night'}];
 const ROUNDS=[[[0,1],[2,3]],[[0,2],[3,1]],[[3,0],[1,2]]];
-const newCup=(tm,d)=>{const q=TEAMS.map((x,i)=>i+OLD).filter(i=>i!=tm);for(let i=q.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[q[i],q[j]]=[q[j],q[i]]}
+const newCup=(tm,d)=>{const q=league(tm).filter(i=>i!=tm);for(let i=q.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[q[i],q[j]]=[q[j],q[i]]}
  const g=[[tm,...q.slice(0,3)],q.slice(3)];return {tm,d,g,x:ROUNDS.flatMap((R,r)=>g.flatMap(T=>R.map(([a,b])=>({k:'g',r,a:T[a],b:T[b]}))))}};
 /* a group in order: points, then net run rate, then runs scored. A side that is all out counts as having used all its overs */
 function table(cup,g){const all=FMT.t20.o*6;return cup.g[g].map(t=>{const q={t,p:0,w:0,l:0,n:0,pts:0,f:0,fb:0,o:0,ob:0};for(const m of cup.x)if(m.k=='g'&&m.s&&(m.a==t||m.b==t)){const i=m.a==t?0:1,[r,w,b]=m.s[i],[r2,w2,b2]=m.s[1-i];q.p++;if(m.w==null){q.n++;q.pts++}else if(m.w==t){q.w++;q.pts+=2}else q.l++;q.f+=r;q.fb+=w>9?all:b;q.o+=r2;q.ob+=w2>9?all:b2}
@@ -484,7 +489,7 @@ const SQUADS={};
 const short=q=>{q.forEach((x,i)=>x.role=!x.type?'bat':i<6?'all':'bowl');for(const x of q)x.d=(q.filter(y=>y.s==x.s).length>1?x.n[0]+' ':'')+x.s;return q};
 const XIS={},eleven=(tm,out)=>XIS[tm+'-'+out]=XIS[tm+'-'+out]||squad(tm).filter((x,i)=>i!=out);
 function squad(seed){if(SQUADS[seed])return SQUADS[seed];const T=TEAMS[seed-OLD];
- if(T)return SQUADS[seed]=short(T.p.split(',').map(v=>{const [m,k='']=v.split('|'),i=m.indexOf(' '),has=c=>k.includes(c);return {n:m.slice(0,i),s:m.slice(i+1),h:has('L')?'L':'R',arm:has('a')?'L':'R',type:has('f')?'fast':has('w')?'swing':has('s')?'spin':null,keep:has('k')}}));
+ if(T)return SQUADS[seed]=short(T.p.split(',').map(v=>{const [m,k='']=v.split('|'),i=m.indexOf(' '),has=c=>k.includes(c);return {n:m.slice(0,i),s:m.slice(i+1),h:has('L')?'L':'R',arm:has('a')?'L':'R',type:has('f')?'fast':has('w')?'swing':has('s')?'spin':null,keep:has('k'),fem:isW(seed)}}));
  let n=(seed*7919+101)%2147483646+1;const rand=()=>(n=n*16807%2147483647)/2147483647,mixUp=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rand()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};for(let i=0;i<9;i++)rand();
  const f=mixUp(FIRST),l=mixUp(LAST),t=['spin','swing','fast','spin','fast','fast'];const q=l.slice(0,11).map((s,i)=>({n:f[i],s,h:rand()<.35?'L':'R',arm:rand()<.33?'L':'R',type:i>4?t[i-5]:null}));
  if(!q.slice(0,4).some(x=>x.h=='L'))q[1].h='L';if(!q.slice(5).some(x=>x.arm=='L'))q[8].arm='L';q[4].keep=true;return SQUADS[seed]=short(q)}
@@ -535,7 +540,7 @@ function liveMerge(S,T,me){if(!S||T.g>S.g&&me==1)return T;if(T.g!=S.g)return S;c
 const todOf=(o,tod)=>tod&&tod!='day'?typeof o=='string'?'dn':'night':'day';
 /* never trust what comes from another phone. Returns null if it makes no sense */
 function liveTidy(S){const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<b;try{const team=x=>int(x,OLD,OPPS.length);
- if(!S||!Number.isFinite(S.g)||!LIVE.overs.includes(S.o)||!int(S.d,1,DIFFS.length)||!int(S.gd,0,GROUNDS.length)||S.p.length!=2||!S.p.every(x=>team(x.tm))||S.p[0].tm==S.p[1].tm||S.out.length!=2||!S.out.every((x,i)=>int(x,0,12)&&!squad(S.p[i].tm)[x].keep)||S.inn.length!=(isT(S)?4:2))return null;
+ if(!S||!Number.isFinite(S.g)||!LIVE.overs.includes(S.o)||!int(S.d,1,DIFFS.length)||!int(S.gd,0,GROUNDS.length)||S.p.length!=2||!S.p.every(x=>team(x.tm))||S.p[0].tm==S.p[1].tm||isW(S.p[0].tm)!=isW(S.p[1].tm)||S.out.length!=2||!S.out.every((x,i)=>int(x,0,12)&&!squad(S.p[i].tm)[x].keep)||S.inn.length!=(isT(S)?4:2))return null;
  const who=v=>v===0||v===1?v:null,text=(v,n)=>String(v??'').slice(0,n),most=limit(liveCore({...S,inn:[]},0),0);
  const inn=S.inn.map(q=>{let w=0;const l=[];for(const x of q.l.slice(0,most)){if(!/^[012346W]$/.test(x[0])||!int(x[1],0,11)||w>=10)throw 0;w+=x[0]=='W';l.push([x[0],x[1],...x.slice(2,5).map((v,i)=>text(v,[60,40,90][i]))])}return {go:q.go?1:0,end:['time','lost',...isT(S)?['dec']:[]].includes(q.end)?q.end:'',l}});
  return {g:S.g,o:S.o,wear:S.wear?1:0,d:S.d,gd:S.gd,tod:todOf(S.o,S.tod),p:S.p.map((x,i)=>({n:tidy(x.n)||'Player '+(i+1),tm:x.tm})),out:[...S.out],toss:S.toss?1:0,first:who(S.first),inn,quit:who(S.quit)}}catch(e){return null}}
@@ -880,7 +885,7 @@ const W_BAT={...BAT,shirt:'#f8f6ee',shade:'#d3d5d0',leg:'#eceae0',legd:'#c6c9c4'
  /* a team's colours. The fielding side changes shirts if the two would look alike, but never to one that disappears against the grass */
  colours=(tm,other)=>{const c=TEAMS[tm-OLD].c;if(other==null)return c;const o=TEAMS[other-OLD].c[0];if(apart(c[0],o)>=105)return c;const far=q=>Math.min(apart(q[0],o),apart(q[0],'#5a9440'));return [c,[c[2],c[1],c[0],c[0]],[c[1],c[0],c[2],c[3]]].sort((a,b)=>far(b)-far(a))[0]},
  kit=bat=>{const q=side0(),w=whites();if(!q||q.tm==null)return bat?w?W_BAT:FIG.on?BAT3:BAT:w?W_BOWL:BOWL;const id=[bat,q.tm,q.opp,w,FIG.on].join();if(KITS[id])return KITS[id];
-  const [shirt,leg,trim,cap]=bat?colours(q.tm):colours(q.opp,q.tm),pop={cap,peak:dim(cap,.75),collar:trim,trim:trim=='#f2f5ee'?cap:trim};
+  const [shirt,leg,trim,cap]=bat?colours(q.tm):colours(q.opp,q.tm),pop={fem:isW(bat?q.tm:q.opp),cap,peak:dim(cap,.75),collar:trim,trim:trim=='#f2f5ee'?cap:trim};
   return KITS[id]=w?{...(bat?W_BAT:W_BOWL),...pop}:{...(bat?FIG.on?BAT3:BAT:BOWL),...pop,shirt,shade:dim(shirt,.72),sole:trim,top:cap,...(bat&&!FIG.on?{shoe:trim}:{leg,legd:dim(leg,.78)})}},
  batKit=()=>kit(1),bowlKit=()=>kit(0);
 /* o: position. p: hip, chest, yaw (0 faces the off side, -90 degrees faces the batter), head, F and B feet (left, right), L and R hands, bat direction */
@@ -905,12 +910,13 @@ function flat(o,p,c,simple,flip=1){ /* flip -1 mirrors the whole figure: a left-
  const q=[sl,sr,pr,pl].map(v=>P(...v)),w=q[0][2]*.17;g.fillStyle=g.strokeStyle=c.shirt;g.lineWidth=w;g.lineJoin='round';g.beginPath();q.forEach((v,i)=>i?g.lineTo(v[0],v[1]):g.moveTo(v[0],v[1]));g.closePath();g.fill();g.stroke();
  limb(g,[P(...pl),P(...pr)],q[2][2]*.17,c.leg);
  bone(ch,hd,.055,.055,c.skind);bone(ch,mix3(ch,hd,.42),.12,.075,c.shirt);
- const h=P(...hd),s=h[2];
+ const h=P(...hd),s=h[2],tail=()=>{if(c.fem&&c.cut!='short'&&c.cut!='quiff'){const k=-f[0]*V.s;limb(g,[[h[0]+s*.08*k,h[1]+s*.03],[h[0]+s*.13*k,h[1]+s*.12],[h[0]+s*.1*k,h[1]+s*.24]],s*.055,c.hair||'#3a2417')}};if(f[2]*V.s<=0)tail();
  const facing=f[2]*V.s<-.7,eyes=()=>{for(const x of [-.035,.035])oval(g,h[0]+s*x,h[1]+s*.012,s*.012,s*.014,'#2a1a10')};
  if(c.bare){oval(g,h[0],h[1]-s*.03,s*.108,s*.115,'#3a2417');oval(g,h[0],h[1]+s*.02,s*.09,s*.1,c.skin);eyes();if(c.pads)limb(g,[[h[0]-s*.03,h[1]+s*.06],[h[0],h[1]+s*.072],[h[0]+s*.03,h[1]+s*.06]],s*.012,'#7a3b2a')}
  else if(c.pads&&facing){oval(g,h[0],h[1]-s*.02,s*.128,s*.13,c.cap);oval(g,h[0],h[1]+s*.035,s*.084,s*.085,c.skin);eyes();limb(g,[[h[0]-s*.105,h[1]-s*.03],[h[0]+s*.105,h[1]-s*.03]],s*.032,'#0b241c');for(const y of [.055,.09])limb(g,[[h[0]-s*.08,h[1]+s*y],[h[0]+s*.08,h[1]+s*y]],s*.011,'#c9d4cf')}
  else if(c.pads){oval(g,h[0],h[1]+s*.02,s*.1,s*.12,c.skin);oval(g,h[0]-s*.01,h[1]-s*.025,s*.128,s*.125,c.cap);const k=f[0]*V.s;limb(g,[[h[0]+s*.04*k,h[1]+s*.01],[h[0]+s*.19*k,h[1]+s*.02]],s*.035,'#0b241c');if(Math.abs(k)>.3)for(const y of [.05,.085,.12])limb(g,[[h[0]+s*.07*Math.sign(k),h[1]+s*y],[h[0]+s*.155*k,h[1]+s*y]],s*.013,'#c9d4cf');oval(g,h[0]-s*.045,h[1]-s*.07,s*.035,s*.026,'#3f7a67')}
  else{oval(g,h[0],h[1],s*.095,s*.12,c.skin);g.fillStyle=c.cap;g.beginPath();g.ellipse(h[0],h[1]-s*.035,s*.1,s*.09,0,Math.PI,TAU);g.fill();if(f[2]*V.s<0)limb(g,[[h[0]-s*.075,h[1]-s*.03],[h[0]+s*.075,h[1]-s*.03]],s*.03,c.peak||c.shade);if(!simple&&s>24){for(const x of [-.035,.035])oval(g,h[0]+s*x,h[1]+s*.012,s*.012,s*.014,'#2a1a10')}}
+ if(f[2]*V.s>0)tail();
  if(front){arm(second[0],second[1],c.shirt,c.skin);bat();gloves()}else{arm(second[0],second[1],c.shirt,c.skin);if(c.pads)gloves()}
 }
 /* ---------- the same people as lit 3D bodies, drawn with WebGL2. The flat figures above are the backup ----------
@@ -922,13 +928,16 @@ const TOON={t:.55,head:1.32,hand:1.12,shoe:1.12,bat:1.08,girth:1.05};
 const TONES=['#f0bf9a','#e2a77e','#c98d63','#a86f47','#80502f','#5d3822'],LOCKS=['#1c130e','#3b2416','#6b4021','#a9702f','#d9b25a','#b5481f','#8d8a86'],
  /* the Combs look the way their names say */
  STYLE={Mullet:['mullet'],Cowlick:['curly'],Ringlet:['curly'],Perm:['curly'],Fringe:['long'],Dandruff:['short'],Sideburns:['short','chops'],Clippers:['bald','beard'],Pompadour:['quiff'],Quiff:['quiff'],Hawkins:['mullet'],Curlington:['curly']},
- FACES={},face=x=>{if(!x)return null;const id=x.n+' '+x.s;if(FACES[id])return FACES[id];let h=2166136261;for(const c of id)h=Math.imul(h^c.charCodeAt(0),16777619);const rand=()=>{h=Math.imul(h^h>>>15,2246822519);h=Math.imul(h^h>>>13,3266489917);h^=h>>>16;return (h>>>0)/4294967296},one=a=>a[rand()*a.length|0];rand();
+ /* and so do the women's */
+ WSTYLE={Mullet:'mullet',Cowlick:'curly',Ringlet:'curly',Perm:'curly',Curlington:'curly',Fringe:'long',Dandruff:'long',Sideburns:'short',Clippers:'short',Pompadour:'quiff',Quiff:'quiff',Hawkins:'mullet'},
+ FACES={},face=x=>{if(!x)return null;const id=x.n+' '+x.s+(x.fem?'*':'');if(FACES[id])return FACES[id];let h=2166136261;for(const c of id)h=Math.imul(h^c.charCodeAt(0),16777619);const rand=()=>{h=Math.imul(h^h>>>15,2246822519);h=Math.imul(h^h>>>13,3266489917);h^=h>>>16;return (h>>>0)/4294967296},one=a=>a[rand()*a.length|0];rand();
+  if(x.fem){const tone=rand()*TONES.length|0;return FACES[id]={skin:TONES[tone],hair:LOCKS[tone>2?rand()<.85?0:1:rand()*6|0],cut:WSTYLE[x.s]||one(['tail','tail','tail','plait','plait','bun','long','curly','short']),wide:.9+rand()*.12,tall:.93+rand()*.09,nose:.45+rand()*.6}}
   const tone=rand()*TONES.length|0,st=STYLE[x.s]||[];return FACES[id]={skin:TONES[tone],hair:LOCKS[tone>2?rand()<.85?0:1:rand()*LOCKS.length|0],cut:st[0]||one(['short','short','short','long','curly','bald','quiff','mullet']),beard:st[1]||one(['','','','','beard','beard','tash','tash','chops']),wide:.93+rand()*.2,tall:.95+rand()*.13,nose:.6+rand()*1.3}},
  /* a kit on a particular player. mood: 0 calm, 1 grin, 2 grimace, 3 concentrating, 4 shocked */
  as=(kit,x,mood=0)=>({...kit,...face(x),mood});
 const FIG=(()=>{
  const MAXV=48000,S=13,vd=new Float32Array(MAXV*S),ix=new Uint16Array(MAXV*6);let nv=0,ni=0,gl=null,c3=null,U,vb,ib,q=1,tried=0,dead=0;
- let T={o:[0,0],sc:1,cr:1,sr:0},hi=true,num=0,mood=0; /* where the figure stands, detail, shirt number */
+ let T={o:[0,0],sc:1,cr:1,sr:0},hi=true,num=0,mood=0,fem=0; /* where the figure stands, detail, shirt number */
  const add=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
   cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>{const n=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/n,a[1]/n,a[2]/n]},perp=(a,t)=>unit(add(a,t,-dot(a,t)));
  const RGB={},rgb=h=>RGB[h]=RGB[h]||[1,3,5].map(i=>Math.pow(parseInt(h.slice(i,i+2),16)/255,2.2));
@@ -936,7 +945,7 @@ const FIG=(()=>{
  const SKINM=0,SHIRT=1,CLOTH=2,PAD=3,HARD=4,WOOD=5,PLAIN=6,METAL=7,FACEM=8,HAIR=9;
  /* R rows of N+1 points. cen(i) is the inside of the shape, so normals can be pointed outwards */
  function grid(R,N,pos,cen,mat,col,uv,ao,closed=true){if(nv+R*(N+1)>MAXV)return;const b=nv,k=rgb(col),W1=N+1,G=(i,j)=>(b+i*W1+j)*S;
-  for(let i=0;i<R;i++)for(let j=0;j<=N;j++){const p=pos(i,j),e=G(i,j),t=uv?uv(i,j,p):[j/N,i/(R-1)];vd[e]=p[0];vd[e+1]=p[1];vd[e+2]=p[2];vd[e+6]=k[0];vd[e+7]=k[1];vd[e+8]=k[2];vd[e+9]=t[0];vd[e+10]=t[1];vd[e+11]=mat==SHIRT?mat+num/100:mat==FACEM?mat+mood/10:mat;vd[e+12]=ao==null?1:typeof ao=='number'?ao:ao(i/(R-1),j/N)}
+  for(let i=0;i<R;i++)for(let j=0;j<=N;j++){const p=pos(i,j),e=G(i,j),t=uv?uv(i,j,p):[j/N,i/(R-1)];vd[e]=p[0];vd[e+1]=p[1];vd[e+2]=p[2];vd[e+6]=k[0];vd[e+7]=k[1];vd[e+8]=k[2];vd[e+9]=t[0];vd[e+10]=t[1];vd[e+11]=mat==SHIRT?mat+num/100:mat==FACEM?mat+mood/10+fem*.03:mat;vd[e+12]=ao==null?1:typeof ao=='number'?ao:ao(i/(R-1),j/N)}
   for(let i=0;i<R;i++){const c=cen(i);for(let j=0;j<=N;j++){const e=G(i,j),l=G(i,j?j-1:closed?N-1:0),r=G(i,j<N?j+1:closed?1:N),u=G(i?i-1:0,j),d=G(i<R-1?i+1:i,j),
    ax=vd[r]-vd[l],ay=vd[r+1]-vd[l+1],az=vd[r+2]-vd[l+2],bx=vd[d]-vd[u],by=vd[d+1]-vd[u+1],bz=vd[d+2]-vd[u+2];let x=ay*bz-az*by,y=az*bx-ax*bz,z=ax*by-ay*bx,n=Math.hypot(x,y,z)||1;if(x*(vd[e]-c[0])+y*(vd[e+1]-c[1])+z*(vd[e+2]-c[2])<0)n=-n;vd[e+3]=x/n;vd[e+4]=y/n;vd[e+5]=z/n}}
   for(let i=0;i<R;i++)for(let j=0;j<=N;j++){const e=G(i,j),x=vd[e],z=vd[e+2],a=vd[e+3],c=vd[e+5];vd[e]=T.o[0]+T.sc*(x*T.cr+z*T.sr);vd[e+1]*=T.sc;vd[e+2]=T.o[1]+T.sc*(z*T.cr-x*T.sr);vd[e+3]=a*T.cr+c*T.sr;vd[e+5]=c*T.cr-a*T.sr}
@@ -951,14 +960,14 @@ const FIG=(()=>{
  const keyed=(ks,s)=>{if(s<=ks[0][0])return ks[0];for(let i=1;i<ks.length;i++)if(s<=ks[i][0]){const a=ks[i-1],b=ks[i],u=(s-a[0])/(b[0]-a[0]||1);return a.map((v,k)=>v+(b[k]-v)*u)}return ks[ks.length-1]};
  /* a bent limb, rounded at the joint. ks: [distance 0 to 1, half-width, half-depth, shift towards the pole] between s0 and s1 */
  function bent(a,k,b,pole,ks,n,N,mat,col,o={}){const A=Math.hypot(...sub(k,a)),B=Math.hypot(...sub(b,k)),L=A+B,r=Math.min(.09,A*.45,B*.45),side=unit(cross(sub(b,a),pole)),s0=ks[0][0],s1=ks[ks.length-1][0],at=s=>{const d=s*L;if(d<A-r)return mix3(a,k,d/A);if(d>A+r)return mix3(k,b,(d-A)/B);const u=(d-A+r)/(2*r),p=mix3(a,k,1-r/A),z=mix3(k,b,r/B);return mix3(mix3(p,k,u),mix3(k,z,u),u)},rs=[];
-  const row=(s,m=1)=>{const h=.02,t=unit(sub(at(s+h),at(s-h))),w=perp(side,t),f=cross(w,t),q=keyed(ks,s);rs.push([add(at(s),f,q[3]||0),scale(w,q[1]*m*TOON.girth),scale(f,q[2]*m*TOON.girth)])};
+  const row=(s,m=1)=>{const h=.02,t=unit(sub(at(s+h),at(s-h))),w=perp(side,t),f=cross(w,t),q=keyed(ks,s);rs.push([add(at(s),f,q[3]||0),scale(w,q[1]*m*TOON.girth*(o.k||1)),scale(f,q[2]*m*TOON.girth*(o.k||1))])};
   if(!o.open)row(s0,.02);for(let i=0;i<n;i++)row(s0+(s1-s0)*i/(n-1));row(s1,o.open2?.8:.02);loft(rs,N,mat,col,o)}
  const wire=(ps,r,N,mat,col,ao)=>{const rs=ps.map((p,i)=>{const t=unit(sub(ps[Math.min(i+1,ps.length-1)],ps[Math.max(0,i-1)])),w=perp(Math.abs(t[1])>.9?[1,0,0]:[0,1,0],t),k=typeof r=='function'?r(i/(ps.length-1)):r;return [p,scale(w,k),scale(cross(t,w),k)]});rs.unshift([rs[0][0],scale(rs[0][1],.05),scale(rs[0][2],.05)]);const z=rs[rs.length-1];rs.push([z[0],scale(z[1],.05),scale(z[2],.05)]);loft(rs,N,mat,col,{ao})};
  const ball=(c,a,b,d,mat,col,R=8,N=10)=>grid(R,N,(i,j)=>{const t=.02+(Math.PI-.04)*i/(R-1),p=j/N*TAU;return add(add(add(c,a,Math.sin(t)*Math.cos(p)),b,Math.cos(t)),d,Math.sin(t)*Math.sin(p))},()=>c,mat,col);
  /* head parts share one frame: x across, y up, z to the front, in metres from the middle of the head */
  const warp=u=>{const a=(u-.5)*TAU;return a-.45*Math.sin(a)};
  function head(c,X,Y,Z,k){const wd=k.wide||1,tl=k.tall||1,at=(x,y,z)=>(x*=1.1*wd,y*=1.08*(y<0?tl:1),z*=1.1,0)||[c[0]+X[0]*x+Y[0]*y+Z[0]*z,c[1]+X[1]*x+Y[1]*y+Z[1]*z,c[2]+X[2]*x+Y[2]*y+Z[2]*z],skin=k.skin,hair=k.hair||'#24170f',bell=(v,m,s)=>Math.exp(-(((v-m)/s)**2));
-  const R=hi?24:9,N=hi?36:12;grid(R,N,(i,j)=>{const t=.03+(Math.PI-.06)*i/(R-1),p=warp(j/N),y=Math.cos(t),r=Math.sin(t)**.86,low=Math.max(0,-y),fr=Math.max(0,Math.cos(p));let x=.077*r*Math.sin(p)*(1-.3*low**1.6),z=r*Math.cos(p)*(Math.cos(p)>0?.09*(1-.05*low):.1*(1-.42*low));
+  const R=hi?24:9,N=hi?36:12;grid(R,N,(i,j)=>{const t=.03+(Math.PI-.06)*i/(R-1),p=warp(j/N),y=Math.cos(t),r=Math.sin(t)**.86,low=Math.max(0,-y),fr=Math.max(0,Math.cos(p));let x=.077*r*Math.sin(p)*(1-(fem?.38:.3)*low**1.6),z=r*Math.cos(p)*(Math.cos(p)>0?.09*(1-.05*low):.1*(1-.42*low));
    if(fr>.3&&hi){const u=x/.077;z+=.02*(k.nose||1)*bell(u,0,.17+.1*low)*(y>.12?0:y>-.24?(.12-y)/.36:Math.max(0,1-(-.24-y)/.1))+.004*bell(y,.2,.1)-.0065*bell(Math.abs(u),.4,.2)*bell(y,.03,.1)+.004*bell(y,-.5,.09)*bell(u,0,.35)+.008*bell(y,-.86,.17)*bell(u,0,.4)+.004*bell(Math.abs(u),.62,.2)*bell(y,-.16,.16)}
    return at(x,.118*y,z)},()=>c,FACEM,skin,(i,j)=>{const p=warp(j/N),t=.03+(Math.PI-.06)*i/(R-1);return Math.abs(p)<1.5?[Math.sin(t)**.86*Math.sin(p),Math.cos(t)]:[3,0]},(v)=>v>.88?.7:1);
   /* beard, moustache and side whiskers stand a little proud of the skin. The shader cuts a hole in the beard for the mouth */
@@ -975,6 +984,13 @@ const FIG=(()=>{
   if(k.wear!='helmet'&&cut!='bald'){const big=cut=='curly'&&k.wear!='cap'?1.13:1;dome(.083*big,.124*big,.107*big,.003,p=>.56-.62*step(.55,1.35,p)-.42*step(1.5,2.3,p),HAIR,hair);
    if(cut=='quiff'&&!k.wear)ball(at(0,.115,.062),scale(X,.066),scale(Y,.042),scale(Z,.05),HAIR,hair,hi?10:6,hi?14:8)}
   /* hair that shows below a cap or helmet */
+  if(cut=='tail'||cut=='plait'){/* out through the back of the cap, or from under the helmet */const y=k.wear=='helmet'?-.075:.02,z=k.wear=='helmet'?-.118:-.112;
+   if(cut=='tail')wire([[0,0],[.012,-.024],[.004,-.046],[-.03,-.062],[-.07,-.066],[-.11,-.06],[-.15,-.05],[-.185,-.036],[-.212,-.018]].map(([a,b])=>at(0,y+a,z+b)),u=>.004+.033*Math.sin(Math.PI*u**.7),hi?10:6,HAIR,hair);
+   else for(let i=0;i<7;i++){const q=.028-.002*i;ball(at(i%2?.006:-.006,y-.008-.031*i,z-.012-.016*Math.min(i,2)+.005*Math.max(0,i-3)),scale(X,q),scale(Y,q*.86),scale(Z,q*.86),HAIR,hair,hi?8:5,hi?10:6)}
+   ball(at(0,y,z-.006),scale(X,.019),scale(Y,.019),scale(Z,.014),PLAIN,k.trim||k.collar||k.cap,6,8)}
+  if(cut=='bun')ball(at(0,k.wear?-.082:.05,k.wear?-.118:-.118),scale(X,.044),scale(Y,.042),scale(Z,.038),HAIR,hair,hi?10:6,hi?14:8);
+  /* a lock in front of each ear, and to the jaw when it is worn down */
+  if(fem&&hi&&cut!='curly')for(const s of [-1,1])wire((cut=='long'?[[.07,.06,.034],[.079,.01,.022],[.082,-.045,.008],[.078,-.1,-.008],[.064,-.145,-.02]]:[[.069,.05,.04],[.075,.015,.036],[.073,-.02,.034],[.066,-.055,.034]]).map(([x,y,z])=>at(x*s,y,z)),u=>cut=='long'?.008+.018*Math.sin(Math.PI*(.15+.75*u)):.0085*(1-.85*u),8,HAIR,hair);
   if(cut=='long'||cut=='mullet')ball(at(0,cut=='mullet'?-.115:-.085,-.082),scale(X,cut=='mullet'?.07:.088),scale(Y,cut=='mullet'?.085:.075),scale(Z,.042),HAIR,hair,hi?10:6,hi?14:8);
   if(cut=='curly')for(const [x,y,z,q] of [[.078,-.045,-.045,.036],[.045,-.075,-.092,.04],[0,-.085,-.104,.042],[-.045,-.075,-.092,.04],[-.078,-.045,-.045,.036]])ball(at(x,y,z),scale(X,q),scale(Y,q),scale(Z,q),HAIR,hair,hi?8:5,hi?10:6);
   if(k.wear=='helmet'){dome(.103,.138,.127,.008,p=>.3-.72*step(.7,1.25,p)-.06*step(1.8,2.6,p),HARD,k.cap);peak(.1,.118,.046,.062,1.15,.012,HARD,k.peak||k.cap);
@@ -1001,19 +1017,19 @@ const FIG=(()=>{
  /* f: the way the body faces. Everything here is measured from where the figure stands */
  function build(p,c,flip,look){const at=v=>[v[0]*flip,v[1],v[2]],hip=at(p.hip),ch=at(p.chest),hd=mix3(ch,at(p.head),.89),F=at(p.F),B=at(p.B),L=at(p.L),R2=at(p.R),rl=p.roll||0,cr=Math.cos(rl),hy=p.yaw*.6+(p.hy||0)*.4;
   const l=[-Math.sin(p.yaw)*flip*cr,Math.sin(rl),Math.cos(p.yaw)*cr],f=[Math.cos(p.yaw)*flip,0,Math.sin(p.yaw)],hl=[-Math.sin(hy)*flip*cr,Math.sin(rl),Math.cos(hy)*cr];
-  const up=unit(sub(ch,hip)),N=hi?28:12,sp=Math.hypot(...sub(ch,hip)),tr=c.leg;
+  const up=unit(sub(ch,hip)),N=hi?28:12,sp=Math.hypot(...sub(ch,hip)),tr=c.leg,thin=fem?.88:1;
   /* shirt. rows: height up the spine, half-width, half-depth, shift forwards */
-  const T1=[[-.07,.02,.02,0],[-.075,.166,.122,-.004],[0,.166,.124,-.004],[sp*.3,.156,.114,0],[sp*.6,.172,.122,.008],[sp*.82,.188,.127,.01],[sp*.94,.196,.119,.004],[sp+.018,.186,.104,-.004],[sp+.045,.15,.088,-.01],[sp+.072,.102,.076,-.012],[sp+.096,.073,.069,-.008],[sp+.112,.063,.063,-.004]],row=hi?17:9,rs=[];
+  const T1=[[-.07,.02,.02,0],[-.075,.166,.122,-.004],[0,.166,.124,-.004],[sp*.3,.156,.114,0],[sp*.6,.172,.122,.008],[sp*.82,.188,.127,.01],[sp*.94,.196,.119,.004],[sp+.018,.186,.104,-.004],[sp+.045,.15,.088,-.01],[sp+.072,.102,.076,-.012],[sp+.096,.073,.069,-.008],[sp+.112,.063,.063,-.004]].map(fem?(v,i)=>[v[0],v[1]*[1,1.01,.98,.82,.9,.92,.9,.89,.9,.92,.9,.88][i],v[2]*[1,1.02,.99,.88,1.07,1.09,.97,.93,.93,.92,.9,.88][i],v[3]+[0,0,0,-.002,.02,.024,.006,0,0,0,0,0][i]]:v=>v),row=hi?17:9,rs=[];
   for(let i=0;i<row;i++){const u=i/(row-1),v=i==0?T1[0]:i==1?T1[1]:keyed(T1.slice(1),-.075+(sp+.187)*((i-1)/(row-2))),w=perp(mix3(hl,l,clamp(v[0]/sp)),up);let g1=cross(w,up);if(dot(g1,f)<0)g1=scale(g1,-1);rs.push([add(add(hip,up,v[0]),g1,v[3]),scale(w,v[1]),scale(g1,v[2])])}
   const g2=unit(rs[row>>1][2]);loft(rs,N,SHIRT,c.shirt,{e:2.25,ao:v=>v<.1?.75:1,uv:(i,j)=>[(j/N-.75)*-flip,i<2?-.075:-.075+(sp+.187)*((i-1)/(row-2))-sp]});
-  const nb=add(ch,up,.065);if(hi)wire([...Array(13)].map((_,i)=>{const a=i/12*TAU,w=perp(l,up);return add(add(add(ch,up,.108-.02*Math.sin(a)),w,Math.cos(a)*.064),g2,Math.sin(a)*.064)}),.009,6,PLAIN,c.collar||c.shade);
+  const nb=add(ch,up,.065);if(hi)wire([...Array(13)].map((_,i)=>{const a=i/12*TAU,w=perp(l,up);return add(add(add(ch,up,.108-.02*Math.sin(a)),w,Math.cos(a)*.064*thin),g2,Math.sin(a)*.064*thin)}),.009,6,PLAIN,c.collar||c.shade);
   /* hips and legs */
-  const hw=perp(hl,up),hf=(v=>dot(v,f)<0?scale(v,-1):v)(cross(hw,up));loft([[.04,.1,.08],[.02,.155,.112],[-.06,.16,.118],[-.12,.12,.1],[-.15,.03,.03]].map(([v,a,b])=>[add(hip,up,v),scale(hw,a),scale(hf,b)]),hi?20:8,CLOTH,tr,{ao:v=>1-.45*v});
+  const hw=perp(hl,up),hf=(v=>dot(v,f)<0?scale(v,-1):v)(cross(hw,up));loft([[.04,.1,.08],[.02,.155,.112],[-.06,.16,.118],[-.12,.12,.1],[-.15,.03,.03]].map(([v,a,b])=>[add(hip,up,v),scale(hw,a*(fem?1.04:1)),scale(hf,b*(fem?1.03:1))]),hi?20:8,CLOTH,tr,{ao:v=>1-.45*v});
   /* the shirt hangs just over the trousers, with a stripe in the team's colour and a dark edge, so the two never run together */
   {const ring=(rows,col,mat=PLAIN)=>loft(rows.map(([v,a,b])=>[add(hip,up,v),scale(hw,a),scale(hf,b)]),hi?28:12,mat,col,{e:2.25});
-   ring([[.1,.155,.112],[.05,.171,.129],[-.01,.18,.14],[-.05,.184,.146],[-.051,.1,.08]],c.shirt,CLOTH);ring([[-.016,.12,.1],[-.017,.187,.148],[-.049,.19,.152],[-.05,.12,.1]],c.collar||c.cap);ring([[-.047,.12,.1],[-.048,.192,.154],[-.066,.192,.154],[-.067,.12,.1]],'#1b1216')}
+   ring([fem?[.1,.142,.106]:[.1,.155,.112],fem?[.05,.162,.124]:[.05,.171,.129],[-.01,.18,.14],[-.05,.184,.146],[-.051,.1,.08]],c.shirt,CLOTH);ring([[-.016,.12,.1],[-.017,.187,.148],[-.049,.19,.152],[-.05,.12,.1]],c.collar||c.cap);ring([[-.047,.12,.1],[-.048,.192,.154],[-.066,.192,.154],[-.067,.12,.1]],'#1b1216')}
   const leg=(s,ft)=>{const h=add(add(hip,hw,.082*s),up,-.06),ank=[ft[0],ft[1]+.09,ft[2]],pole=[f[0]*.9+hw[0]*s*.18,.12,f[2]*.9+hw[2]*s*.18],k=joint(h,ank,.435,pole),n=hi?16:7;
-   bent(h,k,ank,pole,[[0,.07,.08,-.02],[.1,.084,.094,-.008],[.2,.086,.098,0],[.42,.069,.074,0],[.5,.066,.068,.004],[.64,.066,.072,-.014],[.8,.056,.058,-.008],[.98,.054,.058,0]],n,hi?18:8,CLOTH,tr,{ao:v=>.45+.55*clamp(v*3.5)});
+   bent(h,k,ank,pole,[[0,.07,.08,-.02],[.1,.084,.094,-.008],[.2,.086,.098,0],[.42,.069,.074,0],[.5,.066,.068,.004],[.64,.066,.072,-.014],[.8,.056,.058,-.008],[.98,.054,.058,0]],n,hi?18:8,CLOTH,tr,{k:fem?.95:1,ao:v=>.45+.55*clamp(v*3.5)});
    const pit=clamp((ft[1]-.05)*1.7,0,1.1),fw=unit([f[0],0,f[2]]),d=[fw[0]*Math.cos(pit),-Math.sin(pit),fw[2]*Math.cos(pit)],w=perp(hw,d),v=(z=>z[1]<0?scale(z,-1):z)(cross(w,d)),bs=[ft[0],ft[1]+.012*Math.cos(pit)+.05*Math.sin(pit),ft[2]];
    grow(ft,TOON.shoe,()=>{loft(SHOE.map(([x,a,t])=>[add(add(bs,d,x),v,t/2),scale(w,a),scale(v,t/2)]),hi?14:7,PLAIN,c.shoe||'#f1f2ef',{e:2.5});if(hi)loft(SHOE.map(([x,a])=>[add(add(bs,d,x*1.03),v,.004),scale(w,a*1.06),scale(v,.011)]),12,PLAIN,c.sole||c.shade,{e:3})});
    if(c.pads||c.keep){const sh=unit(sub(ank,k)),fr=perp(pole,sh),sd=cross(sh,fr),big=c.pads?1:.93,top=c.pads?-.17:-.05,PS=[[top,.02,.012,.062],[top+.006,.066,.02,.062],[top+.07,.084,.036,.05],[-.02,.097,.052,.04],[.08,.096,.056,.034],[.2,.088,.052,.03],[.32,.076,.046,.028],[.385,.07,.042,.034],[.41,.05,.03,.04],[.413,.01,.01,.04]];
@@ -1022,15 +1038,15 @@ const FIG=(()=>{
   leg(1,F);leg(-1,B);
   /* arms: short sleeve, bare arm, then a glove or hand */
   const dr=p.bat?unit([p.bat[0]*flip,p.bat[1],p.bat[2]]):null,aw=perp(l,up);
-  const arm=(s,h)=>{const sh=add(add(ch,l,.17*s),up,-.018),pole=[-f[0]*.5+l[0]*s*.6,-.7,-f[2]*.5+l[2]*s*.6],e=joint(sh,h,.292,pole),n=hi?12:6,M=hi?16:7;
-   bent(sh,e,h,pole,[[-.0,.05,.056,0],[.05,.062,.07,0],[.2,.06,.066,0],[.34,.062,.064,0],[.4,.063,.065,0]],hi?9:4,M,SHIRT,c.shirt,{open2:1,v0:9});
-   if(hi&&c.collar)bent(sh,e,h,pole,[[.375,.0645,.0665,0],[.405,.0645,.0665,0]],2,M,PLAIN,c.collar);
-   bent(sh,e,h,pole,[[.3,.043,.046,0],[.46,.038,.04,0],[.53,.038,.039,0],[.64,.041,.044,.002],[.8,.033,.035,0],[.93,.025,.028,0],[.98,.024,.027,0]],n,hi?14:6,SKINM,c.skin,{ao:v=>.55+.45*clamp(v*6)});
+  const arm=(s,h)=>{const sh=add(add(ch,l,(fem?.153:.17)*s),up,-.018),pole=[-f[0]*.5+l[0]*s*.6,-.7,-f[2]*.5+l[2]*s*.6],e=joint(sh,h,.292,pole),n=hi?12:6,M=hi?16:7;
+   bent(sh,e,h,pole,[[-.0,.05,.056,0],[.05,.062,.07,0],[.2,.06,.066,0],[.34,.062,.064,0],[.4,.063,.065,0]],hi?9:4,M,SHIRT,c.shirt,{open2:1,v0:9,k:thin});
+   if(hi&&c.collar)bent(sh,e,h,pole,[[.375,.0645,.0665,0],[.405,.0645,.0665,0]],2,M,PLAIN,c.collar,{k:thin});
+   bent(sh,e,h,pole,[[.3,.043,.046,0],[.46,.038,.04,0],[.53,.038,.039,0],[.64,.041,.044,.002],[.8,.033,.035,0],[.93,.025,.028,0],[.98,.024,.027,0]],n,hi?14:6,SKINM,c.skin,{k:thin,ao:v=>.55+.45*clamp(v*6)});
    if(c.keep&&!(c.off&&s<0))grow(h,TOON.hand,()=>mitt(h,e,f));else if(c.pads){grow(h,TOON.hand,()=>glove(h,e,dr&&!(s<0&&p.free)?dr:perp(aw,unit(sub(h,e))),s*flip,c));if(hi&&s>0)bent(sh,e,h,pole,[[.56,.03,.03,-.008],[.57,.043,.044,-.008],[.68,.046,.048,-.008],[.79,.038,.04,-.008],[.8,.02,.02,-.008]],7,14,PLAIN,'#f1f1ea')}else grow(h,TOON.hand,()=>hand(h,e,f,c.skin));return e};
   arm(1,L);arm(-1,R2);if(dr)grow(L,TOON.bat,()=>bat(L,dr));if(p.ball)ball(add(R2,[0,.045,-.02]),[.036,0,0],[0,.036,0],[0,0,.036],HARD,p.ball,8,10);
   /* neck and head */
   const la=look==null?p.yaw:look,nod=p.nod||0,z0=[Math.cos(la)*flip,0,Math.sin(la)],lean=unit(mix3([0,1,0],unit(sub(hd,ch)),rl?.85:.35)),Z=unit(add(perp(z0,lean),lean,-Math.tan(nod))),Y=perp(lean,Z),X=cross(Y,Z);
-  wire([add(ch,up,.02),nb,add(hd,Y,-.075),add(hd,Y,-.03)],u=>.057-.006*u,hi?14:7,SKINM,c.skin,.8);const hc=add(hd,Y,(TOON.head-1)*.105);grow(hc,TOON.head,()=>head(hc,X,Y,Z,{...c,wear:c.bare?'':c.pads?'helmet':'cap'}));
+  wire([add(ch,up,.02),nb,add(hd,Y,-.075),add(hd,Y,-.03)],u=>(.057-.006*u)*(fem?.86:1),hi?14:7,SKINM,c.skin,.8);const hc=add(hd,Y,(TOON.head-1)*.105);grow(hc,TOON.head,()=>head(hc,X,Y,Z,{...c,wear:c.bare?'':c.pads?'helmet':'cap'}));
   if(p.lid)head2(add(R2,[0,.1,0]),c)}
  /* a helmet held in the hand */
  function head2(o,c){const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],R=14,N=32;grid(R,N,(i,j)=>{const p=j/N*TAU,t=.03+1.62*i/(R-1);return add(add(add(o,X,.112*Math.sin(t)*Math.sin(p)),Y,.13*Math.cos(t)-.02),Z,.132*Math.sin(t)*Math.cos(p))},()=>o,HARD,c.cap,(i,j)=>[(j/N>.5?j/N-1:j/N)*TAU,i/R]);
@@ -1052,14 +1068,18 @@ void main(){if(sh>0.){o=vec4(.03,.05,.02,1.)*sh;return;}
    vec2 d=vec2(u.x*.98/.2+.5,(-u.y-.09)/.21);float id=floor(fract(t.z)*100.+.5);if(id>.5&&d.x>0.&&d.x<1.&&d.y>0.&&d.y<1.){vec2 ce=vec2(mod(id-1.,4.),floor((id-1.)/4.));float a=texture(D,(ce+d)/4.).r;float lum=dot(col,vec3(.3,.6,.1));k=mix(k,lum>.6?vec3(.02,.05,.14):vec3(.93),a);}}}
  if(m==3.){float x=u.x,y=u.y;fine*=smoothstep(.16,.05,length(vec2(dFdx(x),dFdy(x))));if(fine>0.){float e=0.;if(y>.075)e=pow(abs(cos(x*7.8)),.45)*.007;else if(y>-.075)e=pow(abs(sin((y+.075)*62.8)),.5)*.009;else e=pow(abs(cos(x*4.7)),.5)*.005;h=e*fine;ao*=mix(1.,.62+.38*clamp(e/.0055,0.,1.),fine);}sp=.12;g=20.;}
  if(m==0.||m==8.){sp=.16;g=18.;}
- if(m==8.&&u.x<2.){vec2 q=vec2(abs(u.x),u.y);if(px<.03){float md=floor(fract(t.z)*10.+.5),ink=.0;vec3 dk=vec3(.05,.025,.02);
+ if(m==8.&&u.x<2.){vec2 q=vec2(abs(u.x),u.y);if(px<.03){float md=floor(fract(t.z)*10.+.5),fw=step(.15,fract(t.z)*10.-md);vec3 dk=vec3(.05,.025,.02);
    /* eyes: narrower when concentrating or wincing, wide when shocked */
    vec2 ec=vec2(.35,.13),er=vec2(.21,.205);if(md==2.)er=vec2(.2,.1);if(md==3.)er.y=.15;if(md==1.)er.y=.19;if(md==4.)er=vec2(.23,.26);
-   float e=el(q,ec,er),pu=md==4.?.055:.085;vec3 w=vec3(.97);w=mix(w,dk,smoothstep(pu+.012,pu,length(q-ec-vec2(-.03,-.01))));w=mix(w,vec3(1.),smoothstep(.034,.022,length(vec2(u.x-sign(u.x)*.32-.035,u.y-.16))));k=mix(k,dk,smoothstep(1.24,1.14,e));k=mix(k,w,smoothstep(1.03,.95,e));
+   float e=el(q,ec,er),pu=md==4.?.055:.085;vec3 w=vec3(.97);w=mix(w,dk,smoothstep(pu+.012,pu,length(q-ec-vec2(-.03,-.01))));w=mix(w,vec3(1.),smoothstep(.034,.022,length(vec2(u.x-sign(u.x)*.32-.035,u.y-.16))));
+   /* the women have lashes, finer brows and fuller lips */
+   if(fw>.5){vec2 a=q-ec-er*vec2(.72,.62);float al=clamp(dot(a,vec2(.86,.5))/.12,0.,1.);k=mix(k,dk,smoothstep(.03,.016,length(a-vec2(.86,.5)*.12*al)+.012*al)*step(md,3.5)+smoothstep(.03,.016,length(a-vec2(.86,.5)*.1*al)+.012*al)*step(3.5,md));}
+   k=mix(k,dk,smoothstep(1.24,1.14,e));k=mix(k,w,smoothstep(1.03,.95,e));
    /* brows: tilted down in the middle for concentrating, up for wincing and shock */
-   float tilt=md==3.?.55:md==2.?-.5:md==4.?-.25:-.08,by=md==3.?.33:md==2.?.33:md==4.?.55:.43;k=mix(k,dk,smoothstep(1.12,.92,el(q,vec2(.36,by+tilt*(q.x-.36)),vec2(.23,.055))));
+   float tilt=md==3.?.55:md==2.?-.5:md==4.?-.25:-.08,by=md==3.?.33:md==2.?.33:md==4.?.55:.43;k=mix(k,dk,smoothstep(1.12,.92,el(q,vec2(.36,by+tilt*(q.x-.36)),vec2(.23,fw>.5?.034:.055))));
    /* mouth */
    float x=u.x,mw=md==4.?.15:md==3.?.24:.36,bend=md==2.?-.35:md==1.?1.:md==0.?.7:0.,c0=u.y+.53-bend*(x*x-.05),op=md==1.?.115:md==2.?.075:md==4.?.13:.0;if(abs(x)<mw){float cv=sqrt(1.-x*x/(mw*mw)),th=op*cv+.02,yy=c0+(md==1.?.06*cv:0.);
+    if(fw>.5)k=mix(k,col*vec3(.92,.42,.42),smoothstep(th+.052,th+.036,abs(yy)));
     k=mix(k,vec3(.22,.02,.025),smoothstep(th+.012,th-.006,abs(yy)));if(md==2.){k=mix(k,vec3(.96),smoothstep(.0,-.01,abs(yy)-op*cv+.022));k=mix(k,dk,.75*smoothstep(.014,.004,abs(abs(fract(x*7.+.5)-.5)/7.))*step(abs(yy),op*cv));}if(md==1.)k=mix(k,vec3(.97),smoothstep(-.01,.004,yy-.02)*smoothstep(.0,-.01,abs(yy)-op*cv+.012));}
    k=mix(k,k*vec3(1.1,.74,.68),.35*smoothstep(1.,.3,el(q,vec2(.62,-.24),vec2(.2,.16))));}
   k*=1.-.2*smoothstep(-.3,-.55,u.y)*smoothstep(1.,.5,abs(u.y+.75));}
@@ -1087,7 +1107,7 @@ void main(){if(sh>0.){o=vec4(.03,.05,.02,1.)*sh;return;}
  return {
   get on(){start();return !!gl},
   /* spin turns the whole figure (field view), sc is its scale, n picks the shirt number and skin tone */
-  add(o,p,c,flip,look,{spin=0,sc=1,n=0,px=50}={}){T={o,sc,cr:Math.cos(spin),sr:Math.sin(spin)};hi=px>100||!!c.keep&&px>20;num=n%16+1;mood=c.mood||0;build(p,c,flip,look)},
+  add(o,p,c,flip,look,{spin=0,sc=1,n=0,px=50}={}){T={o,sc,cr:Math.cos(spin),sr:Math.sin(spin)};hi=px>100||!!c.keep&&px>20;num=n%16+1;mood=c.mood||0;fem=c.fem?1:0;build(p,c,flip,look)},
   /* a keeper's glove on its own. y: height, turn: which way it points, tip: how far it has tumbled */
   mitt(o,y,turn,tip,sc){T={o,sc,cr:Math.cos(turn),sr:Math.sin(turn)};hi=false;const c=Math.cos(tip),s=Math.sin(tip),h=[0,y/sc,0];grow(h,TOON.hand,()=>mitt(h,[0,h[1]-s,-c],[0,c,-s]))},
   flush(top){if(!nv||!gl){nv=ni=0;return}FIG.most=Math.max(FIG.most||0,nv);const w=Math.round(cv.width*q),h=Math.round(cv.height*q);if(c3.width!=w||c3.height!=h){c3.width=w;c3.height=h}
@@ -1510,7 +1530,7 @@ function career(f,tm){const from=(tm<0?save.stats:(save.careers||{})[tm])||{},o=
  for(const k in s.bowl||{}){const a=s.bowl[k],q=o.bowl[k];if(!q){o.bowl[k]=[...a];continue}for(let i=0;i<4;i++)q[i]+=a[i];if(a[4]>q[4]||a[4]==q[4]&&a[5]<q[5]){q[4]=a[4];q[5]=a[5]}}}return o}
 function statsPage(f='all',tm=M&&M.tm!=null&&!M.ch&&!M.live?M.tm:save.team){panel('Player stats','',[['Back',()=>menu()]]);const c=career(f,tm),us=tm<0?squad(save.seed):squad(tm),el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e},box=$('stats');box.hidden=false;
  const tabs=el('div');tabs.id='fmts';for(const [k,n] of [['all','All'],['t20','T20'],['odi','50 over'],['test','Test']]){const x=el('button',n);x.setAttribute('aria-pressed',k==f);x.onclick=()=>statsPage(k,tm);tabs.append(x)}
- const sel=el('select');sel.setAttribute('aria-label','Team');for(const [v,n] of [...TEAMS.map((x,i)=>[i+OLD,x.n]),...(save.stats?[[-1,'Original team']]:[])]){const o=el('option',n);o.value=v;o.selected=v==tm;sel.append(o)}sel.onchange=()=>statsPage(f,+sel.value);
+ const sel=el('select');sel.setAttribute('aria-label','Team');for(const [t,l] of [["Men's",[...league(OLD),...(save.stats?[-1]:[])]],["Women's",league(OLD+SIDES)]]){const q=el('optgroup');q.label=t;for(const v of l){const o=el('option',v<0?'Original team':OPPS[v]);o.value=v;o.selected=v==tm;q.append(o)}sel.append(q)}sel.onchange=()=>statsPage(f,+sel.value);
  const table=(head,list)=>{const e=el('table'),h=el('thead'),b=el('tbody'),line=(q,t)=>{const l=el('tr');q.forEach((v,i)=>l.append(el(t||(i?'td':'th'),v)));return l};h.append(line(head,'th'));b.append(...list.map(q=>line(q)));e.append(h,b);return e},per=(a,b,d=1)=>b?(a/b).toFixed(d):'-',nm=k=>us[k].d;
  const B=Object.entries(c.bat).sort((a,b)=>b[1][2]-a[1][2]||a[0]-b[0]),W=Object.entries(c.bowl).sort((a,b)=>b[1][3]-a[1][3]||a[1][2]-b[1][2]),out=[sel,tabs];
  if(B.length)out.push(table(['Batting','Inn','Runs','Best','Avg','SR','50/100'],B.map(([k,a])=>[nm(k),a[0],a[2],a[4]+(a[5]?'*':''),per(a[2],a[0]-a[1]),per(100*a[2],a[3],0),a[6]+'/'+a[7]])));
@@ -1622,12 +1642,14 @@ function menu(h){if(MP)return liveFlow();panel(h||'Super Awesome Cricket','');
 const TIMES={t20:[['day','Day'],['night','Night, under lights']],odi:[['day','Day'],['dn','Day into night']],test:[['day','Day, red ball'],['dn','Day into night, pink ball']]},timeOf=f=>(TIMES[f].find(x=>x[0]==(save.tod||{})[f])||TIMES[f][0])[0];
 /* choose the ground, the time and both teams, then start. go gets the two teams. The last choice is remembered */
 const teamBtn=(i,on,off,fn)=>{const x=document.createElement('button'),k=document.createElement('i'),c=TEAMS[i-OLD].c;k.style.background=`linear-gradient(90deg,${c[0]} 50%,${c.slice(1).sort((a,b)=>apart(b,c[0])-apart(a,c[0]))[0]} 50%)`;x.append(k,OPPS[i]);x.setAttribute('aria-pressed',on);x.disabled=off;x.onclick=fn;return x};
-function pickTeams(title,go,solo,f){const test=f=='test',T=()=>{const box=$('pick'),mk=teamBtn,h=t=>{const e=document.createElement('h2');e.textContent=t;return e},all=TEAMS.map((x,i)=>i+OLD);
+function pickTeams(title,go,solo,f){const test=f=='test',T=()=>{const box=$('pick'),mk=teamBtn,h=t=>{const e=document.createElement('h2');e.textContent=t;return e},all=league(save.team);
   if(save.vs==save.team)save.vs=-1;const any=document.createElement('button');any.className='any';any.textContent='Surprise me';any.setAttribute('aria-pressed',save.vs<0);any.onclick=()=>{save.vs=-1;T()};
   box.replaceChildren(h('Your team'),...all.map(i=>mk(i,i==save.team,false,()=>{save.team=i;T()})),...solo?[]:[h('Opposition'),any,...all.map(i=>mk(i,i==save.vs,i==save.team,()=>{save.vs=i;T()}))]);if(test){const opt=(on,t,fn)=>{const x=document.createElement('button');x.textContent=t;x.className='opt';x.setAttribute('aria-pressed',on);x.onclick=()=>{fn();T()};return x};box.prepend(h('Length'),opt(save.len!='full','Quick: 10 overs a session',()=>save.len='quick'),opt(save.len=='full','Full: 30 overs a session',()=>save.len='full'),h('Wearing pitch'),opt(save.wear!==false,'On: harder on days 3 to 5',()=>save.wear=true),opt(save.wear===false,'Off: same every day',()=>save.wear=false))}
   /* the ground and the time of day. The little picture is the shape of the rope */
+  const swap=w=>{if(isW(save.team)==w)return;const to=w?OLD+SIDES:OLD;save.team=like(save.team,to);if(save.vs>=OLD)save.vs=like(save.vs,to)},who=[["Men's",false],["Women's",true]].map(([t,w])=>{const x=document.createElement('button');x.textContent=t;x.className='opt';x.setAttribute('aria-pressed',isW(save.team)==w);x.onclick=()=>{swap(w);T()};return x});
   if(f){const opt=(on,t,fn)=>{const x=document.createElement('button');x.append(t);x.className='opt';x.setAttribute('aria-pressed',on);x.onclick=()=>{fn();T()};return x},tod=timeOf(f);
-   box.prepend(h('Ground'),...GROUNDS.map((q,i)=>{const x=opt((save.gd||0)==i,q.n,()=>save.gd=i),k=document.createElement('i'),s=document.createElement('small');k.className='rope';k.style.cssText=`width:${q.a*.38}px;height:${q.b*.38}px`;s.textContent=`${q.d}. ${Math.round(toRope(0,q))} m straight, ${Math.round(toRope(Math.PI/2,q))} m square`;x.className='opt gd';x.prepend(k);x.append(s);return x}),h('Time'),...TIMES[f].map(([k,t])=>opt(tod==k,t,()=>save.tod={...save.tod,[f]:k})))}};
+   box.prepend(h('Ground'),...GROUNDS.map((q,i)=>{const x=opt((save.gd||0)==i,q.n,()=>save.gd=i),k=document.createElement('i'),s=document.createElement('small');k.className='rope';k.style.cssText=`width:${q.a*.38}px;height:${q.b*.38}px`;s.textContent=`${q.d}. ${Math.round(toRope(0,q))} m straight, ${Math.round(toRope(Math.PI/2,q))} m square`;x.className='opt gd';x.prepend(k);x.append(s);return x}),h('Time'),...TIMES[f].map(([k,t])=>opt(tod==k,t,()=>save.tod={...save.tod,[f]:k})))}
+  box.prepend(h('Teams'),...who)};
  panel(title,solo||'',[[solo?'Make the draw':'Start',()=>{keep();go(save.team,save.vs<0?rival(save.team):save.vs)}],['Main menu',()=>menu(),1]]);$('pick').hidden=false;T()}
 /* ---------- tournament screens ---------- */
 const CUP_SVG='<svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><path d="M30 22H12c0 24 10 36 26 38M90 22h18c0 24-10 36-26 38" fill="none" stroke="#e0a92e" stroke-width="7"/><path d="M28 12h64c0 40-8 60-32 64C36 72 28 52 28 12z" fill="#ffd84d"/><path d="M40 18c0 28 4 42 14 50-14-6-20-24-20-50z" fill="#fff3b8"/><path d="M54 74h12l3 18H51z" fill="#e0a92e"/><path d="M38 92h44v14H38z" fill="#a07a4c"/></svg>';
@@ -1639,7 +1661,7 @@ function cupPlay(x){const c=save.cup,on=q=>q&&q.cup==c.id&&q.ph!='done',m=cupMin
 function cupPage(){const c=save.cup;if(!c)return cupStart();const m=cupMine(c),T=OPPS[c.tm],el=(t,x,k)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(k)e.className=k;return e},under=[M,save.hold].some(q=>q&&q.cup==c.id&&q.ph!='done'),
   out=c.x.filter(q=>q.s&&q.k!='g'&&(q.a==c.tm||q.b==c.tm)&&q.w!=c.tm)[0],won=c.won==c.tm,groups=!c.x.some(q=>q.k!='g'),
   text=c.won!=null?won?'':OPPS[c.won]+' won the trophy. '+(out?'You went out in the '+cupName(out)+'.':'You went out in the group stage.'):`Your ${cupName(m)} is a ${CUP_AT[m.r].tod} game${atGround(CUP_AT[m.r].gd)}, against ${OPPS[m.a==c.tm?m.b:m.a]}.`+(m.k=='g'?'':m.k=='s'?' Win and you are in the final.':' Win and the trophy is yours.');
- panel(won?T+' are champions!':'Tournament',text,c.won==null?[[under?'Carry on with your '+cupName(m):'Play your '+cupName(m),()=>cupPlay($('act0'))],['Main menu',()=>menu(),1],['Start again',()=>sure($('act2'),'Tap again to scrap this tournament',cupStart),1]]:[['New tournament',cupStart],['Main menu',()=>menu(),1]]);
+ panel(won?T+' are champions!':isW(c.tm)?"Women's tournament":'Tournament',text,c.won==null?[[under?'Carry on with your '+cupName(m):'Play your '+cupName(m),()=>cupPlay($('act0'))],['Main menu',()=>menu(),1],['Start again',()=>sure($('act2'),'Tap again to scrap this tournament',cupStart),1]]:[['New tournament',cupStart],['Main menu',()=>menu(),1]]);
  $('card').className='cup';const box=$('stats'),grid=(cls,head,list)=>{const e=el('table',null,cls),line=(q,t,k)=>{const l=el('tr',null,k);q.forEach((v,i)=>{const d=el(t||(i?'td':'th'));d.append(v);l.append(d)});return l};if(head){const h=el('thead');h.append(line(head,'th'));e.append(h)}const b=el('tbody');b.append(...list.map(([q,k])=>line(q,'',k)));e.append(b);return e},parts=[];
  if(won){const d=el('div',null,'trophy');d.innerHTML=CUP_SVG;const n=(save.cups||{})[c.tm]||1;d.append(el('span',n>1?plural(n,'trophy').replace('trophys','trophies')+' so far':'Your first trophy with '+T));parts.push(d)}
  const sc=(q,i)=>q.s?q.s[i][0]+(q.s[i][1]>9?'':'/'+q.s[i][1]):'',side=(q,i)=>{const t=i?q.b:q.a,e=el('span',OPPS[t],(t==c.tm?'you ':'')+(q.s&&q.w!=t&&q.w!=null?'lost':''));return e},duel=q=>[0,1].map(i=>[[side(q,i),sc(q,i)],(i?'':'top')+(q.s&&q.w!=(i?q.b:q.a)&&q.w!=null?' lost':'')]);
@@ -1694,7 +1716,7 @@ $('inv').onclick=()=>save.inv&&invite(save.inv);
  Two phones, one batting at a time. The other sees every ball. The phones talk straight to each other over WebRTC, the way Super Awesome Golf does it: PeerJS's free public server only introduces them, and its relays help when they can't reach each other.
  MP: {host, code, token, k: 0 for the host or 1, room: {o, wear, d, gd, tod, p: the two players}, met: whether they have been in touch since the game was opened, S: the match (see liveNew), line, up: connected, view: 'room' while in the lobby, on: the screen now showing, key: what it was drawn for}
  VER: two phones only play together if this matches. Raise it when the messages, the teams, the grounds or the levels change */
-const VER=3,NET={broker:'wss://0.peerjs.com/peerjs?key=peerjs&version=1.5.5',name:'super-awesome-cricket-',ice:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]},
+const VER=4,NET={broker:'wss://0.peerjs.com/peerjs?key=peerjs&version=1.5.5',name:'super-awesome-cricket-',ice:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]},
  uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),v=>(v%36).toString(36)).join(''),gameCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(4)),v=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[v%32]).join(''),codeOf=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4),
  el=(t,x,k)=>{const e=document.createElement(t);if(x!=null)e.append(x);if(k)e.className=k;return e};
 if(!save.id)save.id=uid();
@@ -1727,7 +1749,8 @@ function listen(){const X=MP;let br;try{br=broker(NET.name+X.code,X.token,(type,
   else if(type=='CANDIDATE'){const L=X.lines.get(src);if(L)L.got(type,p)}})}catch(e){X.again=Date.now()+5000}X.br=br}
 const linked=X=>{X.up=X.met=true;X.failed=0;X.quiet=Date.now();X.idle=0;touched()};
 const tellRoom=()=>{keep();if(MP.line)MP.line.say({t:'room',room:MP.room,S:MP.S})};
-const anyTeam=(tm,not)=>Number.isInteger(tm)&&TEAMS[tm-OLD]&&tm!=not?tm:rival(not);
+/* the guest's choice if it can stand, moved to the men's or women's side the host chose */
+const anyTeam=(tm,not)=>{if(!Number.isInteger(tm)||!TEAMS[tm-OLD])return rival(not);tm=like(tm,not);return tm!=not?tm:rival(not)};
 function hostHears(L,m){const X=MP;if(!X||!X.host)return;const r=X.room;
  if(m.t=='hi'){const no=why=>L.say({t:'no',why}),id=String(m.id).slice(0,40),p=r.p[1];
   if(m.v!=VER)return no('One of you has an older version of the game. Close it, open it again, and retry.');if(id==save.id)return no('You are hosting this game on another screen.');
@@ -1747,7 +1770,7 @@ function dial(){const X=MP;X.since=Date.now();X.tries++;X.first=X.first||X.since
   else if(type=='EXPIRE'){if(X.far<2){if(!X.room)X.misses=(X.misses||0)+1;L?L.end():lost()}} /* a host who has just switched apps is back in a few seconds, so keep looking for a while */
   else if(type=='SHUT'||type=='ERROR'||type=='ID-TAKEN')L?L.end():lost()})}catch(e){X.again=Date.now()+5000}X.br=br}
 function guestHears(L,m){const X=MP;if(!X||X.line!=L)return;if(m.t=='no')return leaveLive(String(m.why).slice(0,120));
- if(m.t=='room'){const r=m.room,ok=(v,a)=>a.includes(v);if(!r||!Array.isArray(r.p)||r.p.length!=2||!ok(r.o,LIVE.overs)||!DIFFS[r.d]||!GROUNDS[r.gd]||!r.p.every(p=>p&&TEAMS[p.tm-OLD]))return;
+ if(m.t=='room'){const r=m.room,ok=(v,a)=>a.includes(v);if(!r||!Array.isArray(r.p)||r.p.length!=2||!ok(r.o,LIVE.overs)||!DIFFS[r.d]||!GROUNDS[r.gd]||!r.p.every(p=>p&&TEAMS[p.tm-OLD])||isW(r.p[0].tm)!=isW(r.p[1].tm))return;
   X.room={o:r.o,wear:r.wear?1:0,d:r.d,gd:r.gd,tod:todOf(r.o,r.tod),p:r.p.map((p,i)=>({n:tidy(p.n)||'Player '+(i+1),tm:p.tm}))};take(m.S);keep();return changed()}
  hears(m)}
 /* ---- both ---- */
@@ -1889,8 +1912,9 @@ function showRoom(){const X=MP,r=X.room;if(!r)return panel('Joining game '+X.cod
  if(X.host)$('act0').disabled=!X.up||!p;const parts=[];
  if(X.host){const c=el('div',null,'code'),x=el('button','Send invite');x.onclick=()=>inviteTo(X.code);c.append(el('b',X.code),x);parts.push(c)}
  for(const k of [0,1]){const q=r.p[k],d=el('div',null,'who');d.append(el('span',q?(k==X.k?'You':q.n):'Waiting for your friend'),el('span',q?OPPS[q.tm]:''));parts.push(d)}
- if(!X.host)parts.push(el('p',`${isT(r)?`${liveName(r.o)} with two innings each`:r.o+' overs each'} on ${DIFFS[r.d].n} level, ${r.tod=='dn'?'day into night':'a '+r.tod+' game'}${atGround(r.gd)}.`+(isT(r)?` ${r.o=='quick'?10:30} overs a session, for five days. ${r.wear?'The pitch wears.':''}`:'')));$('stats').replaceChildren(...parts);$('stats').hidden=false;
- const box=$('pick');box.replaceChildren(el('h2','Your team'),...TEAMS.map((x,i)=>i+OLD).map(i=>teamBtn(i,i==me.tm,!!other&&i==other.tm,()=>{save.team=me.tm=i;if(X.host)tellRoom();else{keep();if(X.line)X.line.say({t:'me',tm:i})}changed()})));
+ if(!X.host)parts.push(el('p',`${isW(me.tm)?"Women's teams. ":''}${isT(r)?`${liveName(r.o)} with two innings each`:r.o+' overs each'} on ${DIFFS[r.d].n} level, ${r.tod=='dn'?'day into night':'a '+r.tod+' game'}${atGround(r.gd)}.`+(isT(r)?` ${r.o=='quick'?10:30} overs a session, for five days. ${r.wear?'The pitch wears.':''}`:'')));$('stats').replaceChildren(...parts);$('stats').hidden=false;
+ const box=$('pick');box.replaceChildren(el('h2','Your team'),...league(me.tm).map(i=>teamBtn(i,i==me.tm,!!other&&i==other.tm,()=>{save.team=me.tm=i;if(X.host)tellRoom();else{keep();if(X.line)X.line.say({t:'me',tm:i})}changed()})));
+ if(X.host)box.prepend(el('h2','Teams'),...[["Men's",OLD],["Women's",OLD+SIDES]].map(([t,to])=>opt(isW(me.tm)==isW(to),t,()=>{for(const q of r.p)q.tm=like(q.tm,to);save.team=me.tm;tellRoom();changed()})));
  if(X.host)box.append(el('h2','Match'),...LIVE.overs.map(n=>opt(r.o==n,liveName(n),()=>{r.o=n;r.tod=todOf(n,r.tod);tellRoom();changed()})),...isT(r)?[el('h2','Wearing pitch'),opt(r.wear,'On',set('wear',1)),opt(!r.wear,'Off',set('wear',0))]:[],el('h2','Level'),...LEVELS.map(i=>opt(r.d==i,DIFFS[i].n,set('d',i))),el('h2','Ground'),...GROUNDS.map((q,i)=>opt(r.gd==i,q.n,set('gd',i))),el('h2','Time'),opt(r.tod=='day','Day',set('tod','day')),opt(r.tod!='day',isT(r)?'Day into night':'Night',set('tod',todOf(r.o,'night'))));
  box.hidden=false}
 async function inviteTo(code){const text='Play me live at Super Awesome Cricket. Game code: '+code,url=location.href.split('#')[0]+'#join='+code,say=x=>{$('fnote').textContent=x;$('fnote').hidden=false;$('fnote').scrollIntoView({block:'nearest'})};
@@ -1918,7 +1942,7 @@ $('jc').onkeydown=e=>{if(e.key=='Enter')$('joinb').onclick()};$('frb').onclick=(
 function invited(){const m=/^#join=([a-z0-9]{4})$/i.exec(location.hash);if(!m)return false;history.replaceState(null,'',location.pathname+location.search);if(MP)return true;if(!paused)$('pause').onclick();settle();showFriends('You have been invited to game '+codeOf(m[1])+'. Check your name, then tap Join.');$('jc').value=codeOf(m[1]);return true}
 function newMatch(f){pickTeams(FMT[f].n,(tm,opp)=>startMatch(f,tm,opp,{gd:save.gd||0,tod:timeOf(f)}),null,f)}
 function startMatch(f,tm,opp,more){shelve();save.hold=save.mp=null;G=null;ph='idle';shot=res=null;M={f,d:save.diff,tm,opp,...(f=='test'?{len:save.len=='full'?'full':'quick',wear:save.wear!==false}:{}),...more,out:[twelfth(tm),twelfth(opp)],won:Math.random()<.5,pick:Math.random()<.5?'bat':'bowl',first:null,inn:[],ph:'toss'};keep();flow()}
-function flow(){if(M.live)return MP?liveFlow():rejoin();if(M.ch&&M.ph!='bat')return flowCh();const again=M.inn.some(x=>x.b)?[['Scorecard',()=>scorePage(flow),1]]:[],full=(...q)=>{panel(...q);scoreTabs(M)};const o=OPPS[M.opp],f=FMT[M.f],name=M.cup?M.stage:f.n,cap=x=>x[0].toUpperCase()+x.slice(1),where=atGround(M.gd),off=M.tm==null?'':` ${squad(M.tm)[M.out[0]].n} ${squad(M.tm)[M.out[0]].s} is 12th man for ${OPPS[M.tm]}.`,toss=who=>()=>{M.first=who;nextInn()};
+function flow(){if(M.live)return MP?liveFlow():rejoin();if(M.ch&&M.ph!='bat')return flowCh();const again=M.inn.some(x=>x.b)?[['Scorecard',()=>scorePage(flow),1]]:[],full=(...q)=>{panel(...q);scoreTabs(M)};const o=OPPS[M.opp],f=FMT[M.f],name=M.cup?M.stage:f.n,cap=x=>x[0].toUpperCase()+x.slice(1),where=atGround(M.gd),off=M.tm==null?'':` ${squad(M.tm)[M.out[0]].n} ${squad(M.tm)[M.out[0]].s} is 12th ${isW(M.tm)?'player':'man'} for ${OPPS[M.tm]}.`,toss=who=>()=>{M.first=who;nextInn()};
  if(M.ph=='toss')return M.won?panel('You won the toss',`${cap(name)} against ${o}${where}. What will you do?`+off,[['Bat first',toss('you')],['Bowl first',toss('ai')]]):panel(o+' won the toss',`They chose to ${M.pick} first in this ${name}${where}.`+off,[['Continue',toss(M.pick=='bat'?'ai':'you')]]);
  if(M.ph=='bat'){G=M.inn[M.inn.length-1];if(!end())go();return}
  const i=M.inn.length,back=['Main menu',()=>menu(),1];

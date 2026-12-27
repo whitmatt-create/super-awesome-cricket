@@ -124,9 +124,13 @@ The bowler has no cap on (`bare`). The keeper wears gloves and pads (`keep`). Wh
 
 ## Teams
 
-There are eight teams, listed in `TEAMS` with their colours and squads of 12. You pick your team and the opposition before each match or challenge. One player from each side, never the keeper, sits out at random. In coloured kit, the fielding side changes shirts if the two teams look alike.
+There are eight teams, listed at the top of `TEAMS` with their colours and squads of 12. You pick your team and the opposition before each match or challenge. One player from each side, never the keeper, sits out at random. In coloured kit, the fielding side changes shirts if the two teams look alike.
 
 The first six names in `OPPS` are from before there were teams. They stay so that old matches and challenge links still work, so add new teams at the end of `TEAMS`.
+
+Every team has a men's and a women's side, chosen under **Teams** when a match, tournament or live game is set up (`isW`, `league`, `like`). Nets use whichever was chosen last. The women's sides have the same names, colours and surnames, and the same batting order and bowling, so they play exactly the same. Their first names are in `WOMEN`, one for each place in the squad. They are the second eight in `TEAMS`, so a new team has to go in at the end of the men's list and get a line in `WOMEN`, and because that moves the women's numbers, saved women's matches, stats and trophies would need moving too. Women only play women. Player stats and trophies are kept separately.
+
+The women wear the same kit as the men, long trousers included. `fem` in `face` and `FIG` gives them their own build, faces and hair, such as a ponytail or plait out of the back of the cap (`WSTYLE` for the Combs).
 
 ## Matches
 
