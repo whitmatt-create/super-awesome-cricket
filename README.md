@@ -118,6 +118,8 @@ The look is slightly cartoony: bigger heads, hands and shoes, flat shading and a
 
 Each player's skin, hair, beard and face shape are worked out from his name (`face`), so they never change. `STYLE` sets the ones that match a name. `mood` picks the expression. After a four, six, dropped catch or wicket, the batter's face pops up in the corner (`badge`).
 
+The bowler has no cap on (`bare`). The keeper wears gloves and pads (`keep`), and in the field view the gloves are bigger (`mitt` in `top`) so they can be seen. There is no umpire.
+
 ## Teams
 
 There are eight teams, listed in `TEAMS` with their colours and squads of 12. You pick your team and the opposition before each match or challenge. One player from each side, never the keeper, sits out at random. In coloured kit, the fielding side changes shirts if the two teams look alike.
