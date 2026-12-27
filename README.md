@@ -12,7 +12,16 @@ Driving a short ball is risky. However good the timing, there is a 40% chance th
 
 Tap to block. A block rarely scores but is the safest way to keep your wicket.
 
-Each batter gets their eye in by spending time at the crease. Every ball survived counts, including blocks, leaves and singles, and well timed shots, fours and sixes add extra. The bar at the top left shows how set they are. A full bar makes the timing window 30% wider and the perfect timing window 50% wider. A scrappy shot or a miss sets it back slightly, by less than one safe ball earns. A new batter starts from nothing. The numbers are in `EYE` in index.html.
+Each batter gets their eye in by spending time at the crease. Every ball survived counts, including blocks, leaves and singles, and well timed shots, fours and sixes add extra. The bar at the top left shows how set they are, and the batter's name changes colour there and in the score (`SETTLED`):
+
+- **Fresh** (green): the first few balls. The timing windows for a swing are 20% narrower, but not for a block, so it pays to play safe. Every ball survived counts in full here, even a miss, so it lasts eight balls at most. Batters get through it in five and all-rounders in six, or sooner with good shots.
+- **Getting set** (yellow): timing gets easier with every ball. A batter who gets this far can't go back to fresh.
+- **Eye in** (orange): the bar is full and timing is at its easiest.
+- **On fire** (red): see below.
+
+Challenges show the stages but leave out the harder timing when fresh, so that links already sent play the same.
+
+ A full bar makes the timing window 30% wider and the perfect timing window 50% wider. After the first few balls, a scrappy shot or a miss sets it back slightly, by less than one safe ball earns. A new batter starts from nothing. The numbers are in `EYE` in index.html.
 
 Two boundaries in a row with your eye in set a batter on fire for his next six balls. Before his eye is in, two in a row have a 5% chance of getting it in straight away, including a 1% chance of setting him on fire too. Shots carry further, sixes land deeper and ground shots are quicker. The numbers are in `HOT`.
 
@@ -36,7 +45,7 @@ The levels have moved along one twice, so the first two entries in `DIFFS` are o
 
 A match keeps the level it began on. Changing the level during a match offers to start it again. Tournament matches and challenges are locked.
 
-Easy shows the timing bar from the nets (`meter`), with the last ten swings of the innings. In the nets, a circle also shows where the ball will reach the bat, and a ring closes onto it.
+Easy shows the timing bar from the nets (`meter`), with the last ten swings of the innings. Its perfect band widens as the batter gets his eye in. In the nets, a circle also shows where the ball will reach the bat, and a ring closes onto it.
 
 ## Menu
 

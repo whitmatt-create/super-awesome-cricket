@@ -22,8 +22,8 @@ header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 14px;a
 #score{font:800 36px/1 'Barlow Condensed',Impact,sans-serif;font-variant-numeric:tabular-nums}
 #need{font-size:15px;line-height:1.3}
 #pair{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px;height:24px;font-size:16px;line-height:24px}
-#pair div{display:flex;gap:6px;white-space:nowrap;color:#b9d3c9}#pair span{overflow:hidden;text-overflow:ellipsis}#pair b{font-variant-numeric:tabular-nums}#pair .on{color:var(--sun);font-weight:700}#pair .on:before{content:'';flex:none;width:8px;height:8px;border-radius:50%;background:var(--sun);align-self:center}
-#pair .hot{color:#ff9a3d;font-weight:700}#pair .hot:after{content:'\1F525';font-size:14px}
+#pair div{display:flex;gap:6px;white-space:nowrap;color:#b9d3c9}#pair span{overflow:hidden;text-overflow:ellipsis}#pair b{font-variant-numeric:tabular-nums}#pair .on{color:var(--sun);font-weight:700}#pair .on:before{content:'';flex:none;width:8px;height:8px;border-radius:50%;background:currentColor;align-self:center}
+#pair .hot{font-weight:700}#pair .hot:after{content:'\1F525';font-size:14px}
 #ball{grid-column:1/-1;display:flex;gap:7px;height:24px;font-size:16px;line-height:22px;white-space:nowrap;color:#fff}#ball b{font-variant-numeric:tabular-nums}#ball i{font-style:normal;color:#b9d3c9;overflow:hidden;text-overflow:ellipsis;font-family:'Barlow Condensed','Roboto Condensed','Arial Narrow',sans-serif;font-weight:600;font-size:17px}#ball:not(:empty):before{content:'';flex:none;width:9px;height:9px;border-radius:50%;background:var(--ball,#e2394b);align-self:center}
 #pick{display:grid;gap:6px;grid-template-columns:1fr 1fr}#pick h2{grid-column:1/-1;font:700 17px Barlow,system-ui,sans-serif;margin:4px 0 0}#pick button{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 8px;font-size:15px;line-height:1.1;text-align:left;background:#24594a;color:#fff;border:2px solid transparent}#pick button[aria-pressed=true]{border-color:var(--sun)}#pick button:disabled{opacity:.35}#pick .gd{display:grid;grid-template-columns:30px minmax(0,1fr);gap:2px 8px;align-content:center}#pick .gd small{grid-column:1/-1;font:500 14px/1.25 Barlow,system-ui,sans-serif;color:#d3e4dd}#pick .gd .rope{justify-self:center;background:#5a9a40}#pick i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #fff}#pick .any{grid-column:1/-1;justify-content:center}#pick:not([hidden])~#acts{position:sticky;bottom:-16px;margin:0 -20px -20px;padding:10px 20px 16px;grid-template-columns:3fr 2fr;gap:8px;background:var(--board);border-radius:0 0 14px 14px}
 #stats select{font:700 17px Barlow,system-ui,sans-serif;min-height:46px;border:2px solid #24594a;border-radius:8px;padding:8px 12px;background:#24594a;color:#fff;width:100%}
@@ -115,7 +115,7 @@ header{display:flex;gap:6px 28px;padding:6px 16px;min-height:58px}#need{flex:1 1
 <div id="acts" hidden></div>
 <div id="how" hidden><h2>Batting</h2><ul><li><b>Swipe</b> as the ball reaches you</li><li><b>Aim:</b> up is straight, down is behind you, left and right are square</li><li><b>Quick flick:</b> hits it in the air</li><li><b>Slower swipe:</b> keeps it on the ground</li><li><b>Tap:</b> blocks</li></ul>
 <h2>Pick your shot</h2><ul><li><b>Short ball:</b> hit it left, right or behind you. Drive it straight and it can hit you on the head</li><li><b>Full ball:</b> drive it straight</li></ul>
-<h2>Build your innings</h2><ul><li><b>Eye in:</b> time at the crease makes timing easier</li><li><b>On Fire:</b> with your eye in, two boundaries in a row mean six balls of bigger hits</li></ul>
+<h2>Build your innings</h2><ul><li><b style="color:#7ee081">Fresh:</b> a new batter finds timing hard for the first few balls, so block or play safe</li><li><b style="color:#ffd84d">Getting set:</b> timing gets easier with every ball</li><li><b style="color:#ff9f2e">Eye in:</b> timing is at its easiest</li><li><b style="color:#ff6257">On Fire:</b> with your eye in, two boundaries in a row mean six balls of bigger hits</li></ul>
 <div id="howpc" hidden><h2>On a computer</h2><ul><li><b>Controller:</b> flick either stick to swing, the same way as a swipe. It goes in the air, or along the ground if you hold <b>L1</b></li><li><b>Cross</b> blocks, and starts the next over. <b>Options</b> opens the menu</li><li><b>Mouse:</b> hold the button and drag to swing, or click to block</li><li><b>Keyboard:</b> arrow keys to swing, with Shift to keep it down, and space to block</li></ul></div>
 <label><input type="checkbox" id="nohow"> Don't show this again</label><button id="howok">Got it</button></div>
 <div id="set" hidden><button id="snd" class="quiet">Sound on</button><button id="crowd" class="quiet">Crowd on</button><button id="fx" class="quiet">Effects on</button><button id="full" class="quiet">Go full screen</button><button id="setok">Done</button></div>
@@ -540,17 +540,25 @@ function bookCup(){const c=save.cup;if(!M||!M.cup||M.booked||!c||M.cup!=c.id||M.
 const keep=()=>{bookCup();save.m=M;if(MP)save.mp=mpSaved();try{localStorage.setItem('swipe-cricket',JSON.stringify(save))}catch(e){}};
 /* getting your eye in: each batter has a level from 0 to 1. Time at the crease is what counts: every ball survived adds EYE.ball, whether it was blocked, left or nudged for one.
  Well timed shots, runs of them, fours and sixes add more on top. A scrappy shot takes off EYE.poor and a play and miss EYE.miss, each less than one safe ball earns. It starts again with a new batter.
- A full level widens the timing window by EYE.ease and the window for perfect timing by EYE.fire */
-const EYE={ease:.3,fire:.5,ball:.035,good:.02,streak:.006,four:.03,six:.05,poor:.015,miss:.025};
+ A full level widens the timing window by EYE.ease and the window for perfect timing by EYE.fire.
+ Below EYE.fresh he is fresh: both windows are EYE.raw times as wide for swings, but not for blocks. Every ball he survives while fresh counts in full, even a miss, so it is over in five to eight balls, and he can't go back to it.
+ Challenges show the levels but leave out the fresh rules, so that links already sent play the same */
+const EYE={fresh:.2,raw:.8,ease:.3,fire:.5,ball:.035,good:.02,streak:.006,four:.03,six:.05,poor:.015,miss:.025};
 const eye=()=>G&&G.eye&&G.at&&G.eye[G.at[0]]||0;
-const perfect=()=>.035*(stg().fine||1)*(1+EYE.fire*(shot&&shot.eye||0));
+/* the four stages a batter goes through, with the colour of his name in each */
+const SETTLED={fresh:['Fresh','#7ee081'],set:['Getting set','#ffd84d'],in:['Eye in','#ff9f2e'],hot:['On fire','#ff6257']};
+const settled=k=>{const v=G.eye&&G.eye[k]||0;return SETTLED[hot(k)?'hot':v>=1?'in':v>=EYE.fresh?'set':'fresh']};
+/* how wide the timing windows are for a swing at eye level v: narrower while he is fresh */
+const raw=v=>v<EYE.fresh&&G&&!G.nets&&!inCh()?EYE.raw:1;
+const perfect=()=>{const v=shot?shot.eye||0:eye();return .035*(stg().fine||1)*raw(v)*(1+EYE.fire*v)};
 function settleIn(runs){const k=G.at[0],o=shot&&shot.r,was=eye();let v=was+EYE.ball,run=G.run&&G.run[0]==k?G.run[1]:0;
  if(shot&&o.miss){v=was-EYE.miss;run=0}else if(shot&&!shot.block&&o.q<.5){v=was-EYE.poor;run=0}else if(shot&&!shot.block&&o.q>=.7){v+=EYE.good+EYE.streak*Math.min(4,run);run++}
+ if(!inCh())v=Math.max(v,was<EYE.fresh?was+EYE.ball:EYE.fresh);
  v+=runs==6?EYE.six:runs==4?EYE.four:0;if(v>was)v=was+(v-was)*skill().eye;
  G.eye=G.eye||{};G.eye[k]=clamp(v);G.run=[k,run];if(was<1&&v>=1)G.saw=k}
 /* the skill of the batter on strike */
 const skill=()=>SKILL[G&&G.at&&(ours()[G.at[0]%11]||{}).role||'all'];
-const stg=()=>{const k=1+EYE.ease*eye();if(!M||G&&G.nets)return {...NETS,ease:NETS.ease*k,hot:hot()};const d=DIFFS[M.d];return {...d,ease:d.ease*FMT[M.f].ease*k*skill().ease*(ph=='fly'&&b&&b.tough||1),hot:hot(),...(inCh()?{plan:0,cross:0}:{})}};
+const stg=()=>{const k=(1+EYE.ease*eye())*(shot&&shot.block?1:raw(eye()));if(!M||G&&G.nets)return {...NETS,ease:NETS.ease*k,hot:hot()};const d=DIFFS[M.d];return {...d,ease:d.ease*FMT[M.f].ease*k*skill().ease*(ph=='fly'&&b&&b.tough||1),hot:hot(),...(inCh()?{plan:0,cross:0}:{})}};
 /* balls gone in a Test before and during this innings */
 const testUsed=()=>usedBy(M,M.inn.length-1)+(G?G.b:0),isTest=()=>!!(M&&M.f=='test'&&!(G&&G.nets));
 /* balls left on fire for batter k, 0 when he isn't */
@@ -830,7 +838,7 @@ const meterW=()=>WIDE?Math.min(W/UI-24,460):W-24;
 function meter(){panelled(drawMeter)}
 function drawMeter(sw){const E=G.errs||[],w=meterW(),x=(sw-w)/2,y=12,X=e=>x+w/2+clamp(e/.2,-1,1)*(w/2-14),z=(a,col)=>rr(g,X(-a),y+27,X(a)-X(-a),14,3,col);g.globalAlpha=.9;rr(g,x,y,w,50,9,'#12382c');g.globalAlpha=1;
  g.font='700 15px Barlow,sans-serif';g.fillStyle='#fff';g.textAlign='left';g.fillText('Early',x+12,y+18);g.textAlign='right';g.fillText('Late',x+w-12,y+18);g.textAlign='center';g.fillStyle='#ffd84d';g.fillText('Perfect',x+w/2,y+18);
- z(.2,'#24594a');z(.09,'#3f8f73');z(.035,'#ffd84d');E.forEach((e,i)=>{const l=i==E.length-1;g.globalAlpha=l?1:.25+.4*i/E.length;oval(g,X(e),y+34,l?8:4.5,l?8:4.5,'#12382c');oval(g,X(e),y+34,l?6:3.5,l?6:3.5,l?'#ff6b4a':'#fff')});g.globalAlpha=1}
+ z(.2,'#24594a');z(.09,'#3f8f73');z(perfect(),'#ffd84d');E.forEach((e,i)=>{const l=i==E.length-1;g.globalAlpha=l?1:.25+.4*i/E.length;oval(g,X(e),y+34,l?8:4.5,l?8:4.5,'#12382c');oval(g,X(e),y+34,l?6:3.5,l?6:3.5,l?'#ff6b4a':'#fff')});g.globalAlpha=1}
 
 function stumps(z){for(const x of [-.11,0,.11]){const a=P(x,0,z),e=P(x+(bowled&&z<1?x*3+.05:0),bowled&&z<1?.55:.72,z);limb(g,[a,e],a[2]*.045,'#f7e3b0')}if(!(bowled&&z<1)){const a=P(-.13,.73,z),e=P(.13,.73,z);limb(g,[a,e],a[2]*.035,'#c98f45')}}
 /* ---------- people: jointed 3D figures. x is the off side, y is up, z is towards the bowler ---------- */
@@ -1285,7 +1293,7 @@ function mini(){/* large and central while the field is set, then shrinks into t
  const S=G&&M&&stage(M.f,G.b);if(!S||S.n||ph=='over')return;const big=u>.5,tx='Power play';g.font=`700 ${(big?16:12)*UI}px Barlow,sans-serif`;const w=g.measureText(tx).width+(big?24:14)*UI,h=(big?28:20)*UI,X=Math.min(x,W-w/2-6),Y=y+r+(big?10:5);rr(g,X-w/2,Y,w,h,h/2,'#ffd84d');g.fillStyle='#12382c';g.textAlign='center';g.fillText(tx,X,Y+h/2+(big?5.5:4)*UI)}
 /* how well set the batter on strike is */
 function eyeBar(y0){if(G&&G.at)panelled(()=>drawEye(y0))}
-function drawEye(y0){const hb=hot(),v=hb?hb/HOT.balls:eye(),full=v>=1||hb,x=12,w=138,y=y0+24;if(hb)flames(x,y0,w);g.globalAlpha=.88;rr(g,x,y0,w,62,9,hb?'#3a1a10':'#12382c');g.globalAlpha=1;g.font='700 14px Barlow,sans-serif';g.textAlign='left';g.fillStyle='#fff';g.fillText(ours()[G.at[0]%11].d,x+10,y0+18,w-20);g.fillStyle=hb?'#ff9a3d':full?'#ffd84d':'#fff';g.fillText(hb?'On fire: '+plural(hb,'ball'):full?'Eye in':'Getting set',x+10,y+17);rr(g,x+10,y+24,w-20,6,3,'#24594a');if(v>.03)rr(g,x+10,y+24,(w-20)*v,6,3,hb?'#ff6b2b':full?'#ffd84d':'#7fd3e6')}
+function drawEye(y0){const hb=hot(),v=hb?hb/HOT.balls:eye(),[name,col]=settled(G.at[0]),x=12,w=138,y=y0+24;if(hb)flames(x,y0,w);g.globalAlpha=.88;rr(g,x,y0,w,62,9,hb?'#3a1a10':'#12382c');g.globalAlpha=1;g.font='700 14px Barlow,sans-serif';g.textAlign='left';g.fillStyle=col;g.fillText(ours()[G.at[0]%11].d,x+10,y0+18,w-20);g.fillText(hb?name+': '+plural(hb,'ball'):name,x+10,y+17);rr(g,x+10,y+24,w-20,6,3,'#24594a');if(v>.03)rr(g,x+10,y+24,(w-20)*v,6,3,col)}
 /* licks of flame along the top of the panel, behind it */
 function flames(x,y,w){const n=still?0:performance.now()/130;for(const [c,k,o] of [['#ff5a1f',1,0],['#ffb52e',.62,1.7]])for(let i=0;i<9;i++){const a=x+8+i*(w-16)/8,h=(9+4*Math.sin(n+i*2.1+o))*k,b=9*k+2,z=3*Math.sin(n*.8+i*1.3);g.fillStyle=c;for(const [m,q] of [[y+3,-1]]){g.beginPath();g.moveTo(a-b,m);g.quadraticCurveTo(a-b*.6,m+q*h*.5,a+z,m+q*h);g.quadraticCurveTo(a+b*.6,m+q*h*.5,a+b,m);g.closePath();g.fill()}}}
 function words(big,small,y){g.textAlign='center';g.lineJoin='round';g.font=`800 ${54*UI}px 'Barlow Condensed',Impact,sans-serif`;g.lineWidth=9*UI;g.strokeStyle='#12382c';const fit=W-20;g.strokeText(big,W/2,y,fit);g.fillStyle='#fff';g.fillText(big,W/2,y,fit);if(small){const v=y+28*UI;g.font=`700 ${18*UI}px Barlow,sans-serif`;g.lineWidth=6*UI;g.strokeText(small,W/2,v);g.fillStyle='#ffd84d';g.fillText(small,W/2,v)}}
@@ -1312,7 +1320,7 @@ function pair(){$('ball').style.setProperty('--ball',({[RED[0]]:'#e2394b',[PINK[
  if(G.bw&&G.bw.i!=null){const w=G.bw,F=G.fig||{},f=F[w.i]||[0,0,0],all=Object.values(F).reduce((a,v)=>a+v[0],0)==G.b,e=(t,x)=>{const o=document.createElement(t);o.textContent=x;return o};
   $('ball').replaceChildren(e('span',opp(w.i)),...(all?[e('b',f[2]+'/'+f[1]+' ('+overs(f[0])+')')]:[]),e('i',(w.arm=='R'?'right':'left')+' arm '+w.type+', '+((hand(0)>0?w.R:w.L)>0?'over':'around')))}
  const s=G.sl=G.sl||[...at].sort((a,b)=>a-b);for(const i of [0,1])if(!at.includes(s[i]))s[i]=at.find(k=>!s.includes(k));
- $('pair').replaceChildren(...s.map(k=>{const d=document.createElement('div'),n=document.createElement('span'),q=document.createElement('b');n.textContent=ours()[k%11].d;q.textContent=bats(k);if(k==at[0]){d.className='on';d.setAttribute('aria-label',n.textContent+' '+q.textContent+', on strike'+(hot(k)?', on fire':''))}if(hot(k))d.classList.add('hot');d.append(n,q);return d}))}
+ $('pair').replaceChildren(...s.map(k=>{const d=document.createElement('div'),n=document.createElement('span'),q=document.createElement('b');n.textContent=ours()[k%11].d;q.textContent=bats(k);const [name,col]=settled(k);d.style.color=col;d.setAttribute('aria-label',n.textContent+' '+q.textContent+(k==at[0]?', on strike':'')+', '+name.toLowerCase());if(k==at[0])d.className='on';if(hot(k))d.classList.add('hot');d.append(n,q);return d}))}
 function hud(){const n=$('need');$('pause').textContent=G&&G.view?'Commentary':'Menu';$('pause').style.padding=G&&G.view?'8px 10px':'';if(ph!='over')pair();if(!G&&MP&&M&&M.live){const i=M.inn.length-1,I=M.inn[i];$('score').textContent=I?I.r+'/'+I.w:'0/0';n.textContent=I?(I.who=='you'?'You':M.foe)+': '+(isT(MP.S)?'over '+overs(I.b):overs(I.b)+' of '+MP.S.o+' overs'):'v '+M.foe;return}
  if(!G){$('score').textContent=M?(M.ch?'5 overs':FMT[M.f].n):'0/0';n.textContent=M?'v '+foe():'Pick a match to start';return}
  if(G.nets){$('score').textContent='Nets';n.textContent=G.b?plural(G.b,'ball')+'. '+(G.pf||0)+' perfect, '+(G.cl||0)+' close':'Swing as the ring closes';if(G.bw&&G.at){const q=(t,x)=>{const e=document.createElement(t);e.textContent=x;return e},w=G.bw;const d=document.createElement('div');d.className='on';d.append(q('span',(x=>x.n+' '+x.s)(ours()[G.at[0]%11])));$('pair').replaceChildren(d);$('ball').replaceChildren(q('span',opp(w.i)),q('i',(w.arm=='R'?'right':'left')+' arm '+w.type))}return}
@@ -1401,7 +1409,7 @@ function next(){react=null;if(G.nets){venue(0,0);$('board').hidden=true;return n
  crew();const us=ours();side=hand(0);mate=hand(1);bw=G.bw;const way=side>0?bw.R:bw.L,x=us[G.at[0]%11];rx=release(bw.arm,way);
  pair();
  let news=null;if(isTest()){const u=testUsed(),w=wearAt(M,u),k=breakAt(M,u),c=clock(M,u);
-  if(k&&G.b&&G.brk!=G.b){G.brk=G.b;G.ses=[G.r,G.w,G.b];for(const j of G.at)if(G.eye&&G.eye[j])G.eye[j]*=1-TEST.rest;const turn=c.s==0&&w>wearAt(M,u-1);
+  if(k&&G.b&&G.brk!=G.b){G.brk=G.b;G.ses=[G.r,G.w,G.b];for(const j of G.at)if(G.eye&&G.eye[j])G.eye[j]=Math.max(Math.min(G.eye[j],EYE.fresh),G.eye[j]*(1-TEST.rest));const turn=c.s==0&&w>wearAt(M,u-1);
    news=[c.s==0?'Day '+c.day:c.s==1?'After lunch':'After tea',turn?(w<.5?'The pitch is starting to wear':'The pitch is wearing. Watch the spin'):'Batters need to get their eye in again'];keep()}
   if(!G.b&&!G.ses)G.ses=[0,0,0]}
  /* the light changes between overs */
