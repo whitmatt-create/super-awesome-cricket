@@ -118,7 +118,7 @@ The look is slightly cartoony: bigger heads, hands and shoes, flat shading and a
 
 Each player's skin, hair, beard and face shape are worked out from his name (`face`), so they never change. `STYLE` sets the ones that match a name. `mood` picks the expression. After a four, six, dropped catch or wicket, the batter's face pops up in the corner (`badge`).
 
-The bowler has no cap on (`bare`). The keeper wears gloves and pads (`keep`), and in the field view the gloves are bigger (`mitt` in `top`) so they can be seen. There is no umpire.
+The bowler has no cap on (`bare`). The keeper wears gloves and pads (`keep`). When he has to run after a ball along the ground he throws his right glove away first (`SHED`), and it lies on the grass until the next ball. There is no umpire.
 
 ## Teams
 

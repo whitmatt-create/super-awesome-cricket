@@ -1020,7 +1020,7 @@ const FIG=(()=>{
    bent(sh,e,h,pole,[[-.0,.05,.056,0],[.05,.062,.07,0],[.2,.06,.066,0],[.34,.062,.064,0],[.4,.063,.065,0]],hi?9:4,M,SHIRT,c.shirt,{open2:1,v0:9});
    if(hi&&c.collar)bent(sh,e,h,pole,[[.375,.0645,.0665,0],[.405,.0645,.0665,0]],2,M,PLAIN,c.collar);
    bent(sh,e,h,pole,[[.3,.043,.046,0],[.46,.038,.04,0],[.53,.038,.039,0],[.64,.041,.044,.002],[.8,.033,.035,0],[.93,.025,.028,0],[.98,.024,.027,0]],n,hi?14:6,SKINM,c.skin,{ao:v=>.55+.45*clamp(v*6)});
-   if(c.keep)grow(h,TOON.hand*(c.mitt||1),()=>mitt(h,e,f));else if(c.pads){grow(h,TOON.hand,()=>glove(h,e,dr&&!(s<0&&p.free)?dr:perp(aw,unit(sub(h,e))),s*flip,c));if(hi&&s>0)bent(sh,e,h,pole,[[.56,.03,.03,-.008],[.57,.043,.044,-.008],[.68,.046,.048,-.008],[.79,.038,.04,-.008],[.8,.02,.02,-.008]],7,14,PLAIN,'#f1f1ea')}else grow(h,TOON.hand,()=>hand(h,e,f,c.skin));return e};
+   if(c.keep&&!(c.off&&s<0))grow(h,TOON.hand,()=>mitt(h,e,f));else if(c.pads){grow(h,TOON.hand,()=>glove(h,e,dr&&!(s<0&&p.free)?dr:perp(aw,unit(sub(h,e))),s*flip,c));if(hi&&s>0)bent(sh,e,h,pole,[[.56,.03,.03,-.008],[.57,.043,.044,-.008],[.68,.046,.048,-.008],[.79,.038,.04,-.008],[.8,.02,.02,-.008]],7,14,PLAIN,'#f1f1ea')}else grow(h,TOON.hand,()=>hand(h,e,f,c.skin));return e};
   arm(1,L);arm(-1,R2);if(dr)grow(L,TOON.bat,()=>bat(L,dr));if(p.ball)ball(add(R2,[0,.045,-.02]),[.036,0,0],[0,.036,0],[0,0,.036],HARD,p.ball,8,10);
   /* neck and head */
   const la=look==null?p.yaw:look,nod=p.nod||0,z0=[Math.cos(la)*flip,0,Math.sin(la)],lean=unit(mix3([0,1,0],unit(sub(hd,ch)),rl?.85:.35)),Z=unit(add(perp(z0,lean),lean,-Math.tan(nod))),Y=perp(lean,Z),X=cross(Y,Z);
@@ -1082,6 +1082,8 @@ void main(){if(sh>0.){o=vec4(.03,.05,.02,1.)*sh;return;}
   get on(){start();return !!gl},
   /* spin turns the whole figure (field view), sc is its scale, n picks the shirt number and skin tone */
   add(o,p,c,flip,look,{spin=0,sc=1,n=0,px=50}={}){T={o,sc,cr:Math.cos(spin),sr:Math.sin(spin)};hi=px>100||!!c.keep&&px>20;num=n%16+1;mood=c.mood||0;build(p,c,flip,look)},
+  /* a keeper's glove on its own. y: height, turn: which way it points, tip: how far it has tumbled */
+  mitt(o,y,turn,tip,sc){T={o,sc,cr:Math.cos(turn),sr:Math.sin(turn)};hi=false;const c=Math.cos(tip),s=Math.sin(tip),h=[0,y/sc,0];grow(h,TOON.hand,()=>mitt(h,[0,h[1]-s,-c],[0,c,-s]))},
   flush(top){if(!nv||!gl){nv=ni=0;return}FIG.most=Math.max(FIG.most||0,nv);const w=Math.round(cv.width*q),h=Math.round(cv.height*q);if(c3.width!=w||c3.height!=h){c3.width=w;c3.height=h}
    gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.bufferSubData(gl.ARRAY_BUFFER,0,vd,0,nv*S);gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER,0,ix,0,ni);
    let M,E,L;if(top){const a=2*K/W,b=2*K/H;M=[a,0,0,0, 0,b*.9,-.004,0, 0,b,.004,0, -cam[0]*a,-cam[1]*b,0,1];E=[cam[0],300,cam[1]-270];L=[.5,.8,.1]}
@@ -1256,13 +1258,13 @@ function stadium(){K=Math.min(W/54,H/72);const gi=GROUNDS.indexOf(GR),A=GR.a,B=G
  return o}
 /* a player from above: d is the way they face, m is 0 when still or the running phase */
 const DIVE_F={hip:[0,.2,-.12],chest:[0,.27,-.6],head:[0,.42,-.86],yaw:FACE,F:[.14,.12,.68],B:[-.16,.05,.72],L:[.1,.2,-1.18],R:[-.06,.24,-1.22]};
-/* c.keep: the keeper, in gloves and pads. c.bare: no cap, for the bowler */
+/* c.keep: the keeper, in gloves and pads. c.off: he has thrown the right one away. c.bare: no cap, for the bowler */
 function top(x,z,d,m,c,bat,dv,n=0){if(FIG.on){const e=O(x,z);if(e[0]<-60||e[0]>W+60||e[1]<-60||e[1]>H+90)return;let p=dv?mixPose(READY,DIVE_F,dv.u):m?runPose(m):bat?STAND:READY;if(dv&&dv.air){p={...p};for(const k of ['hip','chest','head','F','B','L','R'])p[k]=[p[k][0],p[k][1]+.35*dv.u,p[k][2]]}
-  /* from this far up his gloves are drawn bigger and held out wide, or his body would hide them */
-  if(c.keep){c={...c,mitt:1.7};const w=.24*(1-(dv?dv.u:0));p={...p,L:[p.L[0]+w,p.L[1],p.L[2]],R:[p.R[0]-w,p.R[1],p.R[2]]}}
+  /* from this far up his gloves are held out wide, or his body would hide them */
+  if(c.keep){const w=.2*(1-(dv?dv.u:0));p={...p,L:[p.L[0]+w,p.L[1],p.L[2]],R:[p.R[0]-w,p.R[1],p.R[2]]}}
   if(bat)p={...p,bat:m?[.12,-.45,-.88]:[0,-1,-.08],free:1};FIG.add([x,z],p,{...c,cap:c.top||c.cap},1,FACE,{spin:Math.PI+d,sc:2.1,n,px:20});return}const L=dv?dv.u:0;const o=O(x,z),u=K*1.55;if(o[0]<-40||o[0]>W+40||o[1]<-40||o[1]>H+40)return;oval(g,o[0]+u*.45,o[1]+u*.5,u*.95,u*.6,'rgba(15,45,12,.35)');g.save();g.translate(o[0],o[1]-(dv&&dv.air?u*.35*L:0));g.rotate(d);
  const s=m?Math.sin(m):0;for(const k of [-1,1]){const y=L*u*(k>0?1.15:.95);if(L)limb(g,[[k*u*.2,u*.2*L],[k*u*(.26+.1*L),y]],u*.32,c.legd);else oval(g,k*u*.26,-s*k*u*.62,u*.2,u*.36,c.legd);oval(g,k*u*(.26+.12*L),L?y+u*.18:-s*k*u*.62-u*.22,u*.17,u*.2,'#f3f5f2')}
- for(const k of [-1,1])limb(g,L?[[k*u*(.62-.25*L),-u*.2*L],[k*u*(.72-.36*L),-u*(.28+.45*L)],[k*u*(.5-.36*L),-u*(.52+.72*L)]]:[[k*u*.62,0],[k*u*.72,s*k*u*.5-u*.28],[k*u*.5,s*k*u*.62-u*.52]],u*.24,c.shade);if(L||c.keep)for(const k of [-1,1])oval(g,k*u*(.5-.36*L),L?-u*(.52+.76*L):s*k*u*.62-u*.56,u*(c.keep?.22:.13),u*(c.keep?.26:.15),c.keep?'#f0a21e':c.skin);
+ for(const k of [-1,1])limb(g,L?[[k*u*(.62-.25*L),-u*.2*L],[k*u*(.72-.36*L),-u*(.28+.45*L)],[k*u*(.5-.36*L),-u*(.52+.72*L)]]:[[k*u*.62,0],[k*u*.72,s*k*u*.5-u*.28],[k*u*.5,s*k*u*.62-u*.52]],u*.24,c.shade);if(L||c.keep)for(const k of [-1,1])oval(g,k*u*(.5-.36*L),L?-u*(.52+.76*L):s*k*u*.62-u*.56,u*(c.keep?.17:.13),u*(c.keep?.2:.15),c.keep&&!(c.off&&k>0)?'#f0a21e':c.skin);
  if(bat)limb(g,[[u*.5*bat,-u*.5],[u*.75*bat,-u*1.55]],u*.2,'#eac07c');
  oval(g,0,0,u*(.74-.26*L),u*(.36+.3*L),c.shirt);oval(g,0,-u*(.05+.42*L),u*.31,u*.34,c.bare?c.cut=='bald'?c.skin:c.hair||'#3a2417':c.top||c.cap);if(!c.bare){g.fillStyle=c.peak||c.shade;g.beginPath();g.ellipse(0,-u*(.3+.42*L),u*.24,u*.16,0,Math.PI,TAU);g.fill()}g.restore()}
 /* evening and night from above: dark stands and a lit field. c: the middle of the ground on the screen */
@@ -1278,15 +1280,22 @@ function poles(c){const e=POLE[GROUNDS.indexOf(GR)],on=lit(),r=34*K;if(on&&!glow
   oval(g,X,Y,1.7*K,1.7*K,'#59656b');limb(g,[[X,Y],[hx,hy]],1.1*K,LT>.6?'#7d8a97':'#a9b7ba');
   g.save();g.translate(hx,hy);g.rotate(a+Math.PI/2);rr(g,-5.4*K,-2.2*K,10.8*K,4.4*K,.6*K,on?'#dfe9f5':'#6f8288');for(let i=0;i<6;i++)for(let j=0;j<2;j++)oval(g,(i-2.5)*1.7*K,(j-.5)*1.9*K,.7*K,.7*K,on?'#fffef0':'#cfdadb');g.restore();
   if(on){g.save();g.globalCompositeOperation='lighter';g.drawImage(glow,hx-r,hy-r,2*r,2*r);g.restore()}}}
+/* the keeper throws his right glove away when he has to run after a ball on the ground, so that he can throw it in.
+   go: when he lets go, run: the least he has to run, in metres, air: seconds until the glove lands. Null if he keeps it on */
+const SHED={run:3,go:.3,air:.45};
+function shed(r){if(r.shed!==undefined)return r.shed;const k=r.all.length-2,e=r.path[r.end],s=r.all[k];if(r.who!=k||r.out||r.runs>=4||(r.dives||[]).some(q=>q.f==k)||Math.hypot(e[0]-s[0],e[1]-s[1])<SHED.run)return r.shed=null;
+ const d=Math.min(.35,r.tf*.3),at=d+(r.tf-d)*SHED.go,a=fieldPos(r,k,at),w=Math.atan2(e[0]-s[0],e[1]-s[1]),c=Math.cos(w),n=Math.sin(w),by=(x,z)=>[a[0]+c*x+n*z,a[1]-n*x+c*z];return r.shed={at,w,from:by(.7,.3),to:by(2,1)}}
+function drawShed(r,v){const q=shed(r);if(!q||v<q.at)return;const u=Math.min(1,(v-q.at)/SHED.air),x=q.from[0]+(q.to[0]-q.from[0])*u,z=q.from[1]+(q.to[1]-q.from[1])*u,y=.12+1.7*(1-u)+2.6*u*(1-u);
+ if(FIG.on)return FIG.mitt([x,z],y,q.w+.9+2*u,TAU*u,2.1);const o=O(x,z),k=K*1.55;oval(g,o[0]+k*.08,o[1]+k*.1,k*.17,k*.13,'rgba(15,45,12,.35)');oval(g,o[0],o[1]-y*K*.5,k*.17,k*.2,'#f0a21e')}
 function fieldView(){const over=ph=='over',v=over?playEnd(res)+(res.runs>=4?t:0):t,i=Math.min(res.end,Math.floor(v/.04)),p=ballPos(res,v),bp=O(p[0],p[1]),s=2*WR*K;
  g.fillStyle=ROUND[GROUNDS.indexOf(GR)][1];g.fillRect(0,0,W,H);const c=O(0,GR.c);g.drawImage(ov,c[0]-s/2,c[1]-s/2,s,s);
  if(over&&res.runs>=4||res.runs==6&&v>res.tf*.75){const now=still?0:t*13;for(let j=0;j<seats.length;j++){const q=seats[j],x=c[0]+q[0]*K,y=c[1]+q[1]*K;if(x<-9||x>W+9||y<-9||y>H+9)continue;const h=Math.abs(Math.sin(now+j*1.7))*K*.9;oval(g,x,y-h,K*.72,K*.72,q[2]);limb(g,[[x-K*.6,y-h-K*.9],[x-K*.3,y-h],[x+K*.3,y-h],[x+K*.6,y-h-K*.9]],K*.25,'#c98d63')}}
  if(LT)dusk(c);if(nightGame()||GR==GROUNDS[1]||GR==GROUNDS[2])poles(c);
  if(!res.fire||v>res.tf+.02){g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=2.5;g.lineJoin='round';g.beginPath();const dot=q=>{const o=O(q[0],q[1]);g.lineTo(o[0],o[1]-q[2]*K*.9)};dot(along(res,Math.min(v,res.end*.04)-.88));for(let j=Math.max(0,i-21);j<=i;j++)dot(res.path[j]);dot(along(res,v));g.stroke()}
- res.all.forEach((f,j)=>{const a=fieldPos(res,j,v),z=fieldPos(res,j,v-.06),dx=a[0]-z[0],dy=a[1]-z[1],mv=Math.hypot(dx,dy)/.06,d=mv>1.2?Math.atan2(dx,dy):Math.atan2(p[0]-a[0],p[1]-a[1]);const dv=diving(res,j,v);top(a[0],a[1],dv?dv.d:d,!dv&&mv>1.2?v*(8+mv*1.2)+j:0,{...as(whites()||side0().tm!=null?bowlKit():FIELDER,yours(j)),keep:j==9,bare:j==10},0,dv,j)});
+ res.all.forEach((f,j)=>{const a=fieldPos(res,j,v),z=fieldPos(res,j,v-.06),dx=a[0]-z[0],dy=a[1]-z[1],mv=Math.hypot(dx,dy)/.06,d=mv>1.2?Math.atan2(dx,dy):Math.atan2(p[0]-a[0],p[1]-a[1]);const dv=diving(res,j,v);top(a[0],a[1],dv?dv.d:d,!dv&&mv>1.2?v*(8+mv*1.2)+j:0,{...as(whites()||side0().tm!=null?bowlKit():FIELDER,yours(j)),keep:j==9,off:j==9&&shed(res)&&v>=shed(res).at,bare:j==10},0,dv,j)});
  const run=res.runs&&res.runs<4,pr=run?Math.min(1,v/res.tt)*res.runs:0,w=run?Math.abs(pr%2-1):1,go=run&&v<res.tt,up=Math.floor(pr)%2==1;
  for(const [x,q,e] of [[-1.7,w,1],[1.7,1-w,-1]])top(x,1+q*18,(up?-1:1)*e>0?Math.PI:0,go?v*15:0,as(batKit(),mine(over&&react&&e>0?react.k:G.at[e>0?0:1]),over?batMood():0),1,null,e+4);
- FIG.flush(true);
+ drawShed(res,v);FIG.flush(true);
  oval(g,bp[0]+p[2]*K*.12,bp[1],K*.5,K*.36,'rgba(15,40,10,.45)');const r=K*.52+p[2]*.3,by=bp[1]-p[2]*K*.9;
  if(res.fire&&v<=res.tf+.02){const q=[],e=Math.min(v,res.end*.04),n=Math.min(e,.64);for(let j=16;j>=0;j--){const h=along(res,e-n*j/16),o=O(h[0],h[1]);q.push([o[0],o[1]-h[2]*K*.9,K*.55+h[2]*.3])}comet(q,res.loft)}else{sphere(bp[0],by,r)}
  /* whole ground in the corner */
