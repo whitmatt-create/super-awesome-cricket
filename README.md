@@ -185,4 +185,6 @@ In Test matches both sides wear whites. Caps and helmets keep a team colour.
 
 Bat sounds are made in code: woody cracks for normal shots, a dull knock when mistimed, a tap for blocks, a pistol for a white fireball and a shotgun for a red one.
 
+The tail behind a fireball (`comet`, with its numbers in `TAIL`) is drawn as whole shapes along one smooth curve, so it has no visible joins on a large screen. With effects off it keeps its shape but doesn't flicker.
+
 Crowd sounds are in `crowd`, built by `tools/make-crowd.py` without any recordings: a looping murmur, looping applause and cheering that swell as a boundary or catch becomes likely, a lift when the ball is hit, applause for fours and cheers for sixes and wickets. `mood` in index.html decides how excited the crowd is.
