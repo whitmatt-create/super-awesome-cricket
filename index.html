@@ -136,10 +136,10 @@ header{display:flex;gap:6px 28px;padding:6px 16px;min-height:58px}#need{flex:1 1
 const R=70, HIT=1.2, RUN=2.5; /* RUN: seconds the batters need for one run */
 const CHIP=0.055,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 /* ---------- the grounds ---------- */
-/* the rope is an oval around [0, c]: a metres out to each side, and b metres out up and down the pitch. four and six: how often the computer hits them here, next to the City Ground, so its totals suit the size.
- The City Ground must stay first and must not change shape: challenges and matches from before there was a choice are played there. Add new grounds at the end, because saved matches know them by number */
+/* the rope is an oval around [0, c]: a metres out to each side, and b metres out up and down the pitch. four and six: how often the computer hits them here, next to Himalaya Park, so its totals suit the size.
+ Himalaya Park took the place of the old City Ground. It must stay first and must stay a 70 m circle: challenges, matches from before there was a choice and matches begun at the City Ground are played there. Add new grounds at the end, because saved matches know them by number */
 const GROUNDS=[
-{n:'City Ground',d:'Round, with one long stand',a:R,b:R,c:5,four:1,six:1},
+{n:'Himalaya Park',d:'Round, below snowy mountains',a:R,b:R,c:5,four:1,six:1},
 {n:'The Colosseum',d:'Huge stands all the way round',a:72.5,b:71,c:4.5,four:1.08,six:.55},
 {n:'Cathedral Oval',d:'Grass hill at one end',a:64.5,b:71.5,c:4.5,four:1,six:1.25},
 {n:'Windy Basin',d:'Village ground with grass banks',a:66.5,b:65.5,c:5,four:.85,six:1.8},
@@ -229,7 +229,7 @@ const OPENING={f:['t20','l5','l10','l20'],often:.75,fuller:.5,sets:[
 [[26,58],[-26,58],[9,-9],[23,2],[22,16],[13,37],[-13,37],[-23,14],[-22,-4]],
 [[30,56],[-20,62],[21,-11],[23,6],[18,28],[4,42],[-16,33],[-23,14],[-20,-10]]]};
 const powerPlay=(f,S)=>!!S&&!S.n&&OPENING.f.includes(f);
-/* the fields are written for the City Ground. Elsewhere the fielders outside the circle move in or out with the rope */
+/* the fields are written for Himalaya Park. Elsewhere the fielders outside the circle move in or out with the rope */
 const fitField=f=>GR==GROUNDS[0]?f:f.map(p=>{if(!isOut(p))return p;const a=Math.atan2(p[0],p[1]);let k=toRope(a)/toRope(a,GROUNDS[0]);while(!isOut([p[0]*k,p[1]*k]))k+=.01;return [p[0]*k,p[1]*k]});
 const rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.random()*a.length|0];
 /* side: 1 for a right-handed batter, -1 for a left-hander (everything mirrors). rx: where the ball leaves the hand */
@@ -842,12 +842,50 @@ const FANS=['#ff6b4a','#ffd84d','#fff','#f7a58f','#7fd3e6','#e9c39b'];
 function people(c,x0,x1,y0,y1,fill,gap,rand,aisle=0){const f=v=>typeof v=='function'?v:()=>v,A=f(y0),B=f(y1),k=gap/6.5,rows=Math.max(1,Math.round((B((x0+x1)/2)-A((x0+x1)/2))/(6*k)));
  for(let j=0;j<rows;j++)for(let x=x0+(j%2)*3*k,i=0;x<x1;x+=gap,i++){if(aisle&&i%aisle==0)continue;if(rand()>fill)continue;const a=A(x),y=a+(B(x)-a)*(j+.5)/rows;oval(c,x+(rand()-.5)*2*k,y+(rand()-.5)*2*k,2.2*k,2.5*k,FANS[rand()*FANS.length|0]);if(LT>.7&&rand()<.035)oval(c,x,y,1.1,1.1,'#fff')}}
 const trees=(c,x0,x1,y,r,cols,rand)=>{for(let x=x0;x<x1;x+=r*.75)oval(c,x+rand()*r*.5,y-r*rand()*.7,r*(.75+rand()*.5),r*(.65+rand()*.45),cols[rand()*cols.length|0])};
+/* ---------- Himalaya Park ---------- */
+/* a jagged skyline from one side of the screen to the other, as [x, y, how far down its peak it is, 1 left of the peak or -1 right of it]. hi and lo: heights of the peaks and the dips, wide: between peaks. All are parts of hz, so the mountains keep their shape on a wide screen */
+function skyline(hz,hi,lo,wide,seed){let n=seed;const rand=()=>(n=n*16807%2147483647)/2147483647,k=[];for(let x=-hz*wide*rand(),up=1;x<W+hz*wide*2;x+=hz*wide*(.35+.3*rand()),up=!up)k.push([x,hz*(up?hi+(lo-hi)*.45*rand()**1.5:lo-(lo-hi)*.3*rand()),up]);
+ const o=[];for(let i=1;i<k.length;i++){const [a,b]=[k[i-1],k[i]];for(let j=0;j<12;j++){const u=j/12;o.push([a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u+(j?(rand()-.5)*hz*.032:0),b[2]?1-u:u,b[2]?1:-1,a[2]&&!j])}}return o}
+/* the mountains, wooded hills, a few houses and the cedars */
+function himalaya(c,hz,by,back){let n=back?733:5113;const rand=()=>(n=n*16807%2147483647)/2147483647,fill=(q,col)=>poly(c,[[-20,by],...q,[W+40,by]],col),
+  SNOW=[[0,250,253,255],[.3,255,238,214],[.5,255,176,150],[.7,150,130,176],[1,96,114,158]],SHADE=[[0,150,183,214],[.3,176,170,196],[.5,150,108,146],[.7,84,78,126],[1,44,58,98]],ROCK=[[0,104,132,160],[.5,112,88,122],[1,34,46,80]];
+ const range=(q,deep)=>{fill(q,tone(SNOW,LT));
+  /* the side away from the sun, then bare rock showing through lower down */
+  c.fillStyle=tone(SHADE,LT);for(let i=0;i<q.length;i++)if(q[i][4]){const [x,y]=q[i],l=[];let j=i;for(;j<q.length&&(j==i||q[j][3]<0);j++)l.push(q[j]);if(j<q.length)l.push(q[j]);const e=l[l.length-1],d=hz*deep;c.beginPath();l.forEach((v,m)=>m?c.lineTo(v[0],v[1]):c.moveTo(v[0],v[1]));for(let m=7;m>0;m--)c.lineTo(x+(m%2?.055:-.035)*hz*m/7+(e[0]-x)*.3*m/7,y+d*m/7);c.fill()}
+  c.fillStyle=tone(ROCK,LT);for(const [x,y,u] of q)for(let k=0;k<3;k++){if(rand()>.35+.5*u)continue;const Y=y+hz*(.05+.06*k+.05*rand()),l=hz*(.035+.06*rand()),w=hz*(.006+.012*rand()),lean=(rand()-.5)*hz*.05;c.globalAlpha=.35+.4*rand();poly(c,[[x,Y],[x+w+lean*.5,Y+l*.5],[x+lean,Y+l],[x-w+lean*.4,Y+l*.6]],c.fillStyle)}c.globalAlpha=1;
+  const g=c.createLinearGradient(0,hz*.4,0,hz*.68),m=tone(ROCK,LT);g.addColorStop(0,m.replace('rgb','rgba').replace(')',',0)'));g.addColorStop(1,m);fill(q,g)};
+ if(back)range(skyline(hz,.4,.52,.62,3307),.2);else{range(skyline(hz,.17,.46,.66,9001),.42)}
+ const hill=(h,a,p,col)=>{const q=[];for(let x=-20;x<=W+40;x+=6)q.push([x,hz*(h+a*Math.sin(x/hz*2.3+p)+a*.45*Math.sin(x/hz*6.1+p*2)+.007*Math.sin(x*1.7+p))]);fill(q,col)};
+ hill(.6,.035,1.2,tone([[0,92,134,142],[.5,96,84,108],[1,24,36,62]],LT));hill(.67,.025,4,tone([[0,58,108,92],[.5,68,76,80],[1,18,32,46]],LT));
+ for(let i=0,m=Math.round(W/hz*(back?13:6));i<m;i++){const x=rand()*W,y=hz*(.665+rand()*.075),w=hz*(.028+rand()*.026),h=w*.7;c.fillStyle=['#fbf6ea','#f2dcb4','#cfe3ea','#efc3ac'][rand()*4|0];c.fillRect(x,y,w,h);poly(c,[[x-1,y],[x+w/2,y-h*.6],[x+w+1,y]],['#3f7f8f','#b2483a','#4f8a5c'][rand()*3|0]);if(LT>.45){c.fillStyle='#ffe9a0';c.fillRect(x+w*.3,y+h*.3,w*.25,h*.4)}}
+ /* cedars: flat layers of branches, narrower towards the top */
+ const cedar=(x,y,h,col)=>{c.fillStyle='#4b3a2c';c.fillRect(x-h*.02,y-h*.2,h*.04,h*.2);for(let i=0;i<6;i++){const v=y-h*(.1+i*.145),w=h*(.25-.036*i);poly(c,[[x-w,v],[x-w*.25,v-h*.13],[x,v-h*.2],[x+w*.25,v-h*.13],[x+w,v],[x,v-h*.035]],col)}};
+ for(let x=-hz*.05;x<W+hz*.1;x+=hz*(.055+rand()*.06)){const edge=Math.abs(x/W-.5)*2;cedar(x,hz*.88,hz*((back?.14:.2)+.08*rand()+.08*edge*rand()),['#1f4a35','#28573c','#2f6344'][rand()*3|0])}}
+/* small flags on lines between poles. */
+const FLAGS=['#2f78c4','#fff','#d8423a','#3b9a5c','#f3c234'];
+function bunting(c,hz,y0){const n=Math.max(3,Math.round(W/hz*1.5)),w=W/n,y=y0-hz*.13;for(let i=0;i<n;i++){const at=u=>[(i+u)*w,y+hz*.075*4*u*(1-u)],k=Math.max(8,Math.round(w/(hz*.05)));c.strokeStyle='rgba(60,60,60,.6)';c.lineWidth=.7;c.beginPath();for(let j=0;j<=10;j++)c.lineTo(...at(j/10));c.stroke();for(let j=0;j<k;j++){const [x,Y]=at((j+.2)/k),[x2,Y2]=at((j+.85)/k),h=hz*.034;poly(c,[[x,Y],[x2,Y2],[x2+.6,Y2+h],[x+.6,Y+h]],FLAGS[j%5])}}c.fillStyle='#7a4a34';for(let i=0;i<=n;i++)c.fillRect(i*w-1.2,y-3,2.4,y0-y+3)}
+/* the pavilion: three storeys, each narrower than the one below */
+function lodge(c,hz,by){const X=W/2,U=Math.min(hz,W*.52),on=LT>.45,
+  /* a roof whose corners turn up. w: half its width at the eaves, y: the eaves, h: height */
+  roof=(x,w,y,h,col,trim)=>{const p=new Path2D;p.moveTo(x-w,y-h*.32);p.quadraticCurveTo(x-w*.8,y-h*.02,x-w*.6,y-h*.12);p.quadraticCurveTo(x-w*.5,y-h*.62,x-w*.44,y-h);p.lineTo(x+w*.44,y-h);p.quadraticCurveTo(x+w*.5,y-h*.62,x+w*.6,y-h*.12);p.quadraticCurveTo(x+w*.8,y-h*.02,x+w,y-h*.32);p.quadraticCurveTo(x+w*.85,y+h*.16,x+w*.62,y+h*.14);p.lineTo(x-w*.62,y+h*.14);p.quadraticCurveTo(x-w*.85,y+h*.16,x-w,y-h*.32);c.fillStyle=col;c.fill(p);c.save();c.clip(p);c.fillStyle='rgba(60,10,10,.18)';for(let i=-9;i<=9;i++)c.fillRect(x+w*i/10-.6,y-h,1.2,h*1.2);c.fillStyle=trim;c.fillRect(x-w,y+h*.02,w*2,h*.2);c.restore();c.fillStyle=trim;c.fillRect(x-w*.46,y-h*1.08,w*.92,h*.13)},
+  /* a wall with a painted band along the top and windows. n: how many */
+  wall=(x,w,y0,y1,n)=>{const h=y1-y0;c.fillStyle='#fbf4e3';c.fillRect(x-w,y0,w*2,h);c.fillStyle='#8e2f2a';c.fillRect(x-w,y0,w*2,h*.2);for(let i=0,m=n*4;i<m;i++){c.fillStyle=['#f3c234','#2f78c4','#3b9a5c'][i%3];c.fillRect(x-w+w*2*(i+.2)/m,y0+h*.05,w*2/m*.6,h*.1)}
+   for(let i=0;i<n;i++){const q=x-w+w*2*(i+.5)/n,a=w/n*.52,t=y0+h*.32,b=y1-h*.1;poly(c,[[q-a,t],[q+a,t],[q+a*1.25,b],[q-a*1.25,b]],'#23425a');c.fillStyle=on?'#ffe08a':'#8fc0d0';c.fillRect(q-a*.72,t+h*.07,a*1.44,b-t-h*.1);c.fillStyle='#d8423a';c.fillRect(q-a*1.2,t-h*.04,a*2.4,h*.07)}
+   c.fillStyle='#d9a12e';for(const k of [-1,1])c.fillRect(x+k*w-(k>0?3:0),y0,3,h)},b=hz*.87;
+ /* a wing on each side, then the middle */
+ for(const k of [-1,1]){wall(X+k*U*.62,U*.3,hz*.7,b,4);roof(X+k*U*.62,U*.38,hz*.7,hz*.09,'#2f7f78','#f3c234')}
+ wall(X,U*.4,hz*.645,b,5);wall(X,U*.3,hz*.5,hz*.62,4);roof(X,U*.5,hz*.645,hz*.095,'#c23b30','#f3c234');wall(X,U*.17,hz*.37,hz*.46,3);roof(X,U*.38,hz*.49,hz*.09,'#c23b30','#f3c234');roof(X,U*.25,hz*.365,hz*.1,'#e0a42c','#8e2f2a');
+ poly(c,[[X-U*.018,hz*.255],[X,hz*.2],[X+U*.018,hz*.255]],'#ffd84d');oval(c,X,hz*.25,U*.022,hz*.013,'#ffd84d')}
 /* what stands behind the rope at each ground. hz: the horizon, by: the foot of the fence, back: the other end, which the batter faces in every second over */
 const LOOKS=[
-/* the City Ground: one long stand, with a glass press box on the roof at the other end */
-(c,hz,by,back,rand)=>{const top=hz*.7,bot=hz*1.06;if(nightGame())for(const x of [.15,.85])mast(c,W*x,hz*.44,top,1);poly(c,[[0,top-8],[W,top-8],[W,by],[0,by]],'#2b5f73');people(c,0,W,top,bot,.86,6.5,rand);
- poly(c,[[0,top-18],[W,top-18],[W,top-7],[0,top-4]],'#eef6f4');for(let x=W/12;x<W;x+=W/6)c.fillStyle='#dbe9e6',c.fillRect(x,top-8,3,bot-top+8);
- if(back){const w=Math.min(W*.36,hz*.95),h=hz*.2,x=W/2-w/2,y=top-10-h;c.fillStyle='#c3d1d2';for(const k of [.2,.8])c.fillRect(x+w*k-4,y+h*.8,8,h*.5);rr(c,x,y,w,h,h*.48,'#fbfdfb');rr(c,x+h*.2,y+h*.24,w-h*.4,h*.46,h*.23,LT>.45?'#ffe9a0':'#2a5566');c.fillStyle='#fbfdfb';for(let i=1;i<7;i++)c.fillRect(x+w*i/7-1,y+h*.2,2,h*.54);c.fillStyle='rgba(20,50,60,.16)';rr(c,x+h*.3,y+h*.84,w-h*.6,h*.1,h*.05,'rgba(20,50,60,.16)')}},
+/* Himalaya Park: snowy mountains, cedars and low open stands, and at the other end a painted pavilion with tiers of curved roofs */
+(c,hz,by,back,rand)=>{himalaya(c,hz,by,back);
+ if(nightGame())for(const x of [.15,.85])mast(c,W*x,hz*.4,hz*.8,1);
+ if(back)lodge(c,hz,by);
+ /* the open stand, in blocks of painted seats */
+ const top=hz*(back?.87:.8);c.fillStyle='#e9e3d3';c.fillRect(0,top-4,W,by-top+4);const n=Math.max(4,Math.round(W/hz*2.2)),w=W/n;for(let i=0;i<n;i++){c.fillStyle=['#2f6fa8','#c8433a','#e3a92f','#3b8a5c'][i%4];c.fillRect(i*w+2.5,top,w-5,by-top)}people(c,0,W,top+2,hz*1.06,.74,6.6,rand);
+ c.fillStyle='#e9e3d3';for(let i=0;i<=n;i++)c.fillRect(i*w-2,top,4,by-top);
+ if(!back)bunting(c,hz,top)},
 /* the big stadium: three decks that curve up around you, and a roof. A giant screen hangs from it at the other end */
 (c,hz,by,back,rand)=>{const up=x=>-hz*.09*((x/W-.5)*2)**2,at=v=>x=>hz*v+up(x),band=(a,b,col)=>{c.fillStyle=col;c.beginPath();for(let x=0;x<=W;x+=W/24)c.lineTo(x,a(x));for(let x=W;x>=-1;x-=W/24)c.lineTo(x,b(x));c.fill()};
  for(const x of [.14,.86])mast(c,W*x,at(.145)(W*x)-8,hz*.3,1.05);
@@ -920,9 +958,9 @@ const LOOKS=[
  box(m-.8,hz*.2,1.6,top-hz*.25,'#f1ede0');poly(c,[[m+.8,hz*.205],[m+hz*.13,hz*.215],[m+hz*.12,hz*.25],[m+hz*.13,hz*.285],[m+.8,hz*.28]],'#5b2a86');poly(c,[[m+.8,hz*.23],[m+hz*.125,hz*.24],[m+hz*.125,hz*.26],[m+.8,hz*.255]],'#ffd84d')}];
 const scene=()=>layer(c=>{const hz=H*V.hz,back=otherWay(),by=P(0,0,V.s<0?GR.c-GR.b:GR.c+GR.b)[1],rand=(n=>()=>(n=n*16807%2147483647)/2147483647)(back?917:4241),gi=GROUNDS.indexOf(GR);let s=c.createLinearGradient(0,0,0,hz);s.addColorStop(0,tone(SKY_TOP,LT));s.addColorStop(1,tone(SKY_LOW,LT));c.fillStyle=s;c.fillRect(0,0,W,H);
   if(LT>.6){for(let i=0;i<90;i++){const a=(LT-.6)*2.4*rand();oval(c,rand()*W,rand()*hz*.75,.5+rand()*.8,.5+rand()*.8,`rgba(255,255,255,${Math.min(1,a)})`)}if(back!=(gi==0)){oval(c,W*.3,hz*.2,hz*.075,hz*.075,'#f3efd9');oval(c,W*.3+hz*.035,hz*.185,hz*.066,hz*.066,tone(SKY_TOP,Math.min(1,LT)))}}
-  if(LT<.62&&!back)oval(c,W*.82,hz*(.24+LT*1.15),hz*.13,hz*.13,tone([[0,255,224,113],[.5,255,140,70],[1,255,90,60]],LT));
+  if(LT<.62&&back==(gi==0))oval(c,W*.82,hz*(.24+LT*1.15),hz*.13,hz*.13,tone([[0,255,224,113],[.5,255,140,70],[1,255,90,60]],LT));
   [[.2,.24,1],[.55,.15,.7]].forEach(([x,y,k])=>{c.globalAlpha=1-.88*clamp((LT-.2)/.6);for(const [a,e,r] of [[-26,4,15],[0,0,21],[26,5,14]])oval(c,W*x+a*k,hz*y+e*k,r*k*1.3,r*k*.8,tone([[0,244,252,255],[.45,255,190,150],[1,60,70,110]],LT));c.globalAlpha=1});
-  if(gi<3){c.fillStyle=tone(HILLS,LT);c.beginPath();c.moveTo(0,hz);for(let x=0;x<=W;x+=12)c.lineTo(x,hz*(.62+.05*Math.sin(x*.03)+.03*Math.sin(x*.11)));c.lineTo(W,hz);c.fill()}
+  if(gi==1||gi==2){c.fillStyle=tone(HILLS,LT);c.beginPath();c.moveTo(0,hz);for(let x=0;x<=W;x+=12)c.lineTo(x,hz*(.62+.05*Math.sin(x*.03)+.03*Math.sin(x*.11)));c.lineTo(W,hz);c.fill()}
   heads=[];glows=[];LOOKS[gi](c,hz,by,back,rand);const sh=shades();
   if(LT)for(const q of sh[0]){c.save();c.globalCompositeOperation='source-atop';const l=c.createLinearGradient(0,hz*(gi==3?.24:.1),0,hz*(gi==3?.4:.5));l.addColorStop(0,q.replace(/[\d.]+\)$/,'0)'));l.addColorStop(1,q);c.fillStyle=l;c.fillRect(0,0,W,by);c.restore()}
   for(const f of glows)f();if(lit())for(const q of heads)lamp(c,...q);
@@ -1414,7 +1452,7 @@ function others(){const v=field.filter(f=>f[1]>6).sort((a,b)=>b[1]-a[1]);/* they
 /* ---------- field view: a camera over the ground that follows the ball ---------- */
 let WR=106; /* metres from the middle to the edge of the drawn stadium. Set by stadium() */
 /* for each ground: metres drawn outside the rope, and the colour beyond that */
-const ROUND=[[36,'#24353d'],[46,'#1c2a31'],[40,'#3c6a3c'],[46,'#5a7f4c'],[44,'#56794a']];
+const ROUND=[[42,'#35603f'],[46,'#1c2a31'],[40,'#3c6a3c'],[46,'#5a7f4c'],[44,'#56794a']];
 const FIELDER={...BOWL,shirt:'#2f86c0',shade:'#1d5f8a',top:'#ffd84d'};
 /* seats: the people who jump up for a boundary. They are drawn over the finished ground, so stadium() leaves out any who would land on a roof */
 let K=6,cam=[0,8],seats=[];
@@ -1429,13 +1467,13 @@ function stadium(){K=Math.min(W/54,H/72);const gi=GROUNDS.indexOf(GR),A=GR.a,B=G
   tree=(x,y,r,l)=>{oval(c,x+r*.2,y+r*.25,r,r,'rgba(10,30,10,.35)');for(let i=0;i<6;i++)oval(c,x+(rand()-.5)*r,y+(rand()-.5)*r,r*.62,r*.62,l[rand()*l.length|0])},UP=-Math.PI/2;
  c.fillStyle=ROUND[gi][1];c.fillRect(-WR,-WR,2*WR,2*WR);ring(0,TAU,1,7,'#3d7d33');seats=[];
  const roofs=new Path2D,box=(x,y,w,h,m)=>{const p=new Path2D;p.rect(x,y,w,h);roofs.addPath(p,m)};
- if(gi==0){const N=12;for(let i=0;i<N;i++){const a=i/N*TAU+.03,b=(i+1)/N*TAU-.03,bank=i%6==1,roof=i%3!=1;
-  ring(a,b,7,34,bank?'#4f9a3f':'#2b5f73');if(!bank){ring(a,b,7,8,'#dfe9e6');ring(a,b,19,20.6,'#18414f')}
-  fans(a,b,9,33,bank?.38:.9,!bank,r=>!bank&&r>18.4&&r<21);
-  if(!bank)for(let u=a+.02+13*1.45/(R+20);u<b-.03;u+=13*1.45/(R+20))line(u,8,33,.5,'#b9c9c8');
-  if(roof){ring(a,b,25,26.2,'rgba(10,30,38,.45)');ring(a,b,26,35,'#eef4f2');ring(a,b,30,30.7,'#cbd8d5');for(let u=a;u<=b;u+=(b-a)/8)line(u,26,35,.35,'#cbd8d5')}}
-  /* the press box */
-  {const y=B+27;rr(c,-13,y+1.2,26,7,3.4,'rgba(10,30,38,.35)');rr(c,-13,y,26,7,3.4,'#fbfdfb');rr(c,-11.6,y+.7,23.2,2.4,1.2,'#2a5566');box(-13,y,26,7)}}
+ if(gi==0){/* low open stands in blocks of painted seats, then a path, cedars, and the pavilion at the near end */ring(0,TAU,4.6,25,'#5f9a4c');const N=16,D=Math.PI/2;for(let i=0;i<N;i++){const a=(i+.5)/N*TAU+.022,b=(i+1.5)/N*TAU-.022,lodge=Math.abs((a+b)/2-D)<.3,far=lodge?15:22;ring(a,b,6.5,far+.6,'#e9e3d3');ring(a,b,7.6,far,['#2f6fa8','#c8433a','#e3a92f','#3b8a5c'][i%4]);fans(a,b,8.6,far-.6,.76,1)}
+  ring(0,TAU,25,27.6,'#cdbf9b');for(let i=0;i<150;i++){const u=i/150*TAU,r=30.5+(i%3)*4+rand()*2;if(Math.abs(u-D)<.42&&r<39)continue;const [x,y]=at(u,r),h=3+rand()*1.2;oval(c,x+.9,y+1.1,h,h,'rgba(10,30,20,.35)');for(let k=0;k<3;k++){const l=h*(1-k*.3);c.fillStyle=['#1f4a35','#2a5b40','#3a7050'][k];c.beginPath();for(let j=0;j<18;j++){const q=j/18*TAU+i,m=j%2?l*.72:l;c.lineTo(x+Math.cos(q)*m,y+Math.sin(q)*m)}c.fill()}}
+  /* lines of flags over the path */
+  for(let i=0;i<150;i++){const u=i/150*TAU;if(Math.abs(u-D)<.36)continue;const [x,y]=at(u,26.3+Math.sin(i*1.26)*.5);c.save();c.translate(x,y);c.rotate(u);c.fillStyle=FLAGS[i%5];c.fillRect(-.7,-1,1.4,2);c.restore()}
+  /* the pavilion: roofs inside each other, with gold ridges */
+  {const y=B+24,tier=(x,y,w,h,col,dark)=>{c.fillStyle=col;c.fillRect(x-w/2,y-h/2,w,h);poly(c,[[x-w/2,y+h/2],[x-w/2+h*.35,y],[x+w/2-h*.35,y],[x+w/2,y+h/2]],dark);c.strokeStyle='#f3c234';c.lineWidth=.55;c.strokeRect(x-w/2,y-h/2,w,h);c.beginPath();for(const k of [-1,1]){c.moveTo(x+k*w/2,y-h/2);c.lineTo(x+k*(w/2-h*.35),y);c.lineTo(x+k*w/2,y+h/2)}c.moveTo(x-w/2+h*.35,y);c.lineTo(x+w/2-h*.35,y);c.stroke()};
+   c.fillStyle='rgba(10,30,38,.35)';c.fillRect(-26,y-4.6,55,13);for(const k of [-1,1])tier(k*18,y,19,10,'#3a918a','#2f7f78');tier(0,y,25,14,'#d2483b','#b2352b');tier(0,y,16,9,'#d2483b','#b2352b');tier(0,y,8,5,'#ecb43a','#d0922a');box(-28,y-7,56,14)}}
  if(gi==1){/* three decks without a break, and a roof over the top one */ring(0,TAU,7,45,'#31566a');for(const [a,b] of [[8.6,16.5],[20,29],[32,37]])fans(0,TAU,a,b,.93,1);for(let i=0;i<60;i++)line(i/60*TAU,8,37,.45,'#b9c9c8');
   for(const r of [7,17.4,30]){ring(0,TAU,r,r+1.5,'#e3ebea');if(r>7){ring(0,TAU,r-.9,r,'rgba(8,24,32,.55)');for(let i=0;i<72;i++)ring(i/72*TAU,(i+.8)/72*TAU,r+.35,r+1.1,['#ffd84d','#14323f','#ff6b4a','#14323f','#7fd3e6','#14323f'][i%6])}}
   ring(0,TAU,36,37.4,'rgba(8,24,32,.5)');ring(0,TAU,37,46,'#eff5f3');ring(0,TAU,41,41.6,'#c6d4d2');for(let i=0;i<96;i++)line(i/96*TAU,37,46,.35,'#c6d4d2');
@@ -1666,7 +1704,7 @@ function howOut(n){const B=G.bw.i,b=opp(B),K=theirs().findIndex(x=>x.keep);if(n=
 const isOver=()=>{if(G.nets)return false;const i=M.inn.length-1,tg=target(M,i);return !(G.w<10&&G.b<limit(M,i)&&!(tg&&G.r>=tg))};
 const cardRow=(q,c,th)=>{const l=document.createElement('tr');if(c)l.className=c;q.forEach(v=>{const e=document.createElement(th?'th':'td');e.append(v);l.append(e)});return l},cardFill=(id,head,rows)=>{const h=document.createElement('thead'),b=document.createElement('tbody');h.append(cardRow(head,'',1));b.append(...rows);$(id).replaceChildren(h,b)};
 /* ' at ' and the name of a ground, or nothing for matches from before there was a choice */
-const atGround=i=>i==null?'':' at '+GROUNDS[i].n.replace(/^The |^(?=City)/,'the ');
+const atGround=i=>i==null?'':' at '+GROUNDS[i].n.replace(/^The /,'the ');
 /* the two elevens of a match, yours first. In a challenge both players bat with the first one */
 const sides=m=>m.tm!=null?[eleven(m.tm,m.out[0]),eleven(m.opp,m.out[1])]:[squad(m.ch?m.ch.s%99991+1:save.seed),squad(m.opp)];
 /* the figures of any innings, in the shape simInn makes. One you are still batting in is read from its running figures, and a friend's challenge innings is worked out from its link. Null if none were kept */

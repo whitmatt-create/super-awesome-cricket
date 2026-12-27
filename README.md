@@ -77,17 +77,17 @@ Nets have their own venue (`netScene`) with only the batter and the bowler. The 
 
 There are five, listed in `GROUNDS`. You pick one before each match, and it is kept in `M.gd`. Each rope is an oval, `a` metres out to the sides and `b` up and down the pitch around a point `c` metres from the batter. `rim` says how far out a point is, and `toRope` how far the rope is from the bat in any direction.
 
-- **City Ground**: the original, a 70 metre circle.
+- **Himalaya Park**: a 70 metre circle below snowy mountains, inspired by the ground at Dharamshala in India. It took the place of the original City Ground, with the same rope and the same place in the list.
 - **The Colosseum**: the biggest, with three decks of stands all the way round.
 - **Cathedral Oval**: short to the sides and long straight, with a grass hill, a scoreboard and a cathedral at one end.
 - **Windy Basin**: the smallest, a village ground with grass banks, a pavilion and houses on the hills.
 - **Regent's**: about the size and shape of Lord's in London and loosely based on it, with an old brick pavilion at one end, a white media centre on legs at the other, and a slope.
 
-A metre or two on the rope changes the number of sixes a lot, because the best normal hit carries 78 metres. `four` and `six` change how often the computer hits them, so its totals suit the ground. The fields are written for the City Ground, and `fitField` moves the outfielders with the rope. `LOOKS` draws each ground from the pitch and `stadium` draws it from above.
+A metre or two on the rope changes the number of sixes a lot, because the best normal hit carries 78 metres. `four` and `six` change how often the computer hits them, so its totals suit the ground. The fields are written for Himalaya Park, and `fitField` moves the outfielders with the rope. `LOOKS` draws each ground from the pitch and `stadium` draws it from above.
 
-Play changes ends after every over, as in real cricket (`END`), so every second over is seen from the other end. Everything about a ball is measured from the batter, so the rope and the fields are the same from both ends, and only the surroundings change: `scene` draws the other end of the ground (`back` in `LOOKS`), and `fieldView` turns everything outside the rope half way round. The giant screen (`screen`) slides to a new picture before each ball: the game's own sign, then adverts for made-up businesses, listed in `ADS`. The other ends have a press box at the City Ground, a giant screen at the Colosseum, white sail roofs at Cathedral Oval and the old stand at Windy Basin. Each innings starts from the first end, and nets have only one.
+Play changes ends after every over, as in real cricket (`END`), so every second over is seen from the other end. Everything about a ball is measured from the batter, so the rope and the fields are the same from both ends, and only the surroundings change: `scene` draws the other end of the ground (`back` in `LOOKS`), and `fieldView` turns everything outside the rope half way round. The giant screen (`screen`) slides to a new picture before each ball: the game's own sign, then adverts for made-up businesses, listed in `ADS`. The other ends have a painted pavilion with tiers of curved roofs at Himalaya Park (`lodge`), a giant screen at the Colosseum, white sail roofs at Cathedral Oval, the old stand at Windy Basin and a media centre at Regent's. Each innings starts from the first end, and nets have only one.
 
-In a tournament each round has its own ground and time of day, listed in `CUP_AT`, and the final is at the Colosseum at night. Challenges are always at the City Ground in daylight, and it must keep its size and stay first in the list, so that challenge links already sent play the same. Matches from before there was a choice are there too.
+In a tournament each round has its own ground and time of day, listed in `CUP_AT`, and the final is at the Colosseum at night. Challenges are always at Himalaya Park in daylight, and it must keep its size and stay first in the list, so that challenge links already sent play the same. Matches from before there was a choice are there too.
 
 ### The slope at Regent's
 
