@@ -102,6 +102,12 @@ One motorbike rides among them (`BIKE`). About 1 in 40 sixes there comes down on
 
 Eight teams play T20s in two groups of four. The top two in each group go into the semi-finals. A win is worth 2 points and a tie 1, and net run rate splits teams level on points. A tied knockout goes to the side with the better group record. The difficulty is fixed when the draw is made. The other matches are simulated when you finish yours (`cupOn`). It is saved in `save.cup`, separately from the match being played, and trophies are counted in `save.cups`.
 
+## Series
+
+Three or five matches against one team, all T20s, 50 over matches or Tests. You pick the opposition or leave it to **Surprise me**. `newSer` puts every ground in `GROUNDS` in a random order and works through it, so a new ground joins in by itself and none comes round again until all have been used. The time of day alternates through `TIMES`. The level, and a Test's length and pitch, are fixed when the series starts.
+
+A tied or drawn match counts for neither side. Once a side can't be caught the series is won, and the matches left can be played or skipped (`serTally`). It is saved in `save.ser`, separately from the match being played and from the tournament, and `bookSer` adds each match as it ends. Series matches count in player stats.
+
 ## Player ability
 
 Batters and keepers have a wider timing window than all-rounders, and bowlers a slightly narrower one. Batters also get their eye in soonest. The numbers are in `SKILL`, which the computer's batters use too. It counts in the nets too.
