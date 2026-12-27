@@ -76,6 +76,12 @@ A metre or two on the rope changes the number of sixes a lot, because the best n
 
 In a tournament each round has its own ground and time of day, listed in `CUP_AT`, and the final is at the Colosseum at night. Challenges are always at the City Ground in daylight, and it must keep its size and stay first in the list, so that challenge links already sent play the same. Matches from before there was a choice are there too.
 
+### Traffic at Windy Basin
+
+Cars drive round the road outside the ground (`ROAD`), and you can see them from the pitch (`passing`) and from above (`traffic`). They have headlights on when the floodlights are on. With Effects off they are parked.
+
+One motorbike rides among them (`BIKE`). About 1 in 40 sixes there comes down on the road, and the rider catches 35% of those one-handed (`odds`), so it happens about once in every 100 sixes. The game says **Pakistan motorbike catch!** and it still counts as six. `luck` decides it as the ball is hit. To try it out, open the game with `#bike` on the end of the address and every six at Windy Basin goes to the motorbike.
+
 ## Night games
 
 `M.tod` is `day`, `night` (T20s) or `dn`, day into night (50 over matches and Tests). `darkness` gives the light at each over from 0 to 1, and `venue` redraws the ground when it changes, only between overs. A 50 over match reaches sunset at the end of the first innings, and the second innings is all at night. In a Test the sun goes down in the second session of each day, and the third is all at night. The floodlights come on at `LAMPS`. They are on four poles outside everything else at each ground: `mast` draws them from the pitch, and `poles` from above, `POLE` metres from the rope. Light changes how the game looks but not how it plays.
