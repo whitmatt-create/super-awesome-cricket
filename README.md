@@ -110,6 +110,8 @@ Live matches replaced the 5 over challenge, where one player batted and sent a l
 
 A batter reaching 50, 100 and every 50 after that gets a short celebration.
 
+So does a bowler who takes a hat-trick, three wickets in three balls (`streak`). The bowler holds the ball up to the crowd (`hatView`). The balls can be spread over two of the bowler's overs, but not over two innings. When the other team's innings is simulated, a hat-trick by one of your bowlers is named under the bars as it plays back.
+
 ## Players
 
 Players are lit 3D bodies built from their pose each frame and drawn with WebGL2, with no libraries (`FIG` in `index.html`). Phones without WebGL2, or where it runs too slowly, get the older flat figures (`flat`).
