@@ -75,18 +75,28 @@ Nets have their own venue (`netScene`) with only the batter and the bowler. The 
 
 ## Grounds
 
-There are four, listed in `GROUNDS`. You pick one before each match, and it is kept in `M.gd`. Each rope is an oval, `a` metres out to the sides and `b` up and down the pitch around a point `c` metres from the batter. `rim` says how far out a point is, and `toRope` how far the rope is from the bat in any direction.
+There are five, listed in `GROUNDS`. You pick one before each match, and it is kept in `M.gd`. Each rope is an oval, `a` metres out to the sides and `b` up and down the pitch around a point `c` metres from the batter. `rim` says how far out a point is, and `toRope` how far the rope is from the bat in any direction.
 
 - **City Ground**: the original, a 70 metre circle.
 - **The Colosseum**: the biggest, with three decks of stands all the way round.
 - **Cathedral Oval**: short to the sides and long straight, with a grass hill, a scoreboard and a cathedral at one end.
 - **Windy Basin**: the smallest, a village ground with grass banks, a pavilion and houses on the hills.
+- **Regent's**: about the size and shape of Lord's in London and loosely based on it, with an old brick pavilion at one end, a white media centre on legs at the other, and a slope.
 
 A metre or two on the rope changes the number of sixes a lot, because the best normal hit carries 78 metres. `four` and `six` change how often the computer hits them, so its totals suit the ground. The fields are written for the City Ground, and `fitField` moves the outfielders with the rope. `LOOKS` draws each ground from the pitch and `stadium` draws it from above.
 
 Play changes ends after every over, as in real cricket (`END`), so every second over is seen from the other end. Everything about a ball is measured from the batter, so the rope and the fields are the same from both ends, and only the surroundings change: `scene` draws the other end of the ground (`back` in `LOOKS`), and `fieldView` turns everything outside the rope half way round. The giant screen (`screen`) slides to a new picture before each ball: the game's own sign, then adverts for made-up businesses, listed in `ADS`. The other ends have a press box at the City Ground, a giant screen at the Colosseum, white sail roofs at Cathedral Oval and the old stand at Windy Basin. Each innings starts from the first end, and nets have only one.
 
 In a tournament each round has its own ground and time of day, listed in `CUP_AT`, and the final is at the Colosseum at night. Challenges are always at the City Ground in daylight, and it must keep its size and stay first in the list, so that challenge links already sent play the same. Matches from before there was a choice are there too.
+
+### The slope at Regent's
+
+The field falls 2.5 metres from one side to the other (`SLOPE`, on for any ground with `slope`). In the first over it runs down to the batter's left, and after each change of ends it is the other way (`downhill`), so over a match it favours nobody.
+
+- A ball on the grass picks up speed downhill, loses it uphill and bends down the slope. It rolls about 15% further straight down and 11% less straight up (`pull`). Shots in the air and blocks aren't changed.
+- A ball moves down the slope off the pitch, by about 8 cm for a fast bowler and 11 for a spinner, more if it lands short and less if it is full (`lean`). With a right-hander on strike that is towards the stumps and the legs in the first over, and away in the second.
+
+The boards and the grass at the far end are drawn on a tilt, the high side is lighter from above, and the game says which way it runs in the first over from each end. The computer's innings leave the slope out.
 
 ### Traffic at Windy Basin
 
