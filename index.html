@@ -205,6 +205,12 @@ const SETS={
 5:[[[54,32],[-56,28],[58,-26],[-38,-46],[-16,64],[23,4],[20,22],[-23,8],[14,38]],
 [[28,60],[-28,60],[60,6],[-60,4],[-30,-52],[21,-9],[23,14],[-23,14],[8,42]],
 [[52,38],[56,-32],[-60,14],[-40,50],[20,64],[23,6],[-22,-7],[-12,38],[14,36]]]};
+/* the power play in T20s and the shorter live matches. Hitting over the infield is easiest then, so most overs start with a field that has both boundary fielders straight, and the bowlers lean towards full balls whatever the field.
+ often: how many of the overs. fuller: how far they lean, added to pitch in fieldPlan */
+const OPENING={f:['t20','l5','l10','l20'],often:.75,fuller:.5,sets:[
+[[26,58],[-26,58],[9,-9],[23,2],[22,16],[13,37],[-13,37],[-23,14],[-22,-4]],
+[[30,56],[-20,62],[21,-11],[23,6],[18,28],[4,42],[-16,33],[-23,14],[-20,-10]]]};
+const powerPlay=(f,S)=>!!S&&!S.n&&OPENING.f.includes(f);
 /* the fields are written for the City Ground. Elsewhere the fielders outside the circle move in or out with the rope */
 const fitField=f=>GR==GROUNDS[0]?f:f.map(p=>{if(!isOut(p))return p;const a=Math.atan2(p[0],p[1]);let k=toRope(a)/toRope(a,GROUNDS[0]);while(!isOut([p[0]*k,p[1]*k]))k+=.01;return [p[0]*k,p[1]*k]});
 const rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.random()*a.length|0];
@@ -220,8 +226,9 @@ function fieldPlan(field,side){let v=0,n=0,off=0;for(const p of field){off+=p[0]
 /* bowling to the field: with the boundary fielders square, some balls are short on purpose, to tempt him into hitting to them, and with them straight some are full. The rest are the usual mix, so any ball can still turn up.
  plan (from the level) is how often he does it when the field is set for it completely. A field packed on one side brings more balls on that side in the same way */
 function planned(type,plan,to){return Math.random()<plan*Math.abs(to.pitch)?to.pitch<0?'short':'full':pick(KINDS[type])}
-/* field: where the fielders are, when the bowler is bowling to them */
-function makeBall(st,side=1,rx=.5,type='fast',field=null){const slow=type=='spin',to=field&&st.plan?fieldPlan(field,side):null,aim=to&&Math.random()<st.plan*Math.abs(to.line)?to.line:0;
+/* field: where the fielders are, when the bowler is bowling to them. fuller: added to what the field asks for */
+function makeBall(st,side=1,rx=.5,type='fast',field=null,fuller=0){const slow=type=='spin',to=field&&st.plan?fieldPlan(field,side):null,aim=to&&Math.random()<st.plan*Math.abs(to.line)?to.line:0;
+ if(to)to.pitch=clamp(to.pitch+fuller,-1,1);
  const k=to?planned(type,st.plan,to):pick(KINDS[type]), T=slow?st.T[1]*rnd(1.06,1.18):k=='short'||k=='yorker'?rnd(st.T[0],(st.T[0]+st.T[1])/2):rnd(...st.T);
  return {side,rx,k,T,zb:k=='yorker'?1.9:k=='short'?rnd(9,11):k=='full'?rnd(2.8,4.2):rnd(4.5,7.5),hb:k=='yorker'?.12:k=='short'?rnd(1.15,1.45):k=='full'?rnd(.3,.5):rnd(.45,.8),
   x1:(aim>0?rnd(.2,.6):aim<0?rnd(-.35,.05):rnd(-.35,.6))*side,cur:k=='swing'?pick([-1,1])*rnd(.3,.55):0,dev:slow?pick([-1,1])*rnd(.25,.5):0};
@@ -1397,7 +1404,7 @@ function netDone(){const o=shot&&shot.r,e=shot?shot.err:0,a=Math.abs(e),way=e<0?
 /* a new batter and bowler every six balls, so you get left and right-handers and every type of bowling */
 function netNext(){ph='set';t=0;wait=G.b?.7:1.6;shot=res=null;note=sub='';bowled=false;field=[];fkey='';if(G.b%6==0){const k=G.b/6%11;G.at=[k,(k+1)%11]}
  crew();side=hand(0);mate=1;bw=G.bw;rx=release(bw.arm,side>0?bw.R:bw.L);b=makeBall(stg(),side,rx,bw.type);hud()}
-function next(){react=null;if(G.nets){venue(0,0);$('board').hidden=true;return netNext()}$('board').hidden=true;if(G.b%6==0)G.log=[];ph='set';t=0;wait=G.b%6==0?2.8:2.2;shot=res=null;note=sub='';bowled=false;const S=stage(M.f,G.b),F=S?SETS[S.cap]:FIELDS;if(G.b%6==0||inCh()||!F.includes(base))base=fair(100+Math.floor(G.b/6),()=>pick(F));
+function next(){react=null;if(G.nets){venue(0,0);$('board').hidden=true;return netNext()}$('board').hidden=true;if(G.b%6==0)G.log=[];ph='set';t=0;wait=G.b%6==0?2.8:2.2;shot=res=null;note=sub='';bowled=false;const S=stage(M.f,G.b),F=S?SETS[S.cap]:FIELDS,early=powerPlay(M.f,S);if(G.b%6==0||inCh()||!F.includes(base)&&!(early&&OPENING.sets.includes(base)))base=fair(100+Math.floor(G.b/6),()=>pick(early&&Math.random()<OPENING.often?OPENING.sets:F));
  crew();const us=ours();side=hand(0);mate=hand(1);bw=G.bw;const way=side>0?bw.R:bw.L,x=us[G.at[0]%11];rx=release(bw.arm,way);
  pair();
  let news=null;if(isTest()){const u=testUsed(),w=wearAt(M,u),k=breakAt(M,u),c=clock(M,u);
@@ -1406,7 +1413,7 @@ function next(){react=null;if(G.nets){venue(0,0);$('board').hidden=true;return n
   if(!G.b&&!G.ses)G.ses=[0,0,0]}
  /* the light changes between overs */
  const was=LT;venue(isTest()?wearAt(M,testUsed()):0,darkness(M,Math.floor(G.b/6)*6));const lamps=G.b&&was<LAMPS&&lit()&&M.tod=='dn';
- const s=setField(fitField(base),G.h=G.h||[],S&&S.cap),k=s.moves.join(' and ');field=s.f.map(f=>[f[0]*side,f[1],f[2]]);b=fair(300+G.b,()=>makeBall(stg(),side,rx,bw.type,field));if(isTest())roughen(b,wearAt(M,testUsed()),bw.type);if(k&&k!=fkey){note='Field change';sub='Fielder '+k;wait=3.2}fkey=k;if(S&&S.n==2&&G.b==S.start){note='Last 10 overs';sub='';wait=3.2}if(lamps&&!note){note='Lights on!';sub='The sun is going down';wait=3.2}if(news){[note,sub]=news;wait=3.2}if(G.lit!=null){if(G.lit==G.at[0]){note='On fire!';sub=x.d+' hits further and harder for '+plural(hot(),'ball');wait=3.2;G.lit=null;if(G.saw==G.at[0])G.saw=null;cry('cheer',.8,.4)}else if(!hot(G.lit))G.lit=null}
+ const s=setField(fitField(base),G.h=G.h||[],S&&S.cap),k=s.moves.join(' and ');field=s.f.map(f=>[f[0]*side,f[1],f[2]]);b=fair(300+G.b,()=>makeBall(stg(),side,rx,bw.type,field,early?OPENING.fuller:0));if(isTest())roughen(b,wearAt(M,testUsed()),bw.type);if(k&&k!=fkey){note='Field change';sub='Fielder '+k;wait=3.2}fkey=k;if(S&&S.n==2&&G.b==S.start){note='Last 10 overs';sub='';wait=3.2}if(lamps&&!note){note='Lights on!';sub='The sun is going down';wait=3.2}if(news){[note,sub]=news;wait=3.2}if(G.lit!=null){if(G.lit==G.at[0]){note='On fire!';sub=x.d+' hits further and harder for '+plural(hot(),'ball');wait=3.2;G.lit=null;if(G.saw==G.at[0])G.saw=null;cry('cheer',.8,.4)}else if(!hot(G.lit))G.lit=null}
  if(G.saw!=null){if(G.saw==G.at[0]&&!note){note='Eye in!';sub=x.n+' '+x.s+' is seeing it well'}if(G.saw==G.at[0])G.saw=null}
  showSet()}
 /* each batter's [runs, balls, fours, sixes], and the milestone to celebrate when they pass 50, 100, 150 and so on */
