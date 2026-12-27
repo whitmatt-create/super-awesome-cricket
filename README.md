@@ -84,7 +84,7 @@ One motorbike rides among them (`BIKE`). About 1 in 40 sixes there comes down on
 
 ## Night games
 
-`M.tod` is `day`, `night` (T20s) or `dn`, day into night (50 over matches and Tests). `darkness` gives the light at each over from 0 to 1, and `venue` redraws the ground when it changes, only between overs. A 50 over match reaches sunset at the end of the first innings, and the second innings is all at night. In a Test the sun goes down in the second session of each day, and the third is all at night. The floodlights come on at `LAMPS`. They are on four poles outside everything else at each ground: `mast` draws them from the pitch, and `poles` from above, `POLE` metres from the rope. Light changes how the game looks but not how it plays.
+`M.tod` is `day`, `night` (T20s) or `dn`, day into night (50 over matches and Tests). `darkness` gives the light at each over from 0 to 1, and `venue` redraws the ground when it changes, only between overs. A 50 over match reaches sunset at the end of the first innings, and the second innings is all at night. In a Test the sun goes down in the second session of each day, and the third is all at night. The floodlights come on at `LAMPS`. They are on four poles outside everything else at each ground, except at Windy Basin, where they stand on the edge of the ground, inside the road: `mast` draws them from the pitch, and `poles` from above, `POLE` metres from the rope. Light changes how the game looks but not how it plays.
 
 ## Tournament
 
