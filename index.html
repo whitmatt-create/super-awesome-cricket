@@ -709,7 +709,9 @@ const LAMPS=.42,lit=()=>LT>=LAMPS,nightGame=()=>!!(M&&M.tod&&M.tod!='day'&&!M.ch
 /* the shade over everything outside the rope, and the lighter one over the grass, as [colour, how strong] */
 const shades=()=>[[`rgba(255,140,50,${.2*hump(LT,.45,.35)})`,`rgba(6,10,36,${.62*clamp((LT-.35)/.65)})`],[`rgba(255,150,50,${.15*hump(LT,.42,.35)})`,`rgba(6,22,54,${.15*clamp((LT-.4)/.6)})`]];
 /* a floodlight tower with its feet at y0, top at y, k: size */
-function mast(c,x,y,y0,k=1){c.fillStyle=LT>.6?'#4a5667':'#9fb0b4';poly(c,[[x-2.2*k,y0],[x-1.2*k,y],[x+1.2*k,y],[x+2.2*k,y0]],c.fillStyle);const w=30*k,h=17*k;if(lit()){const q=c.createRadialGradient(x,y,2,x,y,70*k);q.addColorStop(0,'rgba(255,252,224,.75)');q.addColorStop(.25,'rgba(226,238,255,.26)');q.addColorStop(1,'rgba(200,220,255,0)');c.fillStyle=q;c.fillRect(x-70*k,y-70*k,140*k,140*k)}
+let heads=[];function mast(c,x,y,y0,k=1){heads.push([x,y,k]);c.fillStyle=LT>.6?'#4a5667':'#9fb0b4';poly(c,[[x-2.2*k,y0],[x-1.2*k,y],[x+1.2*k,y],[x+2.2*k,y0]],c.fillStyle);lamp(c,x,y,k)}
+/* its lamps. scene() draws them a second time over the evening shade, so they stay bright */
+function lamp(c,x,y,k){const w=30*k,h=17*k;if(lit()){const q=c.createRadialGradient(x,y,2,x,y,70*k);q.addColorStop(0,'rgba(255,252,224,.75)');q.addColorStop(.25,'rgba(226,238,255,.26)');q.addColorStop(1,'rgba(200,220,255,0)');c.fillStyle=q;c.fillRect(x-70*k,y-70*k,140*k,140*k)}
  rr(c,x-w/2,y-h/2,w,h,2*k,lit()?'#dfe9f5':'#6f8288');for(let i=0;i<5;i++)for(let j=0;j<3;j++)oval(c,x-w/2+w*(i+.5)/5,y-h/2+h*(j+.5)/3,2.1*k,2.1*k,lit()?'#fffef0':'#cfdadb')}
 let bg2=null,bg3=null,bgt=0;const reverse=()=>{V=REV;try{return scene()}finally{V=CAM}};
 const FANS=['#ff6b4a','#ffd84d','#fff','#f7a58f','#7fd3e6','#e9c39b'];
@@ -761,8 +763,9 @@ const scene=()=>layer(c=>{const hz=H*V.hz,back=V.s<0,by=P(0,0,back?GR.c-GR.b:GR.
   if(LT<.62)oval(c,W*.82,hz*(.24+LT*1.15),hz*.13,hz*.13,tone([[0,255,224,113],[.5,255,140,70],[1,255,90,60]],LT));
   [[.2,.24,1],[.55,.15,.7]].forEach(([x,y,k])=>{c.globalAlpha=1-.88*clamp((LT-.2)/.6);for(const [a,e,r] of [[-26,4,15],[0,0,21],[26,5,14]])oval(c,W*x+a*k,hz*y+e*k,r*k*1.3,r*k*.8,tone([[0,244,252,255],[.45,255,190,150],[1,60,70,110]],LT));c.globalAlpha=1});
   if(gi<3){c.fillStyle=tone(HILLS,LT);c.beginPath();c.moveTo(0,hz);for(let x=0;x<=W;x+=12)c.lineTo(x,hz*(.62+.05*Math.sin(x*.03)+.03*Math.sin(x*.11)));c.lineTo(W,hz);c.fill()}
-  LOOKS[gi](c,hz,by,back,rand);const sh=shades();
+  heads=[];LOOKS[gi](c,hz,by,back,rand);const sh=shades();
   if(LT)for(const q of sh[0]){c.save();c.globalCompositeOperation='source-atop';const l=c.createLinearGradient(0,hz*(gi==3?.24:.1),0,hz*(gi==3?.4:.5));l.addColorStop(0,q.replace(/[\d.]+\)$/,'0)'));l.addColorStop(1,q);c.fillStyle=l;c.fillRect(0,0,W,by);c.restore()}
+  if(lit())for(const q of heads)lamp(c,...q);
   if(gi==3){c.fillStyle='#e9eee6';c.fillRect(0,by-9,W,2);c.fillRect(0,by-4,W,2);for(let x=1;x<W;x+=6.2)poly(c,[[x,by],[x,by-11],[x+1.8,by-13.5],[x+3.6,by-11],[x+3.6,by]],'#fff')}
   else{c.fillStyle='#fff';c.fillRect(0,by-11,W,11);for(let i=0,x=0;x<W;i++,x+=W/7)rr(c,x+2,by-10,W/7-4,9,1,['#ff6b4a','#12382c','#ffd84d','#1d7ea6'][i%4])}
   /* the grass takes the longest to work out, so it is kept until the ground, the pitch or the screen changes */
@@ -1226,15 +1229,23 @@ function top(x,z,d,m,c,bat,dv,n=0){if(FIG.on){const e=O(x,z);if(e[0]<-60||e[0]>W
  for(const k of [-1,1])limb(g,L?[[k*u*(.62-.25*L),-u*.2*L],[k*u*(.72-.36*L),-u*(.28+.45*L)],[k*u*(.5-.36*L),-u*(.52+.72*L)]]:[[k*u*.62,0],[k*u*.72,s*k*u*.5-u*.28],[k*u*.5,s*k*u*.62-u*.52]],u*.24,c.shade);if(L)for(const k of [-1,1])oval(g,k*u*(.5-.36*L),-u*(.52+.76*L),u*.13,u*.15,c.skin);
  if(bat)limb(g,[[u*.5*bat,-u*.5],[u*.75*bat,-u*1.55]],u*.2,'#eac07c');
  oval(g,0,0,u*(.74-.26*L),u*(.36+.3*L),c.shirt);oval(g,0,-u*(.05+.42*L),u*.31,u*.34,c.top||c.cap);g.fillStyle=c.peak||c.shade;g.beginPath();g.ellipse(0,-u*(.3+.42*L),u*.24,u*.16,0,Math.PI,TAU);g.fill();g.restore()}
-/* evening and night from above: dark stands, a lit field, and the glow of the four towers. c: the middle of the ground on the screen */
-let glow;function dusk(c){const [out,grass]=shades(),A=(GR.a+4.1)*K,B=(GR.b+4.1)*K,rope=()=>g.ellipse(c[0],c[1],A,B,0,0,TAU);
- for(const q of out){g.fillStyle=q;g.beginPath();g.rect(0,0,W,H);rope();g.fill('evenodd')}for(const q of grass){g.fillStyle=q;g.beginPath();rope();g.fill()}
- if(!lit())return;if(!glow){glow=document.createElement('canvas');glow.width=glow.height=128;const e=glow.getContext('2d'),q=e.createRadialGradient(64,64,2,64,64,64);q.addColorStop(0,'rgba(255,253,232,1)');q.addColorStop(.12,'rgba(240,246,255,.5)');q.addColorStop(.45,'rgba(214,228,255,.14)');q.addColorStop(1,'rgba(200,220,255,0)');e.fillStyle=q;e.fillRect(0,0,128,128)}
- g.save();g.globalCompositeOperation='lighter';const r=52*K;for(const [x,y] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const X=c[0]+x*(GR.a+20)*.74*K,Y=c[1]+y*(GR.b+20)*.74*K;if(X>-r&&X<W+r&&Y>-r&&Y<H+r)g.drawImage(glow,X-r,Y-r,2*r,2*r)}g.restore()}
+/* evening and night from above: dark stands and a lit field. c: the middle of the ground on the screen */
+function dusk(c){const [out,grass]=shades(),A=(GR.a+4.1)*K,B=(GR.b+4.1)*K,rope=()=>g.ellipse(c[0],c[1],A,B,0,0,TAU);
+ for(const q of out){g.fillStyle=q;g.beginPath();g.rect(0,0,W,H);rope();g.fill('evenodd')}for(const q of grass){g.fillStyle=q;g.beginPath();rope();g.fill()}}
+/* the four floodlight poles from above. They stand on the ground outside everything else, POLE metres from the rope at each ground, and lean outwards the way tall things do when seen from over the middle. After dark each throws a beam onto the field */
+const POLE=[38,49,41,37];let glow;
+function poles(c){const e=POLE[GROUNDS.indexOf(GR)],on=lit(),r=34*K;if(on&&!glow){glow=document.createElement('canvas');glow.width=glow.height=128;const e=glow.getContext('2d'),q=e.createRadialGradient(64,64,2,64,64,64);q.addColorStop(0,'rgba(255,253,232,1)');q.addColorStop(.16,'rgba(240,246,255,.45)');q.addColorStop(.45,'rgba(214,228,255,.1)');q.addColorStop(1,'rgba(200,220,255,0)');e.fillStyle=q;e.fillRect(0,0,128,128)}
+ for(const [x,y] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const at=d=>[c[0]+x*(GR.a+d)*Math.SQRT1_2*K,c[1]+y*(GR.b+d)*Math.SQRT1_2*K],[X,Y]=at(e),[hx,hy]=at(e+11),a=Math.atan2(Y-hy,X-hx);
+  /* the beam reaches further than the lamps, so it can be on the screen when they are not */
+  if(on){const L=88*K,ux=Math.cos(a),uy=Math.sin(a),q=g.createLinearGradient(hx,hy,hx+ux*L,hy+uy*L);q.addColorStop(0,'rgba(236,244,255,.2)');q.addColorStop(.4,'rgba(236,244,255,.08)');q.addColorStop(1,'rgba(236,244,255,0)');g.save();g.globalCompositeOperation='lighter';poly(g,[[hx-uy*4*K,hy+ux*4*K],[hx+ux*L-uy*34*K,hy+uy*L+ux*34*K],[hx+ux*L+uy*34*K,hy+uy*L-ux*34*K],[hx+uy*4*K,hy-ux*4*K]],q);g.restore()}
+  if(hx<-r||hx>W+r||hy<-r||hy>H+r)continue;
+  oval(g,X,Y,1.7*K,1.7*K,'#59656b');limb(g,[[X,Y],[hx,hy]],1.1*K,LT>.6?'#7d8a97':'#a9b7ba');
+  g.save();g.translate(hx,hy);g.rotate(a+Math.PI/2);rr(g,-5.4*K,-2.2*K,10.8*K,4.4*K,.6*K,on?'#dfe9f5':'#6f8288');for(let i=0;i<6;i++)for(let j=0;j<2;j++)oval(g,(i-2.5)*1.7*K,(j-.5)*1.9*K,.7*K,.7*K,on?'#fffef0':'#cfdadb');g.restore();
+  if(on){g.save();g.globalCompositeOperation='lighter';g.drawImage(glow,hx-r,hy-r,2*r,2*r);g.restore()}}}
 function fieldView(){const over=ph=='over',v=over?playEnd(res)+(res.runs>=4?t:0):t,i=Math.min(res.end,Math.floor(v/.04)),p=ballPos(res,v),bp=O(p[0],p[1]),s=2*WR*K;
  g.fillStyle=ROUND[GROUNDS.indexOf(GR)][1];g.fillRect(0,0,W,H);const c=O(0,GR.c);g.drawImage(ov,c[0]-s/2,c[1]-s/2,s,s);
  if(over&&res.runs>=4||res.runs==6&&v>res.tf*.75){const now=still?0:t*13;for(let j=0;j<seats.length;j++){const q=seats[j],x=c[0]+q[0]*K,y=c[1]+q[1]*K;if(x<-9||x>W+9||y<-9||y>H+9)continue;const h=Math.abs(Math.sin(now+j*1.7))*K*.9;oval(g,x,y-h,K*.72,K*.72,q[2]);limb(g,[[x-K*.6,y-h-K*.9],[x-K*.3,y-h],[x+K*.3,y-h],[x+K*.6,y-h-K*.9]],K*.25,'#c98d63')}}
- if(LT)dusk(c);
+ if(LT)dusk(c);if(nightGame()||GR==GROUNDS[1]||GR==GROUNDS[2])poles(c);
  if(!res.fire||v>res.tf+.02){g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=2.5;g.lineJoin='round';g.beginPath();const dot=q=>{const o=O(q[0],q[1]);g.lineTo(o[0],o[1]-q[2]*K*.9)};dot(along(res,Math.min(v,res.end*.04)-.88));for(let j=Math.max(0,i-21);j<=i;j++)dot(res.path[j]);dot(along(res,v));g.stroke()}
  res.all.forEach((f,j)=>{const a=fieldPos(res,j,v),z=fieldPos(res,j,v-.06),dx=a[0]-z[0],dy=a[1]-z[1],mv=Math.hypot(dx,dy)/.06,d=mv>1.2?Math.atan2(dx,dy):Math.atan2(p[0]-a[0],p[1]-a[1]);const dv=diving(res,j,v);top(a[0],a[1],dv?dv.d:d,!dv&&mv>1.2?v*(8+mv*1.2)+j:0,as(whites()||side0().tm!=null?bowlKit():FIELDER,yours(j)),0,dv,j)});
  const run=res.runs&&res.runs<4,pr=run?Math.min(1,v/res.tt)*res.runs:0,w=run?Math.abs(pr%2-1):1,go=run&&v<res.tt,up=Math.floor(pr)%2==1;
