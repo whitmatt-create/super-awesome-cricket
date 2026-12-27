@@ -14,7 +14,7 @@ Tap to block. A block rarely scores but is the safest way to keep your wicket.
 
 Tapping to a short ball ducks under it instead (`ducks`, with the pose in `DUCK` and its timing in `DIP`). It is always safe and never scores. A short ball that keeps low on a worn pitch is still blocked with the bat. Old challenge links block as they always did.
 
-Do nothing to leave the ball. The batter lifts the bat out of the way as it goes past (`leavePose`, timed by `LEAVE`), and steps inside one that is close to him. He is bowled if it was hitting the stumps. A leave or a duck counts towards getting your eye in just as a block does.
+Do nothing to leave the ball. Once it is too late to play a shot, the batter lifts the bat out of the way (`LEFT`, timed by `LEAVE`). He steps inside a ball that is close to him. He is bowled if it was hitting the stumps. A leave or a duck counts towards getting your eye in just as a block does.
 
 Each batter gets their eye in by spending time at the crease. Every ball survived counts, including blocks, leaves and singles, and well timed shots, fours and sixes add extra. The bar at the top left shows how set they are, and the batter's name changes colour there and in the score (`SETTLED`):
 

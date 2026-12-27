@@ -1170,9 +1170,11 @@ function bowler(){const far=bw.type=='spin'?25.5:31,end=19.6;let z=end,p;
 /* batting. Each shot is a contact pose and two follow through poses, built around the point where the ball arrives */
 const STANCE={hip:[-.56,.84,.76],chest:[-.42,1.24,.8],head:[-.31,1.52,.86],yaw:.05,F:[-.46,0,.98],B:[-.46,0,.56],L:[-.17,.88,.84],bat:[.06,-.97,-.12]},
  LIFT={hip:[-.56,.85,.74],chest:[-.44,1.27,.75],head:[-.32,1.55,.84],yaw:-.12,F:[-.45,.03,1.04],B:[-.46,0,.56],L:[-.28,1.12,.6],bat:[.05,.72,-.6]};
-/* no shot: feet still, hands and bat lifted out of the way as the ball goes by. x: where the ball passes. He sways inside a ball that is close to him */
-const LEAVE={from:.2,up:.24,hold:.75,down:.35};
-function leavePose(x){const m=-clamp(.2-x,0,.36);return {hip:[-.58+m*.8,.87,.72],chest:[-.47+m,1.31,.74],head:[-.35+m,1.6,.84],yaw:.12,F:[-.45+m*.4,0,1.06],B:[-.48+m*.4,0,.54],L:[-.17+m,1.47,.98],bat:[-.22,.86,-.45]}}
+/* no shot: hands and bat lifted out of the way as the ball goes by. x: where the ball passes. He sways inside a ball that is close to him.
+ The bat only goes up once it is too late to play a shot, so it can never start before a late one. The sway comes sooner, as the shots to that ball step the same way. sway and in: when it starts, before the ball arrives, and how long it takes. up: how long the bat takes */
+const LEAVE={sway:.2,in:.2,up:.16,hold:.75,down:.35};
+const swayed=(p,m)=>{const o={...p};for(const [k,u] of [['hip',.8],['chest',1],['head',1],['L',1],['F',.4],['B',.4]])o[k]=[p[k][0]+m*u,p[k][1],p[k][2]];return o};
+const swayBy=x=>-clamp(.2-x,0,.36),LEFT={hip:[-.58,.87,.72],chest:[-.47,1.31,.74],head:[-.35,1.6,.84],yaw:.12,F:[-.45,0,1.06],B:[-.48,0,.54],L:[-.17,1.47,.98],bat:[-.22,.86,-.45]};
 /* under a short ball: knees bent, side on, hands and bat dropped, eyes up at the ball. in: how long he takes to get down, up: to stand again */
 const DUCK={hip:[-.62,.36,.56],chest:[-.42,.59,.8],head:[-.28,.74,1.0],yaw:.2,F:[-.42,0,1.08],B:[-.52,.06,.34],L:[-.12,.34,1.2],bat:[.5,-.12,.84]},DIP={in:.24,early:.07,hold:.5,up:.4};
 const NAMES={drive:'Drive. ',punch:'Back foot drive. ',cut:'Cut shot. ',pull:'Pull shot. ',flick:'Flick. ',sweep:'Sweep. ',ramp:'Ramp shot. '};
@@ -1203,12 +1205,10 @@ function headBall(){const [hx,hy,hz]=shot.hd;
 /* his head snaps back, then he shakes it off */
 const reel=()=>{if(!shot||!shot.r.head||ph!='head'&&ph!='over')return 0;const v=headTime();return v<.07?v/.07:1-ease(clamp((v-.2)/.7))};
 function batPose(){const p=swingPose(),k=reel();if(k){const m=(j,x,y,z)=>p[j]=[p[j][0]+x*k,p[j][1]+y*k,p[j][2]+z*k];m('head',-.07,-.05,-.24);m('chest',-.03,-.02,-.12);m('L',0,-.12,-.06)}return p}
-/* a finger held down on a ball he can duck will count as a block, so he starts to get down for it */
-const holding=()=>!!(down&&!down.used&&down.b==b&&down.ft!=null&&t-down.ft>.14&&ducks(b)&&!inCh());
 let ready=LIFT; /* how he stood just before the shot, which is where it starts from */
 function swingPose(){const idle=.02*Math.sin(performance.now()/260);
  if(!shot){const on=ph=='fly',gone=ph=='over',v=(gone?frozen+t:t)-(b?b.T:0),u=on||gone?ease(clamp(((gone?9:t)-.08)/.32)):0;let p=mixPose(STANCE,LIFT,u);
-  if(u&&b){const k=ease(clamp((v+LEAVE.from)/LEAVE.up)),w=ease(clamp((v-LEAVE.hold)/LEAVE.down));if(on&&holding())p=mixPose(p,DUCK,ease(clamp(Math.min((v+.3)/DIP.in,(t-down.ft-.14)/.2))));else if(k)p=mixPose(mixPose(p,leavePose(b.x1*side),k),STANCE,w)}
+  if(u&&b){p=swayed(gone?mixPose(p,LEFT,ease(clamp(t/LEAVE.up))):p,swayBy(b.x1*side)*ease(clamp((v+LEAVE.sway)/LEAVE.in)));if(gone)p=mixPose(p,STANCE,ease(clamp((v-LEAVE.hold)/LEAVE.down)))}
   if(!u&&!still)p.L=[p.L[0],p.L[1]+Math.max(0,idle),p.L[2]];return ready=p}
  if(!shot.poses)shot.poses=[...shotPoses(shot),ready];const [A,E,Z,S]=shot.poses,a=shot.age,c=shot.ca;
  if(shot.r.duck){const D=Math.min(DIP.in,c),w=ease(clamp((a-c-DIP.hold)/DIP.up));return w?mixPose(DUCK,STANCE,w):mixPose(S,DUCK,ease(clamp((a-c+D)/D)))}
