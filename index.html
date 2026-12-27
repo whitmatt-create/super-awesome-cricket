@@ -1301,12 +1301,30 @@ function fieldView(){const over=ph=='over',v=over?playEnd(res)+(res.runs>=4?t:0)
  /* whole ground in the corner */
  const m=Math.min(46*UI,W*.12),mx=W-m-10,my=H-m-14,R=Math.max(GR.a,GR.b),put=(x,z)=>[mx+x/R*m*.94,my-(z-GR.c)/R*m*.94];g.globalAlpha=.85;oval(g,mx,my,m*(.06+.94*GR.a/R),m*(.06+.94*GR.b/R),'#12382c');g.globalAlpha=1;mapRing(put,1);g.fillStyle='#e8d09a';const a=put(-1.6,21);g.fillRect(a[0],a[1],3.2/R*m,22/R*m);res.all.forEach((f,j)=>{const q=put(...fieldPos(res,j,v));oval(g,q[0],q[1],2.4*UI,2.4*UI,'#ffd84d')});const e=put(p[0],p[1]);oval(g,e[0],e[1],3.4*UI,3.4*UI,'#ff6b4a')}
 
-/* perfectly timed shots: a burning ball with a comet tail. pts: screen points [x, y, radius], oldest first, ball last */
-function comet(pts,air){const n=pts.length,e=pts[n-1];if(n<2)return;const C=air?['235,20,15','255,62,22','255,196,90']:['190,225,255','235,246,255','255,255,255'],now=performance.now()/60;
- const G2=g.createRadialGradient(e[0],e[1],e[2]*.5,e[0],e[1],e[2]*4.2);G2.addColorStop(0,`rgba(${C[1]},.75)`);G2.addColorStop(1,`rgba(${C[0]},0)`);oval(g,e[0],e[1],e[2]*4.2,e[2]*4.2,G2);
- [[2.1,.45,1],[1.4,.7,.8],[.75,.95,.55]].forEach(([w,al,l],k)=>{const from=Math.floor((n-1)*(1-l));for(let i=from+1;i<n;i++){const u=(i-from)/(n-1-from),a=pts[i-1],b2=pts[i];g.strokeStyle=`rgba(${C[k]},${al*u*u})`;g.lineCap='butt';g.lineWidth=Math.max(.6,2*w*b2[2]*u*(1+(still?0:.12*Math.sin(now+i*1.9+k))));g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b2[0],b2[1]);g.stroke()}});
- for(let i=1;i<n-1;i+=2){const u=i/n,q=pts[i],s=still?0:Math.sin(now*.7+i*2.4),r=q[2]*.32*u;oval(g,q[0]+s*q[2]*2.2*(1.2-u),q[1]+Math.cos(now*.6+i*3.1)*q[2]*1.8*(1.2-u),r,r,`rgba(${C[i%3]},${.85*u})`)}
- oval(g,e[0],e[1],e[2]*1.35,e[2]*1.35,`rgb(${C[1]})`);oval(g,e[0],e[1],e[2]*.85,e[2]*.85,`rgb(${C[2]})`)}
+/* perfectly timed shots: a burning ball with a comet tail. pts: screen points [x, y, radius], oldest first, ball last.
+ The tail is a few see-through flames inside each other, each filled in one go along a smooth curve so no joins show at any screen size, then thin streaks and sparks. All of it is measured in ball widths, and it streams back from the ball */
+const TAIL={n:44,flames:[[2.5,.16,1,0],[2.05,.24,.98,0],[1.6,.4,.92,1],[1.15,.5,.8,1],[.8,.62,.66,2],[.45,.75,.5,2]],streaks:7,sparks:14};
+/* n+1 points spread evenly along a smooth curve through pts, as [x, y, radius, sideways x, sideways y, distance behind the ball in ball widths] */
+function tail(pts,n){const c=[],at=[0],m=pts.length;for(let i=0;i<m-1;i++){const [a,b,d,e]=[pts[Math.max(0,i-1)],pts[i],pts[i+1],pts[Math.min(m-1,i+2)]];for(let j=i?1:0;j<=6;j++){const u=j/6;c.push([0,1,2].map(k=>b[k]+.5*u*(d[k]-a[k]+u*(2*a[k]-5*b[k]+4*d[k]-e[k]+u*(3*(b[k]-d[k])+e[k]-a[k])))))}}
+ for(let i=1;i<c.length;i++)at.push(at[i-1]+Math.hypot(c[i][0]-c[i-1][0],c[i][1]-c[i-1][1]));const L=at[c.length-1],q=[];if(L<1)return null;
+ for(let i=0,j=1;i<=n;i++){const d=L*i/n;while(j<c.length-1&&at[j]<d)j++;const u=(d-at[j-1])/(at[j]-at[j-1]||1);q.push([0,1,2].map(k=>c[j-1][k]+(c[j][k]-c[j-1][k])*u))}
+ const R=pts[m-1][2];q.forEach((v,i)=>{const a=q[Math.max(0,i-1)],b=q[Math.min(n,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;v[2]=Math.max(.5,v[2]);v.push((a[1]-b[1])/l,(b[0]-a[0])/l,L*(1-i/n)/R)});return q}
+function comet(pts,air){const n=pts.length,e=pts[n-1];if(n<2)return;const C=air?['235,20,15','255,72,22','255,204,104']:['176,216,255','226,241,255','255,255,255'],now=still?0:performance.now()/1000,[X,Y,r]=e,N=TAIL.n,q=tail(pts,N);
+ const disc=(x,y,R,stops)=>{const f=g.createRadialGradient(x,y,0,x,y,R);for(const [v,c,o] of stops)f.addColorStop(v,`rgba(${c},${o})`);oval(g,x,y,R,R,f)};
+ disc(X,Y,r*4.4,[[0,C[1],.7],[.3,C[1],.42],[.6,C[0],.14],[1,C[0],0]]);
+ if(q){const H0=Math.atan2(q[N][1]-q[N-1][1],q[N][0]-q[N-1][0]);
+  /* fades from the ball to nothing at the tail */
+  const fade=(from,c,o)=>{const a=q[from],f=g.createLinearGradient(a[0],a[1],X,Y);for(const v of [0,.25,.5,.75,1])f.addColorStop(v,`rgba(${c},${o*v**1.5})`);return f};
+  /* how far the edge of a flame licks in and out, d ball widths behind the ball */
+  const lick=(d,k)=>.6*Math.sin(d*.85+now*13+k*2.1)+.4*Math.sin(d*1.9+now*21+k*4.7);
+  TAIL.flames.forEach(([w,o,l,c],k)=>{const from=Math.round(N*(1-l)),edge=(i,s)=>{const v=q[i],u=(i-from)/(N-from),z=w*v[2]*u**.75*(1+.3*(1-u*u)*lick(v[5],k+(s>0?0:9)));g.lineTo(v[0]+v[3]*z*s,v[1]+v[4]*z*s)};
+   g.fillStyle=fade(from,C[c],o);g.beginPath();for(let i=from;i<=N;i++)edge(i,-1);g.arc(X,Y,w*r,H0-Math.PI/2,H0+Math.PI/2);for(let i=N;i>=from;i--)edge(i,1);g.closePath();g.fill()});
+  /* thin streaks weaving through the flames */
+  for(let k=0;k<TAIL.streaks;k++){const from=Math.round(N*(.04+.36*(k*.618%1))),to=N-1,mid=(k/(TAIL.streaks-1)-.5)*2.5,line=(i,s)=>{const v=q[i],u=(i-from)/(to-from),x=v[2]*(mid*u**.6+.35*(1-u*.7)*Math.sin(v[5]*.7+now*9+k*2.4)+s*.13*Math.sin(Math.PI*u**.8));g.lineTo(v[0]+v[3]*x,v[1]+v[4]*x)};
+   g.fillStyle=fade(from,C[k%2?2:1],.6);g.beginPath();for(let i=from;i<=to;i++)line(i,-1);for(let i=to;i>=from;i--)line(i,1);g.closePath();g.fill()}
+  /* sparks shed by the ball, which drift out and die away */
+  for(let k=0;k<TAIL.sparks;k++){const u=(k*.618+now*(1.1+k%3*.35))%1,v=q[Math.round(N*(1-u*.9))],x=v[2]*Math.sin(k*2.4)*(.8+2*u),R=r*(.3-.2*u)*(k%2?1:.7);oval(g,v[0]+v[3]*x,v[1]+v[4]*x,R,R,`rgba(${C[1+k%2]},${.95*(1-u)*Math.min(1,u*8)})`)}}
+ disc(X,Y,r*1.6,[[0,'255,255,255',1],[.35,C[2],1],[.62,C[2],.95],[.8,C[1],.85],[1,C[1],0]])}
 
 /* a white ball for everything but Tests and nets, and a pink one for Tests that run into the night: [colour, shine, edge] */
 const RED=['#d9213b','#ff8d9a',''],WHITE=['#f6f6f1','#ffffff','#2b3a35'],PINK=['#ff4a9c','#ffd0e6','#4d1433'],ballCol=()=>!M||G&&G.nets?RED:M.f!='test'?WHITE:M.tod=='dn'?PINK:RED;
