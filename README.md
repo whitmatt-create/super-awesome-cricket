@@ -35,7 +35,7 @@ On a keyboard, the arrow keys swing, Shift keeps the ball down and space blocks.
 
 ## Levels
 
-Easy, Medium and Hard. Medium has a narrower band for perfect timing than Easy (`fine` in `DIFFS`), which also makes sixes harder, and a whole timing window (`ease`) 8% smaller, for blocks as well as shots. Hard narrows both again, with a window 16% smaller than Easy's. The bowling is 6% faster on Medium than on Easy, and 8% faster on Hard (`speed`). The computer's batting is the same on all three. Old challenges keep the speed they were sent with, and Medium ones the timing window too (`was`).
+Easy, Medium and Hard. Medium has a narrower band for perfect timing than Easy (`fine` in `DIFFS`), which also makes sixes harder, and a whole timing window (`ease`) 8% smaller, for blocks as well as shots. Hard narrows both again, with a window 16% smaller than Easy's. The bowling is 6% faster on Medium than on Easy, and 15% faster on Hard (`speed`). The computer's batting is the same on all three. Old challenges keep the speed they were sent with, and Medium ones the timing window too (`was`).
 
 On Medium and Hard the bowlers bowl to their field (`plan`, `planned`). The fielders outside the circle decide it: with them square there are two or three short balls an over instead of the usual one every other over, and with them straight there are more full ones. A field packed on one side brings more balls on that side. It only changes the odds, so any ball can still turn up.
 

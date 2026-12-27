@@ -150,7 +150,7 @@ const LINE=-.35;
  fine: how wide the band for perfect timing is, for the message, the fireball and how far the ball carries. 1 unless given.
  plan: how much the bowlers bowl to their field (see planned). cross: the chance that a well timed hit across the line goes wrong (see across). Neither if not given.
  speed: how many times as fast the bowling is, 1 unless given. hold: what differs from HOLD, for dropped catches. was: the timing window (ease) that old challenges on this level keep */
-const DIFFS=[{n:'Old Easy',ease:1.25,T:[1.05,1.3],ai:.86},{n:'Old Easy',ease:1.05,T:[.9,1.2],ai:1},{n:'Easy',ease:.88,T:[.7,1.02],ai:1.12,cross:.05,hold:{keep:.2}},{n:'Medium',ease:.81,was:.88,speed:1.06,T:[.7,1.02],ai:1.12,fine:.63,plan:.3,cross:.16,safe:1,hold:{still:.07,run:0,dive:.25,long:0,keep:.1}},{n:'Hard',ease:.74,T:[.7,1.02],ai:1.12,fine:.5,plan:.42,cross:.24,safe:1,speed:1.08,hold:{keep:.08}}],LEVELS=[2,3,4];
+const DIFFS=[{n:'Old Easy',ease:1.25,T:[1.05,1.3],ai:.86},{n:'Old Easy',ease:1.05,T:[.9,1.2],ai:1},{n:'Easy',ease:.88,T:[.7,1.02],ai:1.12,cross:.05,hold:{keep:.2}},{n:'Medium',ease:.81,was:.88,speed:1.06,T:[.7,1.02],ai:1.12,fine:.63,plan:.3,cross:.16,safe:1,hold:{still:.07,run:0,dive:.25,long:0,keep:.1}},{n:'Hard',ease:.74,T:[.7,1.02],ai:1.12,fine:.5,plan:.42,cross:.24,safe:1,speed:1.15,hold:{keep:.08}}],LEVELS=[2,3,4];
 /* the eight teams. c: colours for shirt, trousers, trim and cap. p: a squad of 12 in batting order, as Name|letters. L bats left-handed, k keeps wicket, f w s bowls fast, swing or spin, a bowls with the left arm.
  Each squad needs one keeper and at least six bowlers, because one player at random misses each match. Surnames are different from team to team */
 const TEAMS=[
