@@ -196,6 +196,8 @@ A ramp can go straight up for a catch if it is mistimed, or the ball isn't short
 
 A ball that lands on the boundary line or past it is a six (`LINE`). One that bounces inside it first is a four.
 
+The batters run for fours, sixes and catches as well, at the pace they would if a fielder were about to pick the ball up there (`running`), so you can't tell from them whether the ball will reach the rope. It is only drawn, and adds nothing to the score.
+
 A six needs a hard swing and close to perfect timing. A six flies its full distance into the crowd. The distance comes from the timing and power of the hit, and is measured from the bat to where the ball lands (`sail`).
 
 T20 and 50 over matches have the real fielding restrictions. In a T20 only 2 fielders can be outside the circle for the first 6 overs, then 5. In a 50 over match it is 2 for the first 10 overs, 4 up to the 40th and 5 for the last 10. There are never more than 5 on the leg side, or 2 behind square there. The limits are in `LIMITS` and the fields in `SETS`. The computer's innings follow the same shape (`AI.pace`). Tests and challenges have no limit and still use `FIELDS`, so challenge links already sent play the same. The field map says **Power play** during the powerplay and nothing about the limits after it.
