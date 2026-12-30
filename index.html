@@ -949,10 +949,10 @@ function people(c,x0,x1,y0,y1,fill,gap,rand,aisle=0){const f=v=>typeof v=='funct
  CROWDED is which picture is being drawn, as [cheering, step]: see 'the crowd moves' */
 const SKINS=['#f3c9a2','#d69a6c','#a06a45','#6b432d'],HAIR=['#2a1c16','#4a2f1f','#1c1a1e','#fff','#c8433a','#1d5f8a'];let CROWDED=[0,0],crowdAt=[1e9,-1e9];
 function fan(c,x,y,k,col,id){const h=n=>{const v=Math.sin(id*12.9898+n*78.233)*43758.5453;return v-Math.floor(v)},[up,step]=CROWDED,ph=h(1),flag=h(2)<.022,on=up&&h(3)<.86,jump=on?Math.abs(Math.sin((ph+step/CROWD_N)*Math.PI)):0,sw=Math.sin((ph+step/CROWD_N)*TAU);
- crowdAt[0]=Math.min(crowdAt[0],y-13*k);crowdAt[1]=Math.max(crowdAt[1],y+5*k);x+=sw*(up?.35:.55)*k;y-=jump*2.6*k;const skin=SKINS[h(4)*4|0];
- if(on||h(5)<.03){const w=(1.5+.7*sw)*k;c.strokeStyle=skin;c.lineWidth=.95*k;c.beginPath();c.moveTo(x-1.9*k,y+.6*k);c.lineTo(x-w-1.2*k,y-3.6*k);c.moveTo(x+1.9*k,y+.6*k);c.lineTo(x+w+1.2*k,y-3.6*k);c.stroke()}
+ crowdAt[0]=Math.min(crowdAt[0],y-13*k);crowdAt[1]=Math.max(crowdAt[1],y+5*k);x+=sw*(up?.35:.27)*k;y-=jump*2.6*k;const skin=SKINS[h(4)*4|0];
+ if(on||h(5)<.03){const w=(1.5+(up?.7:.35)*sw)*k;c.strokeStyle=skin;c.lineWidth=.95*k;c.beginPath();c.moveTo(x-1.9*k,y+.6*k);c.lineTo(x-w-1.2*k,y-3.6*k);c.moveTo(x+1.9*k,y+.6*k);c.lineTo(x+w+1.2*k,y-3.6*k);c.stroke()}
  oval(c,x,y+1.5*k,2.45*k,2.1*k,col);oval(c,x,y-1.35*k,1.5*k,1.65*k,HAIR[h(6)*HAIR.length|0]);oval(c,x,y-.95*k,1.3*k,1.3*k,skin);
- if(flag){const X=x+2.4*k,Y=y-9*k,q=k*(up?1.25:1),w=sw*1.3*q;c.strokeStyle='#e9e3d3';c.lineWidth=.6*k;c.beginPath();c.moveTo(X,y);c.lineTo(X,Y);c.stroke();c.fillStyle=FLAGS[h(7)*FLAGS.length|0];c.beginPath();c.moveTo(X,Y);c.quadraticCurveTo(X+3*q,Y-w,X+6.5*q,Y+w*.7);c.lineTo(X+6.5*q,Y+4*q+w*.7);c.quadraticCurveTo(X+3*q,Y+4*q-w,X,Y+4*q);c.fill()}}
+ if(flag){const X=x+2.4*k,Y=y-9*k,q=k*(up?1.25:1),w=sw*(up?1.3:.65)*q;c.strokeStyle='#e9e3d3';c.lineWidth=.6*k;c.beginPath();c.moveTo(X,y);c.lineTo(X,Y);c.stroke();c.fillStyle=FLAGS[h(7)*FLAGS.length|0];c.beginPath();c.moveTo(X,Y);c.quadraticCurveTo(X+3*q,Y-w,X+6.5*q,Y+w*.7);c.lineTo(X+6.5*q,Y+4*q+w*.7);c.quadraticCurveTo(X+3*q,Y+4*q-w,X,Y+4*q);c.fill()}}
 /* ---------- the crowd moves ---------- */
 /* a few pictures of the strip of screen with the crowd in it, shown in turn over the ground: four of people swaying in their seats and four of them jumping up. Each comes from scene(), so whatever stands in front of them, and the evening light, is right.
  They are made one at a time and never while a ball is in play, so a slow phone doesn't stutter at the wrong moment. Until they are ready, or with Effects off, the crowd sits still. From the bowler's side only the jumping ones are needed.
