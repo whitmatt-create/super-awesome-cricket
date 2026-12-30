@@ -354,10 +354,14 @@ function gather(r){
  r.tp=r.tf+(r.dropped?.9:.25)+(r.dive?.65:0);r.tt=r.tp+Math.max(.18,Math.hypot(p[0]-r.to[0],p[1]-r.to[1])/30);
  if(r.runs==null)r.runs=Math.min(3,Math.floor(r.tt/RUN));
  return r}
-/* the batters running, only for drawing: how many lengths of the pitch they have run by time v, and whether they are moving. They run for fours, sixes and catches just as they would if a fielder picked the ball up there and threw it in, so that running gives nothing away. When the ball is dead they slow down over EASE seconds and stop */
+/* the batters running, only for drawing: how many lengths of the pitch they have run by time v, and whether they are moving. They run for fours, sixes and catches just as they would if a fielder picked the ball up there and threw it in, so that running gives nothing away. The exception is a four beyond doubt (certain). When the ball is dead they slow down over EASE seconds and stop */
 const EASE=.9;
+/* a four beyond doubt, when they save their legs and stay where they are. gap: how many metres every fielder has to be from reaching the ball, all the way to the rope. roll: how much further it would have rolled past the rope, in metres. Any less and they run, just in case. low is for shots along the ground, and air for the ones that bounce first, which take longer to be sure of */
+const SURE={low:{gap:5,roll:12},air:{gap:8,roll:22}};
+function certain(r){if(r.runs!=4||r.dropped||r.end<1)return false;const S=r.loft?SURE.air:SURE.low,[a,b]=[r.path[r.end-1],r.path[r.end]],v=Math.hypot(b[0]-a[0],b[1]-a[1])/.04;if(v*v/10<S.roll)return false; /* the ball slows by 5 metres a second every second */
+ return r.all.every((p,f)=>{const bo=f==r.all.length-1;for(let i=0;i<=r.end;i++){const [x,z,y]=r.path[i];if(y<=2.3&&Math.hypot(p[0]-x,p[1]-z)-(bo?BOWLER.reach:1)-Math.max(0,i*.04-(bo?BOWLER.ready:.35))*5.6<(bo&&i*.04<BOWLER.ready?0:S.gap))return false}return true})}
 function running(r,v){if(!r.lap){const p=r.path[r.end],T=r.tf+(r.out?.9:.25)+(r.dive?.65:0)+Math.max(.18,Math.min(Math.hypot(p[0],p[1]),Math.hypot(p[0],p[1]-20))/30),n=r.tt!=null?r.runs:Math.min(3,Math.floor(T/RUN));
-  r.lap=r.tt!=null?{k:n/r.tt,end:r.tt,ease:0}:{k:(r.out?n:Math.max(1,n))/Math.max(RUN,T),end:r.tf,ease:EASE}}
+  r.lap=r.tt!=null?{k:n/r.tt,end:r.tt,ease:0}:{k:certain(r)?0:(r.out?n:Math.max(1,n))/Math.max(RUN,T),end:r.tf,ease:EASE}}
  const {k,end,ease}=r.lap,a=Math.max(0,Math.min(ease,v-end));return {n:!ease&&v>=end?r.runs||0:k*(Math.min(v,end)+(ease?a-a*a/2/ease:0)),on:k>0&&v<end+ease}}
 /* the k fielders closest to where the ball ends up */
 const chase=(r,k)=>{const e=r.path[r.end];return r.all.map((f,j)=>[Math.hypot(f[0]-e[0],f[1]-e[1]),j]).sort((a,b)=>a[0]-b[0]).slice(0,k).map(x=>x[1])};

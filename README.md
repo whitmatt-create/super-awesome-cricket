@@ -196,7 +196,7 @@ A ramp can go straight up for a catch if it is mistimed, or the ball isn't short
 
 A ball that lands on the boundary line or past it is a six (`LINE`). One that bounces inside it first is a four.
 
-The batters run for fours, sixes and catches as well, at the pace they would if a fielder were about to pick the ball up there (`running`), so you can't tell from them whether the ball will reach the rope. It is only drawn, and adds nothing to the score.
+The batters run for fours, sixes and catches as well, at the pace they would if a fielder were about to pick the ball up there (`running`), so you can't tell from them whether the ball will reach the rope. The exception is a four beyond doubt, when they save their legs and stay where they are (`certain`): no fielder is anywhere near it and it has plenty of pace left at the rope. The numbers are in `SURE`. It is only drawn, and adds nothing to the score.
 
 A six needs a hard swing and close to perfect timing. A six flies its full distance into the crowd. The distance comes from the timing and power of the hit, and is measured from the bat to where the ball lands (`sail`).
 
