@@ -830,7 +830,8 @@ const poly=(c,p,col)=>{c.fillStyle=col;c.beginPath();p.forEach((q,i)=>i?c.lineTo
 const rr=(c,x,y,w,h,r,col)=>{c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()};
 const oval=(c,x,y,a,b,col)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,a,b,0,0,TAU);c.fill()};
 const limb=(c,p,w,col)=>{c.strokeStyle=col;c.lineWidth=w;c.lineCap=c.lineJoin='round';c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke()};
-function layer(fn){const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;const c=o.getContext('2d');c.scale(cv.width/W,cv.height/H);fn(c);return o}
+/* at: only this strip of the screen, as its top and bottom in the canvas's own pixels */
+function layer(fn,at){const o=document.createElement('canvas');o.width=cv.width;o.height=at?at[1]-at[0]:cv.height;const c=o.getContext('2d');if(at)c.translate(0,-at[0]);c.scale(cv.width/W,cv.height/H);fn(c);return o}
 /* ---------- grass ---------- */
 /* one repeating square of soft noise, -1 to 1, used at several sizes for patches, tufts and grain */
 const TN=256,NOISE=(()=>{let n=4711;const rand=()=>(n=n*16807%2147483647)/2147483647,o=new Float32Array(TN*TN);
@@ -881,7 +882,7 @@ const panelled=fn=>{g.save();g.scale(UI,UI);fn(W/UI);g.restore()};
 function size(){const r=cv.getBoundingClientRect();if(!r.width||!r.height)return;W=r.width;H=r.height;const d=Math.min(devicePixelRatio||1,2,Math.sqrt(PIX/(W*H)));WIDE=wideQ.matches;UI=WIDE?clamp(H/620,1,1.7):1;cv.width=W*d;cv.height=H*d;g.setTransform(cv.width/W,0,0,cv.height/H,0,0);adPics={};
  REV.f=clamp(4.3*W/H,1.5,2.6);REV.near=REV.h*REV.f/(1-REV.hz);REV.x=.55;REV.fk=(REV.x-.4)*H*REV.f/17;paint()}
 /* light: only the light or the end has changed, so the grass and the view from above are kept */
-function paint(light){if(!light){lawns={};ov=null}bg=scene();bg2=bg3=null;clearTimeout(bgt);bgt=setTimeout(()=>bg2=bg2||reverse(),500);ov=ov||stadium()}
+function paint(light){if(!light){lawns={};ov=null}crowds={};bg=whole(1);bg2=bg3=null;clearTimeout(bgt);bgt=setTimeout(()=>bg2=bg2||reverse(),500);ov=ov||stadium()}
 /* draws the ground again when the pitch, the ground, the light or the end changes. wear: how worn the pitch is, dark: how dark it is */
 let LT=0,lawns={};
 /* play changes ends after every over, as in real cricket. Everything about a ball is measured from the batter, so nothing in the play changes except the slope at Regent's, only what stands round the ground:
@@ -936,12 +937,32 @@ const ADS=[
 (c,say)=>{c.fillStyle='#ffc93c';c.fillRect(0,0,340,100);say('LONG LEG TROUSERS',170,26,42,'#12382c',322);say('ALSO AVAILABLE IN SHORT LEG',170,54,20,'#b3301c',322);
  poly(c,[[12,68],[40,67],[318,69],[318,80],[66,81],[318,84],[318,95],[40,97],[12,96]],'#fffdf6');c.strokeStyle='#d8cfb8';c.lineWidth=1.2;c.beginPath();c.moveTo(64,81.5);c.lineTo(46,82);c.moveTo(60,72);c.lineTo(318,74);c.moveTo(60,92);c.lineTo(318,90);c.stroke();c.fillStyle='#1d7ea6';c.fillRect(12,68,7,28);for(const y of [69,84])rr(c,317,y-1,14,12,4,'#26363f')}];
 /* the view back past the batter, the other way round for a left-hander */
-function behind(flip){g.save();if(flip){g.translate(W,0);g.scale(-1,1)}g.drawImage(bg2,0,0,W,H);g.restore();screen(flip);passing(flip)}
-let bg2=null,bg3=null,bgt=0;const reverse=()=>{V=REV;try{return scene()}finally{V=CAM}};
-const FANS=['#ff6b4a','#ffd84d','#fff','#f7a58f','#7fd3e6','#e9c39b'];
+function behind(flip){g.save();if(flip){g.translate(W,0);g.scale(-1,1)}g.drawImage(bg2,0,0,W,H);crowdShow(-1);g.restore();screen(flip);passing(flip)}
+let bg2=null,bg3=null,bgt=0;const reverse=()=>{V=REV;try{return whole(-1)}finally{V=CAM}};
+/* the ground with the crowd sitting still, noting which strip of the screen they are in */
+const whole=v=>{crowdAt=[1e9,-1e9];const o=scene(),d=cv.height/H;crowds['at'+v]=[Math.max(0,Math.floor(crowdAt[0]*d)),Math.min(cv.height,Math.ceil(crowdAt[1]*d))];return o};
+const FANS=['#ff6b4a','#ffd84d','#fff','#f7a58f','#7fd3e6','#3f9f82'];
 /* rows of people between two heights, which can be functions of x. fill: how full the seats are, gap: metres between them on the screen */
 function people(c,x0,x1,y0,y1,fill,gap,rand,aisle=0){const f=v=>typeof v=='function'?v:()=>v,A=f(y0),B=f(y1),k=gap/6.5,rows=Math.max(1,Math.round((B((x0+x1)/2)-A((x0+x1)/2))/(6*k)));
- for(let j=0;j<rows;j++)for(let x=x0+(j%2)*3*k,i=0;x<x1;x+=gap,i++){if(aisle&&i%aisle==0)continue;if(rand()>fill)continue;const a=A(x),y=a+(B(x)-a)*(j+.5)/rows;oval(c,x+(rand()-.5)*2*k,y+(rand()-.5)*2*k,2.2*k,2.5*k,FANS[rand()*FANS.length|0]);if(LT>.7&&rand()<.035)oval(c,x,y,1.1,1.1,'#fff')}}
+ for(let j=0;j<rows;j++)for(let x=x0+(j%2)*3*k,i=0;x<x1;x+=gap,i++){if(aisle&&i%aisle==0)continue;if(rand()>fill)continue;const a=A(x),y=a+(B(x)-a)*(j+.5)/rows;fan(c,x+(rand()-.5)*2*k,y+(rand()-.5)*2*k,k,FANS[rand()*FANS.length|0],i*7.31+j*3.77+x0*.13);if(LT>.7&&rand()<.035)oval(c,x,y,1.1,1.1,'#fff')}}
+/* one person: shoulders, a head, and arms in the air or a flag now and then. id: any number, which settles who he is, so he is the same in every picture of the crowd.
+ CROWDED is which picture is being drawn, as [cheering, step]: see 'the crowd moves' */
+const SKINS=['#f3c9a2','#d69a6c','#a06a45','#6b432d'],HAIR=['#2a1c16','#4a2f1f','#1c1a1e','#fff','#c8433a','#1d5f8a'];let CROWDED=[0,0],crowdAt=[1e9,-1e9];
+function fan(c,x,y,k,col,id){const h=n=>{const v=Math.sin(id*12.9898+n*78.233)*43758.5453;return v-Math.floor(v)},[up,step]=CROWDED,ph=h(1),flag=h(2)<.022,on=up&&h(3)<.86,jump=on?Math.abs(Math.sin((ph+step/CROWD_N)*Math.PI)):0,sw=Math.sin((ph+step/CROWD_N)*TAU);
+ crowdAt[0]=Math.min(crowdAt[0],y-13*k);crowdAt[1]=Math.max(crowdAt[1],y+5*k);x+=sw*(up?.35:.55)*k;y-=jump*2.6*k;const skin=SKINS[h(4)*4|0];
+ if(on||h(5)<.03){const w=(1.5+.7*sw)*k;c.strokeStyle=skin;c.lineWidth=.95*k;c.beginPath();c.moveTo(x-1.9*k,y+.6*k);c.lineTo(x-w-1.2*k,y-3.6*k);c.moveTo(x+1.9*k,y+.6*k);c.lineTo(x+w+1.2*k,y-3.6*k);c.stroke()}
+ oval(c,x,y+1.5*k,2.45*k,2.1*k,col);oval(c,x,y-1.35*k,1.5*k,1.65*k,HAIR[h(6)*HAIR.length|0]);oval(c,x,y-.95*k,1.3*k,1.3*k,skin);
+ if(flag){const X=x+2.4*k,Y=y-9*k,q=k*(up?1.25:1),w=sw*1.3*q;c.strokeStyle='#e9e3d3';c.lineWidth=.6*k;c.beginPath();c.moveTo(X,y);c.lineTo(X,Y);c.stroke();c.fillStyle=FLAGS[h(7)*FLAGS.length|0];c.beginPath();c.moveTo(X,Y);c.quadraticCurveTo(X+3*q,Y-w,X+6.5*q,Y+w*.7);c.lineTo(X+6.5*q,Y+4*q+w*.7);c.quadraticCurveTo(X+3*q,Y+4*q-w,X,Y+4*q);c.fill()}}
+/* ---------- the crowd moves ---------- */
+/* a few pictures of the strip of screen with the crowd in it, shown in turn over the ground: four of people swaying in their seats and four of them jumping up. Each comes from scene(), so whatever stands in front of them, and the evening light, is right.
+ They are made one at a time and never while a ball is in play, so a slow phone doesn't stutter at the wrong moment. Until they are ready, or with Effects off, the crowd sits still. From the bowler's side only the jumping ones are needed.
+ whoop: seconds of cheering left, set by done(). swayT: how long play has been going on */
+const CROWD_N=4;let crowds={},crowdMade=0,whoop=0,swayT=0;
+const cheering=()=>whoop>0||ph=='mile'||ph=='hit'&&!!res&&res.fire&&res.loft;
+function crowdBuild(now){if(still||!FIG.quick()||!G||G.nets||!M||!bg||now-crowdMade<45||!(paused||ph=='card'||ph=='set'&&t<wait-.2))return;
+ const need=[1,-1].flatMap(v=>v<0&&!bg2?[]:(v<0?[1]:whoop>0?[1,0]:[0,1]).flatMap(u=>[0,1,2,3].map(n=>[v,u,n]))).find(q=>!crowds[q]);if(!need)return;const [v,u,n]=need;
+ V=v>0?CAM:REV;CROWDED=[u,n];try{const at=crowds['at'+v];crowds[need]=at[1]>at[0]?scene(at):1}finally{V=CAM;CROWDED=[0,0]}crowdMade=performance.now()}
+function crowdShow(v){if(still||G&&G.nets)return;const up=cheering()?1:0,q=crowds[[v,up,Math.floor(swayT*(up?10:3.5))%CROWD_N]],at=crowds['at'+v];if(q&&q!=1){const d=cv.height/H;g.drawImage(q,0,at[0]/d,W,(at[1]-at[0])/d)}}
 const trees=(c,x0,x1,y,r,cols,rand)=>{for(let x=x0;x<x1;x+=r*.75)oval(c,x+rand()*r*.5,y-r*rand()*.7,r*(.75+rand()*.5),r*(.65+rand()*.45),cols[rand()*cols.length|0])};
 /* ---------- Himalaya Park ---------- */
 /* a jagged skyline from one side of the screen to the other, as [x, y, how far down its peak it is, 1 left of the peak or -1 right of it]. hi and lo: heights of the peaks and the dips, wide: between peaks. All are parts of hz, so the mountains keep their shape on a wide screen */
@@ -1150,7 +1171,7 @@ const LOOKS=[
   box(m-gw*.36,g0+hz*.062,gw*.72,by-g0,cream);open(m,gw*.6,g0+hz*.085,hz*.79,'#5b241e');arch(m,gw*.3,g0+hz*.24,hz*.79,'#2d1613');if(evening)glows.push(glow)}
  /* the seats, in blocks */
  box(0,hz*.79,W,by-hz*.79,'#2d6b4f');{const n=Math.max(4,Math.round(W/hz*1.8)),k=W/n;for(let i=0;i<n;i++)box(i*k+2.5,hz*.815,k-5,by,['#2f7d58','#e9dcc0'][i%2]);people(c,0,W,hz*.825,hz*1.07,.84,6.4,rand);for(let i=0;i<=n;i++)box(i*k-2,hz*.8,4,by-hz*.8,cream)}box(0,hz*.785,W,hz*.02,cream)}];
-const scene=()=>layer(c=>{const hz=H*V.hz,back=otherWay(),by=P(0,0,V.s<0?GR.c-GR.b:GR.c+GR.b)[1],rand=(n=>()=>(n=n*16807%2147483647)/2147483647)(back?917:4241),gi=GROUNDS.indexOf(GR);let s=c.createLinearGradient(0,0,0,hz);s.addColorStop(0,tone(SKY_TOP,LT));s.addColorStop(1,tone(SKY_LOW,LT));c.fillStyle=s;c.fillRect(0,0,W,H);
+const scene=at=>layer(c=>{const hz=H*V.hz,back=otherWay(),by=P(0,0,V.s<0?GR.c-GR.b:GR.c+GR.b)[1],rand=(n=>()=>(n=n*16807%2147483647)/2147483647)(back?917:4241),gi=GROUNDS.indexOf(GR);let s=c.createLinearGradient(0,0,0,hz);s.addColorStop(0,tone(SKY_TOP,LT));s.addColorStop(1,tone(SKY_LOW,LT));c.fillStyle=s;c.fillRect(0,0,W,H);
   if(LT>.6){for(let i=0;i<90;i++){const a=(LT-.6)*2.4*rand();oval(c,rand()*W,rand()*hz*.75,.5+rand()*.8,.5+rand()*.8,`rgba(255,255,255,${Math.min(1,a)})`)}if(back!=(gi==0)){oval(c,W*.3,hz*.2,hz*.075,hz*.075,'#f3efd9');oval(c,W*.3+hz*.035,hz*.185,hz*.066,hz*.066,tone(SKY_TOP,Math.min(1,LT)))}}
   if(LT<.62&&back==(gi==0))oval(c,W*.82,hz*(.24+LT*1.15),hz*.13,hz*.13,tone([[0,255,224,113],[.5,255,140,70],[1,255,90,60]],LT));
   [[.2,.24,1],[.55,.15,.7]].forEach(([x,y,k])=>{c.globalAlpha=1-.88*clamp((LT-.2)/.6);for(const [a,e,r] of [[-26,4,15],[0,0,21],[26,5,14]])oval(c,W*x+a*k,hz*y+e*k,r*k*1.3,r*k*.8,tone([[0,244,252,255],[.45,255,190,150],[1,60,70,110]],LT));c.globalAlpha=1});
@@ -1173,7 +1194,7 @@ const scene=()=>layer(c=>{const hz=H*V.hz,back=otherWay(),by=P(0,0,V.s<0?GR.c-GR
   if(LT)for(const q of sh[1]){c.fillStyle=q;field();c.fill()}
   /* under lights the middle is brightest */
   if(lit()){const k=clamp((LT-LAMPS)/.4),y=P(0,0,V.s<0?2:10)[1];c.save();field();c.clip();c.translate(W/2,y);c.scale(1,.75);const l=c.createRadialGradient(0,0,0,0,0,H*.55);l.addColorStop(0,`rgba(236,246,255,${.15*k})`);l.addColorStop(.45,`rgba(236,246,255,${.05*k})`);l.addColorStop(.7,'rgba(2,8,26,0)');l.addColorStop(1,`rgba(2,8,26,${.16*k})`);c.fillStyle=l;c.fillRect(-W,(by-rise(back?0:W)-y)/.75,W*2,H*2);c.restore()}
- });
+ },at);
 
 /* ---------- the practice nets ---------- */
 /* in metres. x: how far each side net is from the middle, y: roof, a and z: where the netting starts and ends, back: the net behind the batter */
@@ -1219,7 +1240,45 @@ function drawMeter(sw){const E=G.errs||[],w=meterW(),x=(sw-w)/2,y=12,X=e=>x+w/2+
  g.font='700 15px Barlow,sans-serif';g.fillStyle='#fff';g.textAlign='left';g.fillText('Early',x+12,y+18);g.textAlign='right';g.fillText('Late',x+w-12,y+18);g.textAlign='center';g.fillStyle='#ffd84d';g.fillText('Perfect',x+w/2,y+18);
  z(.2,'#24594a');z(.09,'#3f8f73');z(perfect(),'#ffd84d');E.forEach((e,i)=>{const l=i==E.length-1;g.globalAlpha=l?1:.25+.4*i/E.length;oval(g,X(e),y+34,l?8:4.5,l?8:4.5,'#12382c');oval(g,X(e),y+34,l?6:3.5,l?6:3.5,l?'#ff6b4a':'#fff')});g.globalAlpha=1}
 
-function stumps(z){for(const x of [-.11,0,.11]){const a=P(x,0,z),e=P(x+(bowled&&z<1?x*3+.05:0),bowled&&z<1?.55:.72,z);limb(g,[a,e],a[2]*.045,'#f7e3b0')}if(!(bowled&&z<1)){const a=P(-.13,.73,z),e=P(.13,.73,z);limb(g,[a,e],a[2]*.035,'#c98f45')}}
+/* ---------- the wicket ---------- */
+/* a round piece of wood from one point to another in metres, r thick, shaded across and with a dark edge like the players */
+function rod(a,b,r,cols=['#a8854f','#fbe9bd','#c9a468']){if(V.s*a[2]+V.o<1||V.s*b[2]+V.o<1)return;const p=P(...a),q=P(...b),w=Math.max(.8,r*(p[2]+q[2])/2),l=Math.hypot(q[0]-p[0],q[1]-p[1])||1,x=-(q[1]-p[1])/l*w,y=(q[0]-p[0])/l*w,s=x<0?-1:1,mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,edge=Math.min(1.6,w*.45);
+ limb(g,[p,q],2*(w+edge),'#1f140c');let f=cols[1];if(w>1.6){f=g.createLinearGradient(mx-x*s,my-y*s,mx+x*s,my+y*s);f.addColorStop(0,cols[0]);f.addColorStop(.62,cols[1]);f.addColorStop(1,cols[2])}limb(g,[p,q],2*w,f)}
+/* where the stumps and bails are, v seconds after the ball hits them, as pairs of ends. The one that was hit is knocked out of the ground, the others are left leaning, and the bails fly.
+ A ball that only rolls on, off the helmet, leans them back and drops the bails */
+const WICKET={x:[-.112,0,.112],h:.72,slow:.72},rolled=()=>!!(shot&&shot.r.head);
+function smashed(v){const roll=rolled(),hx=roll?.06*side:ballAt(b,b.T*1.07).x,near=WICKET.x.reduce((m,x,i)=>Math.abs(x-hx)<Math.abs(WICKET.x[m]-hx)?i:m,0),h=n=>{const q=Math.sin((b.x1+b.zb)*91.7+n*37.1)*4375.85;return q-Math.floor(q)},L=WICKET.h,out=[],
+  spring=(A,w=17)=>A*(1-Math.exp(-v*8)*Math.cos(v*w));
+ WICKET.x.forEach((x,i)=>{const way=i==near?(x-hx||.01)*3:Math.sign(i-near);
+  if(i==near&&!roll){/* out of the ground, end over end */const T=.6,u=Math.min(v,T),s=Math.max(0,v-T),k=1-Math.exp(-s*5),a=1.5*Math.PI*u/T,X=x+way*.9*u+way*.12*k,y=Math.max(.025,.36+2.38*u-4.95*u*u),z=-1.75*u-.3*k,t=way*.5*u,c=[X,y,z],d=[Math.sin(t)*L/2,Math.cos(a)*L/2,-Math.sin(a)*Math.cos(t)*L/2];out.push([c.map((q,n)=>q-d[n]),c.map((q,n)=>q+d[n])].map(q=>[q[0],Math.max(.02,q[1]),q[2]]))}
+  else{const back=roll?spring(i==near?.2:.06,12):spring(.16+.2*h(i+2)),to=roll?0:spring(way*(.14+.14*h(i+5)));out.push([[x,0,0],[x+Math.sin(to)*L,Math.cos(to)*Math.cos(back)*L,-Math.sin(back)*Math.cos(to)*L]])}});
+ const bails=[-1,1].map((s,i)=>{const vy=roll?.7:2.5+1.1*h(i+8),vx=s*(roll?.15:.45+.8*h(i+10)),vz=roll?-.25:-(.5+1.1*h(i+12)),y0=.735,T=(vy+Math.sqrt(vy*vy+19.6*(y0-.02)))/9.8,u=Math.min(v,T),w=Math.max(0,v-T),k=(1-Math.exp(-w*6))*.18,a=(roll?5:17+9*h(i+14))*u,c=[s*.056+vx*(u+k),Math.max(.02,y0+vy*u-4.9*u*u+(w<.22?.9*w*(1-w/.22):0)),vz*(u+k)],d=w?[Math.cos(a)*.055,0,Math.sin(a)*.055]:[Math.cos(a)*.055,Math.sin(a)*.055,Math.sin(a*.6)*.03];return [c.map((q,n)=>q-d[n]),c.map((q,n)=>q+d[n])].map(q=>[q[0],Math.max(.015,q[1]),q[2]])});
+ return [out,bails]}
+const standing=z=>[WICKET.x.map(x=>[[x,0,z],[x,WICKET.h,z]]),[-1,1].map(s=>[[s*.006,.735,z],[s*.118,.735,z]])],
+ wicketAt=z=>bowled&&z<1?smashed(still?3:(ph=='over'?t:0)*WICKET.slow):standing(z);
+/* shadows on the ground, falling the same way as the players' */
+function stumpShade(z){const [w,l]=wicketAt(z),s=V.s,dirs=lit()&&!(G&&G.nets)?[[-.75,-.6],[.75,-.6],[-.75,.6],[.75,.6]]:[[(V!=CAM&&V.x<0?-.62:.62)*s/.78,-.28*s/.78]],col=dirs.length>1?'rgba(18,20,10,.2)':'rgba(18,20,10,.36)';
+ for(const [x,k] of dirs)for(const q of [...w,...l]){const [a,b]=q.map(([X,y,Z])=>P(X-x*y,0,Z-k*y));limb(g,[a,b],Math.max(.8,a[2]*(q.length&&l.includes(q)?.022:.038)),col)}}
+/* the stumps and bails of white ball matches light up when they are broken */
+function stumps(z){const [w,l]=wicketAt(z),glow=bowled&&z<1&&M&&M.f!='test'&&!M.ch&&!(G&&G.nets),lamp=glow;if(z>1)stumpShade(z);
+ if(lamp)for(const [r,o] of [[.16,.13],[.1,.2],[.06,.32]])for(const [a,b] of [...w,...l]){if(V.s*a[2]+V.o<1||V.s*b[2]+V.o<1)continue;const p=P(...a),q=P(...b);limb(g,[p,q],p[2]*r,`rgba(255,40,30,${o})`)}
+ const red=['#c21a14','#ffb39a','#e8301f'];for(const [a,b] of w){rod(a,b,.0215,lamp?red:undefined);if(z<1&&!lamp){const m=mix3(a,b,.93),n=mix3(a,b,.965),p=P(...m),q=P(...n);limb(g,[p,q],p[2]*.034,'#c98f45')}}
+ for(const [a,b] of l)rod(a,b,.0125,lamp?red:['#8a5a24','#e2a85a','#a87034'])}
+/* a ball that has bowled him carries on through, slower and a little to one side. v: seconds since it hit the stumps */
+function throughBall(v){v*=WICKET.slow;const p=ballAt(b,b.T*1.07),w=9.5/b.T,y=p.y+.9*v-4.9*v*v;return {x:p.x+(p.x>=0?1:-1)*.5*v,y:Math.max(.05,y),z:p.z-w*v}}
+/* ---------- a little more punch ---------- */
+/* dust: where the ball last pitched, how long ago, and how much it kicked up. More on a worn pitch. It is only a cloud behind the ball, never over it */
+let dust=null;
+function dustStep(dt){if(ph=='set'||ph=='run'||!b){dust=null;return}if(dust){dust.a+=dt;return}if(ph!='fly')return;const tb=b.T*(18.5-b.zb)/(18.5-HIT);if(t>=tb)dust={x:ballAt(b,tb).x,z:b.zb,a:t-tb,k:1+.7*WORN}}
+function drawDust(){if(!dust||still||dust.a>.6)return;const {x,z,a,k}=dust,u=a/.6,h=n=>{const q=Math.sin(x*77.7+z*31.3+n*12.9)*43758.5;return q-Math.floor(q)},e=1-Math.exp(-a*9);
+ for(let i=0;i<9;i++){const p=P(x+(h(i)-.5)*.5*e,(.04+.26*h(i+20))*e,z-.55*h(i+40)*e),r=p[2]*(.03+.1*e*(.5+h(i+60)))*k;oval(g,p[0],p[1],r*1.25,r*.8,`rgba(236,212,164,${.34*(1-u)**1.5*Math.min(1.4,k)})`)}
+ for(let i=0;i<7;i++){const y=(1.1+1.6*h(i+80))*a-4.9*a*a;if(y<0)continue;const p=P(x+(h(i+90)-.5)*1.7*a,y,z-1.5*h(i+100)*a),r=Math.max(.7,p[2]*.011);oval(g,p[0],p[1],r,r,'rgba(150,112,66,.8)')}}
+/* a burst of light where the bat meets a perfectly timed ball */
+function flash(p){const v=t/.17;if(still||v>=1||ph!='hit')return;const q=P(p.x,p.y,p.z),R=q[2]*(.2+.5*Math.sqrt(v))*(res.loft?1.15:1),o=(1-v)**1.3,f=g.createRadialGradient(q[0],q[1],0,q[0],q[1],R);f.addColorStop(0,`rgba(255,255,255,${o})`);f.addColorStop(.35,`rgba(255,244,200,${.6*o})`);f.addColorStop(1,'rgba(255,220,120,0)');oval(g,q[0],q[1],R,R,f);
+ g.fillStyle=`rgba(255,252,230,${o})`;g.beginPath();for(let i=0;i<16;i++){const a=i/16*TAU+.2,r=R*(i%2?.22:i%4?.85:1.3);g.lineTo(q[0]+Math.cos(a)*r,q[1]+Math.sin(a)*r)}g.closePath();g.fill()}
+/* the camera jolts for a perfect hit, and when he is bowled. It zooms in just enough that the edge of the picture never shows. KICK: how far in pixels */
+const KICK={air:8,low:5,bowled:5,fade:10};
+function jolt(){const A=still||paused?0:(ph=='hit'&&res&&res.fire?res.loft?KICK.air:KICK.low:ph=='over'&&bowled&&!rolled()?KICK.bowled:0)*UI*Math.exp(-t*KICK.fade);if(A<.15)return;const k=1+2.2*A/Math.min(W,H);g.translate(W/2+A*Math.sin(t*95),H/2+A*.8*Math.cos(t*78));g.scale(k,k);g.translate(-W/2,-H/2)}
 /* ---------- people: jointed 3D figures. x is the off side, y is up, z is towards the bowler ---------- */
 const mix3=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u),ease=u=>u*u*(3-2*u);
 /* turns direction a to direction b at a steady rate, so a bat swings round instead of flicking through the middle */
@@ -1492,6 +1551,8 @@ void main(){if(sh>0.){o=vec4(.03,.05,.02,1.)*sh;return;}
    if(lit()&&q==1){gl.uniform1f(U.sh,.25);for(const [x,z] of [[-.75,-.6],[.75,-.6],[-.75,.6],[.75,.6]]){gl.uniform3f(U.L,x,1,z);gl.drawElements(gl.TRIANGLES,ni,gl.UNSIGNED_SHORT,0)}gl.uniform3fv(U.L,L)}else{gl.uniform1f(U.sh,.4);gl.drawElements(gl.TRIANGLES,ni,gl.UNSIGNED_SHORT,0)}/* dark outline: the same shape pushed out a little, behind everything */gl.uniform1f(U.ol,top?1/K:.0015);gl.uniform1f(U.sh,-1);gl.drawElements(gl.TRIANGLES,ni,gl.UNSIGNED_SHORT,0);gl.uniform1f(U.tn,TOON.t);gl.enable(gl.DEPTH_TEST);gl.uniform1f(U.sh,0);gl.drawElements(gl.TRIANGLES,ni,gl.UNSIGNED_SHORT,0);
    nv=ni=0;g.drawImage(c3,0,0,W,H)},
   /* if frames keep coming late, draw the figures at a lower resolution, then go back to the flat ones */
+  /* false once this phone has struggled */
+  quick:()=>q==1&&!dead,
   slow(ms){if(!gl)return;if(q==1&&ms>24)q=.6;else if(q<1&&ms>40){dead=1;gl=null}}}
 })();
 /* draws a person: a 3D body if the phone can, otherwise the flat figure. look is where the eyes point, n the shirt number */
@@ -1634,7 +1695,7 @@ function reverseView(){bg2=bg2||reverse();V={...REV,x:REV.x*side,fk:REV.fk*side}
  for(const f of field.filter(f=>f[1]<-11).sort((a,b)=>a[1]-b[1]))man([f[0],f[1]],FACING,as(bowlKit(),yours(field.indexOf(f)),ph=='mile'?0:4),1,1,YK,field.indexOf(f));
  const q=keepPose(v),ball=()=>{if(v<FLY){const n=[];for(let j=0;j<=8;j++){const e=edgeBall(Math.max(NICK*.5,v-.12+.015*j)),o=P(e.x,e.y,e.z);n.push(o)}for(let j=1;j<n.length;j++)limb(g,[n[j-1],n[j]],n[j][2]*.05*j/8,`rgba(255,255,255,${.5*j/8})`);drawBall(p)}};
  man([0,KEEP_Z],q,kit,0,side,YK,8);FIG.flush();if(v>=FLY&&res.dropped)drawBall(spilt(v-FLY));else if(v>=FLY){const up=clamp((v-FLY-.35)/.2),m=mix3(mix3(q.L,q.R,.5),q.R,up),o=P(m[0]*side,m[1]+.05+.05*up,KEEP_Z+m[2]+.05),r=Math.max(3.2,o[2]*.05);sphere(o[0],o[1],r)}
- if(p.z<=.76)ball();stumps(0);batter();if(p.z>.76)ball()}finally{V=CAM}}
+ if(p.z<=.76)ball();stumpShade(0);stumps(0);batter();if(p.z>.76)ball()}finally{V=CAM}}
 /* the person at place k of your side, and of theirs: 0 to 8 in the field, 9 the keeper, 10 the bowler, the same way howOut counts them */
 const mine=k=>side0()||G?ours()[k%11]:null,yours=j=>{if(!side0())return null;const y=theirs(),B=bw.i,K=y.findIndex(x=>x.keep);return j==10?y[B]:j==9?y[K]:y[[...y.keys()].filter(i=>i!=B&&i!=K)[j]]},
  batMood=()=>ph=='head'?4:ph=='run'||ph=='fly'?3:ph=='over'&&react?react.mood:0,bowlMood=()=>ph=='head'?3:ph=='over'&&react?({1:2,2:1})[react.mood]||0:ph=='run'||ph=='fly'?3:0;
@@ -1823,7 +1884,7 @@ function fieldView(){const over=ph=='over',v=over?playEnd(res)+(res.runs>=4?t:0)
  g.fillStyle=ROUND[GROUNDS.indexOf(GR)][1];g.fillRect(0,0,W,H);const c=O(0,GR.c);g.drawImage(ov,c[0]-s/2,c[1]-s/2,s,s);
  /* from the other end everything outside the rope is turned half way round, and the field itself stays */
  if(END){g.save();g.beginPath();g.rect(0,0,W,H);g.ellipse(c[0],c[1],(GR.a+1.2)*K,(GR.b+1.2)*K,0,0,TAU);g.clip('evenodd');g.translate(c[0],c[1]);g.scale(-1,-1);g.drawImage(ov,-s/2,-s/2,s,s);g.restore()}const way=END?-K:K;
- if(over&&res.runs>=4||res.runs==6&&v>res.tf*.75){const now=still?0:t*13;for(let j=0;j<seats.length;j++){const q=seats[j],x=c[0]+q[0]*way,y=c[1]+q[1]*way;if(x<-9||x>W+9||y<-9||y>H+9)continue;const h=Math.abs(Math.sin(now+j*1.7))*K*.9;oval(g,x,y-h,K*.72,K*.72,q[2]);limb(g,[[x-K*.6,y-h-K*.9],[x-K*.3,y-h],[x+K*.3,y-h],[x+K*.6,y-h-K*.9]],K*.25,'#c98d63')}}
+ if(over&&(res.runs>=4||res.out)||res.runs==6&&v>res.tf*.75){const now=still?0:t*13;for(let j=0;j<seats.length;j++){const q=seats[j],x=c[0]+q[0]*way,y=c[1]+q[1]*way;if(x<-9||x>W+9||y<-9||y>H+9)continue;const h=Math.abs(Math.sin(now+j*1.7))*K*.9;oval(g,x,y-h,K*.72,K*.72,q[2]);limb(g,[[x-K*.6,y-h-K*.9],[x-K*.3,y-h],[x+K*.3,y-h],[x+K*.6,y-h-K*.9]],K*.25,'#c98d63')}}
  /* the grass is lighter up the hill and darker down it */
  if(GR.slope){const A=(GR.a+1.2)*K,d=downhill(),q=g.createLinearGradient(c[0]-d*A,0,c[0]+d*A,0);q.addColorStop(0,'rgba(236,246,150,.24)');q.addColorStop(.5,'rgba(236,246,150,0)');q.addColorStop(.5,'rgba(4,40,20,0)');q.addColorStop(1,'rgba(4,40,20,.3)');g.fillStyle=q;g.beginPath();g.ellipse(c[0],c[1],A,(GR.b+1.2)*K,0,0,TAU);g.fill()}
  if(basin())traffic(res,v);if(LT)dusk(c);if(basin()&&lit())traffic(res,v,1);if(nightGame()||GR==GROUNDS[1]||GR==GROUNDS[2])poles(c);
@@ -1864,8 +1925,13 @@ function comet(pts,air){const n=pts.length,e=pts[n-1];if(n<2)return;const C=air?
 
 /* a white ball for everything but Tests and nets, and a pink one for Tests that run into the night: [colour, shine, edge] */
 const RED=['#d9213b','#ff8d9a',''],WHITE=['#f6f6f1','#ffffff','#2b3a35'],PINK=['#ff4a9c','#ffd0e6','#4d1433'],ballCol=()=>!M||G&&G.nets?RED:M.f!='test'?WHITE:M.tod=='dn'?PINK:RED;
-function sphere(x,y,r){const [c,s,e]=ballCol();if(e)oval(g,x,y,r+Math.max(.9,r*.14),r+Math.max(.9,r*.14),e);oval(g,x,y,r,r,c);oval(g,x-r*.3,y-r*.3,r*.35,r*.35,s)}
-function drawBall(p){const q=P(p.x,p.y,p.z),s=P(p.x,0,p.z);oval(g,s[0],s[1],s[2]*.09,s[2]*.03,'rgba(60,40,10,.45)');const r=Math.max(3.2,q[2]*.062);sphere(q[0],q[1],r)}
+/* turn: how far the ball has spun, if its seam should show, and type: a spinner's seam tumbles, a seamer's stays upright */
+function sphere(x,y,r,turn,type){const [c,s,e]=ballCol();if(e)oval(g,x,y,r+Math.max(.9,r*.14),r+Math.max(.9,r*.14),e);oval(g,x,y,r,r,c);
+ if(r>3.4){const f=g.createRadialGradient(x-r*.35,y-r*.4,r*.2,x,y,r);f.addColorStop(0,'rgba(0,0,0,0)');f.addColorStop(.6,'rgba(0,0,0,.04)');f.addColorStop(1,'rgba(0,0,20,.32)');oval(g,x,y,r,r,f)}
+ if(turn!=null){const spin=type=='spin',tilt=spin?.9:.28,n=[Math.cos(tilt)*(spin?Math.cos(turn):1),Math.sin(tilt),spin?Math.cos(tilt)*Math.sin(turn):.3],l=Math.hypot(...n),[a,b,d]=n.map(v=>v/l),h=Math.hypot(a,b)||1,u=[-b/h,a/h,0],w=[-d*u[1],d*u[0],a*u[1]-b*u[0]];
+  g.strokeStyle=c==RED[0]?'#ffe6c8':c==PINK[0]?'#2a1030':'#2f6b4f';g.lineWidth=Math.max(1,r*.2);g.lineCap='butt';if(r>5&&!still){g.setLineDash([r*.34,r*.12]);g.lineDashOffset=-turn*r}g.beginPath();let on=0;for(let i=0;i<=32;i++){const q=i/32*TAU,C=Math.cos(q),S=Math.sin(q),z=w[2]*S;if(z<-.02){on=0;continue}const X=x+r*.93*(u[0]*C+w[0]*S),Y=y+r*.93*(u[1]*C+w[1]*S);on?g.lineTo(X,Y):g.moveTo(X,Y);on=1}g.stroke();g.setLineDash([])}
+ oval(g,x-r*.3,y-r*.3,r*.35,r*.35,s)}
+function drawBall(p,seam){const q=P(p.x,p.y,p.z),s=P(p.x,0,p.z);oval(g,s[0],s[1],s[2]*.09,s[2]*.03,'rgba(60,40,10,.45)');const r=Math.max(3.2,q[2]*.062);sphere(q[0],q[1],r,seam?p.z*(bw&&bw.type=='spin'?2.6:5):null,bw&&bw.type)}
 function mini(){/* large and central while the field is set, then shrinks into the corner */
  const R=Math.max(GR.a,GR.b),u=ph!='set'?0:still?1:Math.min(1,Math.max(0,(wait-t)/.35)),mix=(a,b)=>a+(b-a)*u,r0=Math.min(42*UI,W*.11),r=mix(r0,Math.min(W*.42,H*.27)),x=mix(W-r0-10,W/2),y=mix(H*.28+r0*1.5,H*.5),dot=Math.max(2.4,r*.042);
  g.globalAlpha=.88;oval(g,x,y,r*(.1+.9*GR.a/R),r*(.1+.9*GR.b/R),'#12382c');g.globalAlpha=1;mapRing((X,Z)=>[x+X/R*r*.9,y-(Z-8)/R*r*.85],u?2:1);g.fillStyle='#e8d09a';g.fillRect(x-r*.035,y-r*.17,r*.07,r*.32);for(const f of field)oval(g,x+f[0]/R*r*.9,y-(f[1]-8)/R*r*.85,f[2]?dot*1.5:dot,f[2]?dot*1.5:dot,f[2]?'#ff6b4a':'#ffd84d');
@@ -1884,10 +1950,10 @@ function draw(){if(!W)return;
  if(!nets&&(ph=='field'||(ph=='over'&&res&&res.path)))fieldView();
  else if(ph=='mile')mileView();
  else if(!nets&&res&&res.k&&(ph=='over'||ph=='edge'&&t>=CUT))reverseView();
- else{g.drawImage(nets?bg3=bg3||netScene():bg,0,0,W,H);screen();passing();if(!nets)others();if(!FIG.on)stumps(20);bowler();
-  const from=v=>{if(nets)return netBall(res,v);const q=ballPos(res,v);return {x:q[0]+shot.c[0]*side,y:Math.max(.05,q[2]+(shot.c[1]-q[2])*Math.max(0,1-v*6)),z:q[1]+HIT}},hit=ph=='hit'||nets&&ph=='over'&&!!res,ht=ph=='over'?frozen+t:t,hd=shot&&shot.r.head&&shot.hd,near=hd?hd[2]-.1:HIT,p=hd?headBall():ph=='edge'?edgeBall(t):hit?from(ht):(ph=='fly'||(ph=='over'&&!res?.path))&&b?ballAt(b,Math.min(ht,b.T*(bowled?1.075:1.5))):null; /* a ball that beats the bat and the stumps carries on through to the keeper */
-  const show=()=>{if(!(hit&&res.fire)||nets&&ht>res.hitAt+.12)return drawBall(p);const q=[];for(let j=0;j<=10;j++){const m=from(ht*j/10);if(m.z>-4.5){const o=P(m.x,m.y,m.z);q.push([o[0],o[1],Math.max(4,o[2]*.075)])}}comet(q,res.loft)};
-  if(p&&p.z>=near)show();batter();if(p&&p.z<near&&p.z>.1)show();stumps(0);if(p&&p.z<=.1&&p.z>-4.5)show();
+ else{g.save();jolt();g.drawImage(nets?bg3=bg3||netScene():bg,0,0,W,H);crowdShow(1);screen();passing();if(!nets)others();if(!FIG.on)stumps(20);bowler();drawDust();stumpShade(0);
+  const from=v=>{if(nets)return netBall(res,v);const q=ballPos(res,v);return {x:q[0]+shot.c[0]*side,y:Math.max(.05,q[2]+(shot.c[1]-q[2])*Math.max(0,1-v*6)),z:q[1]+HIT}},hit=ph=='hit'||nets&&ph=='over'&&!!res,ht=ph=='over'?frozen+t:t,hd=shot&&shot.r.head&&shot.hd,near=hd?hd[2]-.1:HIT,p=hd?headBall():ph=='edge'?edgeBall(t):hit?from(ht):(ph=='fly'||(ph=='over'&&!res?.path))&&b?bowled&&ph=='over'?throughBall(still?9:t):ballAt(b,Math.min(ht,b.T*1.5)):null; /* a ball that beats the bat and the stumps carries on through to the keeper */
+  const show=()=>{if(!(hit&&res.fire)||nets&&ht>res.hitAt+.12)return drawBall(p,1);const q=[];for(let j=0;j<=10;j++){const m=from(ht*j/10);if(m.z>-4.5){const o=P(m.x,m.y,m.z);q.push([o[0],o[1],Math.max(4,o[2]*.075)])}}comet(q,res.loft)};
+  if(p&&p.z>=near)show();batter();if(p&&p.z<near&&p.z>.1)show();stumps(0);if(p&&p.z<=.1&&p.z>-4.5)show();if(ph=='hit'&&res.fire)flash(from(0));g.restore();
   if(G&&G.nets&&ph=='fly'&&!shot){/* where the ball will reach the bat, and a ring that closes as it gets there */const q=P(b.x1,b.hb,HIT),k=Math.max(0,1-t/b.T);g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(q[0],q[1],14+k*90,0,TAU);g.stroke();g.strokeStyle='#ffd84d';g.beginPath();g.arc(q[0],q[1],14,0,TAU);g.stroke()}
   if(!nets){mini();if(!note)eyeBar(easy()&&(W/UI-meterW())/2<162?68:12)/* beside the timing bar if there is room, otherwise under it */}}
  if(G&&(nets||easy())&&ph!='mile'&&ph!='card')meter();
@@ -2044,7 +2110,7 @@ function next(){react=stay=null;if(G.nets){venue(0,0);$('board').hidden=true;ret
 function credit(runs){const k=G.at[0],a=(G.bat=G.bat||{})[k]||[0,0,0,0],m=Math.floor((a[0]+runs)/50)*50;if(m>a[0])G.mile={k,m,r:a[0]+runs,b:a[1]+1,h:side};G.bat[k]=[a[0]+runs,a[1]+1,(a[2]||0)+(runs==4),(a[3]||0)+(runs==6)]}
 const bats=k=>{const a=G.bat&&G.bat[k]||[0,0];return a[0]+' ('+a[1]+')'};
 const survives=()=>ours()[G.at[0]%11].d+' survives on '+bats(G.at[0]).split(' ')[0];
-function done(n,s,runs,out){react=out||runs>=4||res&&res.dropped||shot&&shot.r.head?{k:G.at[0],x:mine(G.at[0]),mood:out?2:runs>=4?1:4}:null;bookBall(runs);credit(runs);pair();{const F=G.fig=G.fig||{},a=F[G.bw.i]=F[G.bw.i]||[0,0,0];a[0]++;a[1]+=runs;if(streak(G.seq=G.seq||{},G.bw.i,out))G.mile={hat:1,k:G.bw.i,arm:G.bw.arm};if(out){a[2]++;(G.how=G.how||{})[G.at[0]]=howOut(n);(G.fow=G.fow||[]).push([G.r,G.at[0],G.b+1])}}if(G.view);else if(!out){settleIn(runs);heat(runs)}else for(const x of [G.eye,G.hot,G.row])if(x)delete x[G.at[0]];ph='over';frozen=t;t=0;note=n;sub=s;G.log=[...(G.log||[]),out?'W':''+runs].slice(-6);if(inCh())G.l=(G.l||'')+(out?'W':runs);if(M.live&&!G.view)liveBall(out?'W':''+runs,n,s);G.r+=runs;G.b++;if(runs>0&&res?.path&&!res.block){const e=res.path[res.end];G.h=[...(G.h||[]),[Math.round(e[0]*side),Math.round(e[1]),runs]].slice(-8)}if(out){G.w++;G.at[0]=Math.max(...G.at)+1}else if(runs%2)G.at.reverse();if(G.b%6==0)G.at.reverse();
+function done(n,s,runs,out){react=out||runs>=4||res&&res.dropped||shot&&shot.r.head?{k:G.at[0],x:mine(G.at[0]),mood:out?2:runs>=4?1:4}:null;if(out||runs>=4)whoop=4.2;bookBall(runs);credit(runs);pair();{const F=G.fig=G.fig||{},a=F[G.bw.i]=F[G.bw.i]||[0,0,0];a[0]++;a[1]+=runs;if(streak(G.seq=G.seq||{},G.bw.i,out))G.mile={hat:1,k:G.bw.i,arm:G.bw.arm};if(out){a[2]++;(G.how=G.how||{})[G.at[0]]=howOut(n);(G.fow=G.fow||[]).push([G.r,G.at[0],G.b+1])}}if(G.view);else if(!out){settleIn(runs);heat(runs)}else for(const x of [G.eye,G.hot,G.row])if(x)delete x[G.at[0]];ph='over';frozen=t;t=0;note=n;sub=s;G.log=[...(G.log||[]),out?'W':''+runs].slice(-6);if(inCh())G.l=(G.l||'')+(out?'W':runs);if(M.live&&!G.view)liveBall(out?'W':''+runs,n,s);G.r+=runs;G.b++;if(runs>0&&res?.path&&!res.block){const e=res.path[res.end];G.h=[...(G.h||[]),[Math.round(e[0]*side),Math.round(e[1]),runs]].slice(-8)}if(out){G.w++;G.at[0]=Math.max(...G.at)+1}else if(runs%2)G.at.reverse();if(G.b%6==0)G.at.reverse();
  const heard=out?cry('cheer',.95,.2):runs==4?res.roar||cry('four',1,.3):runs==6?res.roar||cry('cheer',1,.3):0;
  if(runs>=4){if(!heard){snd(900,1.3,.25,1);snd(runs==6?660:520,.4,.15)}if(!still)for(let i=0;i<46;i++)bits.push({x:W/2,y:H*.35,vx:rnd(-240,240)*(WIDE?W/700:1),vy:rnd(-380,-60)*UI,c:pick(['#ff6b4a','#ffd84d','#fff','#7fd3e6'])})}else if(out&&!heard)snd(150,.5,.3);
  hud();if(!G.view)keep()}
@@ -2102,7 +2168,7 @@ function statsPage(f='all'){panel('Player stats','',[['Back',()=>menu()]]);const
 function finish(){bookBat();G.card=cardOf(M,G);const top=Object.entries(G.bat||{}).sort((a,b)=>b[1][0]-a[1][0]||a[1][1]-b[1][1])[0];if(top&&!G.nets){const x=ours()[top[0]%11];G.top=[x.n+' '+x.s,bats(top[0])]}for(const k of ['brk','ses','h','at','bw','opp','done','log','fresh','eye','run','saw','bat','mile','sl','how','fow','fig','hot','row','lit','errs','seq','hat','sd','ovs'])delete G[k];G=null;ph='idle';note='';res=null;M.ph=M.ch||result(M)?'done':'break';keep();flow();
  /* the screen comes up by itself, so a late tap meant for the game must not press its buttons */
  $('acts').inert=true;setTimeout(()=>$('acts').inert=false,600)}
-function step(dt){for(const c of bits){c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy+=700*dt}bits=bits.filter(c=>c.y<H+20);if(paused||ph=='idle')return;t+=dt;adStep(dt);if(!still)driven+=dt;if(shot)shot.age+=dt;if(ph=='field'||ph=='over'&&res&&res.bike)follow(dt);if(G.view&&!viewStep())return;
+function step(dt){for(const c of bits){c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy+=700*dt}bits=bits.filter(c=>c.y<H+20);if(paused||ph=='idle')return;t+=dt;swayT+=dt;whoop=Math.max(0,whoop-dt);dustStep(dt);adStep(dt);if(!still)driven+=dt;if(shot)shot.age+=dt;if(ph=='field'||ph=='over'&&res&&res.bike)follow(dt);if(G.view&&!viewStep())return;
  if(ph=='set'){if(t>wait){ph='run';t=0}}
  else if(ph=='run'&&t>RUNUP){ph='fly';t=0;note=sub=''}
  else if(ph=='fly'){
@@ -2117,7 +2183,7 @@ function step(dt){for(const c of bits){c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy+=700*dt}bi
  else if(ph=='field'&&res.runs>=4&&!res.roar&&t>res.tf-(res.runs==6?.9:.7)&&t<playEnd(res))res.roar=cry(res.runs==6?'cheer':'four',1,.8); /* they can see where it's going */
  else if(ph=='field'&&res.dropped&&!res.groan&&t>=res.tf&&t<playEnd(res)){res.groan=1;cry('lift',.95,.08);note='Dropped!';sub=survives()}
  else if(ph=='field'&&t>=playEnd(res)){if(res.tt!=null&&!res.block)snd(700,.07,.25,1);if(res.out)done('Out!',say(res.dive?'Diving catch! ':'Caught. '),0,1);else if(res.bike){done('Pakistan motorbike catch!','Six! '+sixDist(res)+' m, taken one-handed',6);for(const [f,w] of [[440,0],[440,.2]])setTimeout(()=>snd(f,.15,.22),350+w*1000);if(!still)party(60)}else done(res.runs==6?'Six! '+sixDist(res)+' m':res.runs==4?'Four!':res.runs?res.runs+(res.runs==1?' run':' runs'):res.block?'Blocked':'No run',say(res.dropped?'':res.dive?'Diving stop! ':res.short?'Bounced just short. ':res.past&&res.runs<6?'Past the dive! ':''),res.runs)}
- else if(ph=='over'&&t>(res&&res.bike?3.6:res&&res.k?2:1.25)){if(G.mile)salute();else onward()}
+ else if(ph=='over'&&t>(res&&res.bike?3.6:res&&res.k?2:bowled?1.8:1.25)){if(G.mile)salute();else onward()}
  else if(ph=='mile'&&t>3.4)onward()}
 const onward=()=>{G.mile=null;if(G.view)return viewNext();if(G.nets||!end()&&G.b%6)next();else if(G)overCard()};
 function salute(){const m=G.mile,x=(m.hat?theirs():ours())[m.k%11],big=m.hat||m.m>=100;ph='mile';t=0;shot=res=null;bowled=false;mile=m;if(m.hat){note='Hat-trick!';sub=x.n+' '+x.s+', three wickets in three balls'}else{note=m.m==50?'Fifty!':m.m==100?'Hundred!':m.m+'!';sub=x.n+' '+x.s+', '+m.r+' from '+m.b+(m.b==1?' ball':' balls')}
@@ -2126,7 +2192,7 @@ function salute(){const m=G.mile,x=(m.hat?theirs():ours())[m.k%11],big=m.hat||m.
 function party(n){for(let i=0;i<n;i++)bits.push({x:rnd(0,W),y:rnd(-H*.25,H*.1),vx:rnd(-50,50),vy:rnd(-60,60),c:pick(['#ff6b4a','#ffd84d','#fff','#7fd3e6'])})}
 /* typical gap between frames over the last second and a half of play */
 let beat=[],was=0;function pace(n){const d=n-was;was=n;if(paused||document.hidden||d>200){beat=[];return}beat.push(d);if(beat.length>=90){FIG.slow(beat.sort((a,b)=>a-b)[45]);beat=[]}}
-let last=0;function loop(n){const dt=Math.min(.04,(n-last)/1000||0);last=n;try{step(dt);draw()}catch(e){/* what the other phone sent couldn't be drawn: go back to the commentary */if(!(G&&G.view))throw e;V=CAM;MP.see=0;liveFlow()}pace(n);crowdTick();requestAnimationFrame(loop)}
+let last=0;function loop(n){const dt=Math.min(.04,(n-last)/1000||0);last=n;try{step(dt);draw()}catch(e){/* what the other phone sent couldn't be drawn: go back to the commentary */if(!(G&&G.view))throw e;V=CAM;MP.see=0;liveFlow()}pace(n);crowdTick();crowdBuild(n);requestAnimationFrame(loop)}
 
 const pt=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
 cv.addEventListener('pointerdown',e=>{wake();if(G&&G.view)return;if(ph=='card'&&!paused){proceed();return}if(ph=='mile'&&!paused){if(t>.6)onward();return}if(ph=='set'&&!paused&&t>.3)t=Math.max(t,wait-.35);down={id:e.pointerId,at:e.timeStamp,pts:[pt(e)],used:0,b,ft:ph=='fly'&&!paused?t:null};try{cv.setPointerCapture(e.pointerId)}catch(x){}});

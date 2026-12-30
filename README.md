@@ -206,6 +206,16 @@ The circle is a half circle 30 yards from the stumps at each end, joined by stra
 
 Fielders move to the areas where you keep scoring, but never within `GAP` metres of a teammate. While the ball is being chased, fielders outside the circle who are only helping stay `SPREAD` metres from each other and from whoever is fielding it (`room`). It changes only where they are drawn, not the result. No fielder can cross the rope (`inside`).
 
+## Wickets, crowd and effects
+
+These are only drawn, and change nothing about the play, except that a ball that bowls the batter stays on screen about half a second longer.
+
+- **The wicket** (`stumps`, `smashed`): the stump that is hit is knocked out of the ground, the others are left leaning and the bails fly. In white ball matches they light up red. The ball carries on through (`throughBall`). One that rolls on off the helmet only tips the bails off.
+- **The crowd** (`fan`, `crowdBuild`): four pictures of people swaying and four of them jumping, each only the strip of screen they are in, shown in turn over the ground. They are made one at a time before a ball, never during one. They jump for fours, sixes, wickets and milestones (`whoop`). The crowd sits still on a phone that is struggling (`FIG.quick`).
+- **Each ball**: a puff of dust where it pitches (`dust`), a seam that turns (`sphere`), and a burst of light and a jolt of the camera for a perfect hit (`flash`, `jolt`, with its sizes in `KICK`).
+
+With Effects off there is no dust, flash or jolt, the crowd sits still, and broken stumps are shown where they end up.
+
 ## Win Predictor
 
 In the second half of a match a graph shows each side's chance of winning, and of a draw in a Test. It covers the chase in limited overs, and the third and fourth innings of a Test. It is on the summary after each over (`winOver`), under the bars while the computer's innings plays back, and in the commentary of a live match. Old challenges and nets leave it out.
