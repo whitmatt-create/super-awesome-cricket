@@ -206,6 +206,14 @@ The circle is a half circle 30 yards from the stumps at each end, joined by stra
 
 Fielders move to the areas where you keep scoring, but never within `GAP` metres of a teammate. While the ball is being chased, fielders outside the circle who are only helping stay `SPREAD` metres from each other and from whoever is fielding it (`room`). It changes only where they are drawn, not the result. No fielder can cross the rope (`inside`).
 
+## Win Predictor
+
+In the second half of a match a graph shows each side's chance of winning, and of a draw in a Test. It covers the chase in limited overs, and the third and fourth innings of a Test. It is on the summary after each over (`winOver`), under the bars while the computer's innings plays back, and in the commentary of a live match. Old challenges and nets leave it out.
+
+`winModel` works backwards from the end of the match through every score it could reach, using the same numbers as `simInn`, so if the computer's batting changes there, check this still agrees. For a person it starts from the computer's average and moves towards their player stats in that format, or in a live match towards their own earlier innings (`winPast`). It then learns from each over of the innings. The numbers are in `WIN`.
+
+In matches between two computer teams, sides given a 60% chance won about 60% of the time, to within about 5 points in limited overs. In Tests it is a little rougher, and draws come up slightly more often than it says. The chances are kept with each innings (`wp`), except in a live match, where each phone works them out from the balls.
+
 ## Test matches
 
 Five days of three sessions, with 10 overs a session (Quick) or 30 (Full). The numbers are in `TEST`. `clock` works out the day and session, and `breakAt` finds lunch, tea and stumps. A part over at the end of an innings counts as a whole one, so breaks always fall between overs. Batters lose a fifth of their eye in over a break. If time runs out the match is drawn, and a computer team that can't reach its target in time blocks for the draw.

@@ -74,6 +74,11 @@ p{margin:0}
 #bars{display:flex;align-items:flex-end;gap:2px;height:90px;margin-top:10px;border-bottom:2px solid #24594a}
 #bars i{flex:1;background:var(--sun);border-radius:2px 2px 0 0}
 #bars i.w{background:var(--hot)}
+/* Win Predictor: names and chances, then the graph. You are at the bottom of it, the draw in the middle and the other side on top */
+.win{display:grid;gap:4px;border-top:2px solid #24594a;padding-top:8px}.win>b{font-size:15px;line-height:1.2;color:var(--sun)}#sim .win>b{display:block;font:700 15px/1.2 Barlow,system-ui,sans-serif}#sim .win{margin-top:10px;border:0;padding:0}
+.win .odds{display:flex;justify-content:space-between;gap:10px}.win .odds span{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:700;line-height:1.2;white-space:nowrap}.win .odds span:not(:last-child){flex:none}.win .odds em{font-style:normal;overflow:hidden;text-overflow:ellipsis}.win .odds i{flex:none;width:11px;height:11px;border-radius:3px}.win .odds strong{flex:none;font:800 24px/1 'Barlow Condensed',Impact,sans-serif;font-variant-numeric:tabular-nums}
+.win .plot{position:relative;height:68px;background:#0d2c22;border-radius:4px}.win svg{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:4px}.win .plot u{position:absolute;width:10px;height:10px;margin:-5px;border-radius:50%;background:#fff;border:2px solid #12382c}
+.win .axis{position:relative;height:17px;font-size:14px;line-height:17px;color:#b9d3c9}.win .axis span{position:absolute;white-space:nowrap}
 #set,#how,#howpc{display:grid;gap:12px}#how h2{font:700 18px Barlow,system-ui,sans-serif;color:var(--sun);margin:4px 0 -6px}#how ul{margin:0;padding-left:20px;display:grid;gap:7px;line-height:1.35}#how label{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700}#how input{width:22px;height:22px;accent-color:var(--sun)}
 #row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 /* title screen: the three words land one after another, then the ball smacks into the last one */
@@ -107,12 +112,12 @@ header{display:flex;gap:6px 28px;padding:6px 16px;min-height:58px}#need{flex:1 1
 <main>
 <header><div id="score">0/0</div><div id="need" aria-live="polite">Pick a match to start</div><button id="pause" class="quiet">Menu</button><div id="pair"></div><div id="ball"></div></header>
 <div id="stage"><canvas id="c" aria-label="Cricket ground. Swipe, or use the arrow keys, to play a shot. Tap, or press space, to block."></canvas>
-<div id="board" role="status" hidden><div id="bh"><div><p id="bo"></p><b id="bs"></b></div><p id="br"></p></div><p id="brk" hidden></p><div id="bl"></div><table id="bat"></table><p id="bf"></p><table id="bowls"></table><p id="bn"></p><div id="bk"><button id="sheet" class="quiet">Full scorecard</button><button id="on">Next over</button></div></div>
+<div id="board" role="status" hidden><div id="bh"><div><p id="bo"></p><b id="bs"></b></div><p id="br"></p></div><p id="brk" hidden></p><div id="bl"></div><div id="bwin" class="win" hidden></div><table id="bat"></table><p id="bf"></p><table id="bowls"></table><p id="bn"></p><div id="bk"><button id="sheet" class="quiet">Full scorecard</button><button id="on">Next over</button></div></div>
 <div id="menu"><div id="card"><h1 id="title">Super Awesome Cricket</h1>
 <p id="blurb" hidden></p>
 <div id="lp" hidden><span id="lpt"></span><button id="lpb" hidden></button></div>
 <div id="lines" hidden></div>
-<div id="sim" hidden><b id="simr">0/0</b><span id="simo"></span><div id="bars" aria-hidden="true"></div></div>
+<div id="sim" hidden><b id="simr">0/0</b><span id="simo"></span><div id="bars" aria-hidden="true"></div><div id="swin" class="win" hidden></div></div>
 <div id="stats" hidden></div>
 <div id="pick" hidden></div>
 <label id="me" hidden>Your name <input id="name" maxlength="16" autocomplete="given-name" placeholder="So your friend knows who you are"></label>
@@ -515,6 +520,81 @@ function simInn(M,bat,bowl){
   if(!f.o&&b%6==0&&w<10&&(i<2&&r>=decAt||i==2&&lim-b>=30&&own+r-opp>=Math.min(leadAt,Math.max(quick?130:200,(lim-b)/6*(quick?6:5))))){dec=true;break}
  }
  return {r,w,b,dec,ov:o,...(bowl?{hats,card:{bat:B,bowl:F,fow}}:{})}}
+/* ---------- Win Predictor: each side's chance of winning, at the end of every over of the second half of a match ----------
+ Limited overs count from the start of the chase, and a Test from the third innings. It works backwards from the end of the match through every score it could reach, with the same numbers simInn uses, so the computer's chances come from how it really bats.
+ How well a side bats isn't known at the start, so a few strengths are tried for scoring and for getting out, and each over makes some of them more likely than others.
+ sd: how much [scoring, getting out] varies from innings to innings, for the computer and for a person. prior: how many balls the computer's own average counts for when judging a person, against the balls they have really faced. most: the most balls that count from their player stats.
+ top: the biggest lead or target worked out in a Test. step: [overs, runs] to a step there, to keep a full Test quick to work out */
+const WIN={sd:{ai:[.12,.26],you:[.22,.34]},prior:150,most:900,top:{quick:450,full:600},step:{quick:[2,3],full:[3,4]}};
+const winFmt=M=>M.f=='test'?M.len=='quick'?{...FMT.test,...TEST.fast}:FMT.test:FMT[M.f].p?FMT[M.f]:FMT.t20;
+/* does match M have a win chance to show in innings i? Old challenges don't */
+const winOn=(M,i)=>!!M&&!M.ch&&(M.f=='test'?i>1:i==1);
+/* the pair at the crease when w wickets are down, as [scoring, getting out]: the batter who has just come in, and whoever is left from before. from: how likely each is to be the one left */
+const PAIRS=[];{let from=[1];for(let w=0;w<10;w++){const me=SKILL[ORDER[w+1]];PAIRS.push(['run','wk'].map(k=>(me[k]+from.reduce((a,c,i)=>a+c*SKILL[ORDER[i]][k],0))/2));let left=0;from=from.map((c,i)=>{const stay=c*me.wk/(me.wk+SKILL[ORDER[i]].wk);left+=stay;return stay});from.push(1-left)}}
+/* the chances of 1, 2, 4 and 6 from a ball when scoring g times as fast as usual, taken in the same order as simInn */
+function winBall(p,g){let x=1;const o=[0,0,0,0];for(let k=3;k>=0;k--){o[k]=Math.min(x,p[k]*g);x-=o[k]}return o}
+/* how a side bats: [scoring, getting out] beside FMT. past: [runs, balls, wickets] a person has made before, or nothing for the computer */
+function winSide(M,past){const ai=DIFFS[M.d].ai,f=winFmt(M),m=f.p[0]+2*f.p[1]+4*f.p[2]+6*f.p[3],K=WIN.prior;
+ if(!past)return {at:[ai,1/ai],sd:WIN.sd.ai};
+ const [r,b,w]=past;return {at:[clamp((K*ai+r/m)/(K+b),.4,3),clamp((K/ai+w/f.wk)/(K+b),.25,4)],sd:WIN.sd.you}}
+/* strengths below, on and above the usual, and how likely each is. A Test uses two instead of three, as it takes longer to work out */
+const THREE=[[-1.732,1/6],[0,2/3],[1.732,1/6]],TWO=[[-1,.5],[1,.5]];
+/* a chase in limited overs. Returns odds(balls bowled, runs, wickets) for one strength, and rate(...) with what it expects of a ball there: [runs, spread, chance of a wicket] */
+function winChase(M,form,luck){const f=winFmt(M),gr=GROUNDS[M.gd||0]||GROUNDS[0],p=[f.p[0],f.p[1],f.p[2]*gr.four,f.p[3]*gr.six],mean=p[0]+2*p[1]+4*p[2]+6*p[3],lim=limit(M,1),tg=target(M,1),N=tg+1,V=[];
+ const pace=b=>AI.pace[M.f]?AI.pace[M.f].find(q=>b/lim<q[0])[1]:1,up=Float64Array.from({length:N},(_,n)=>n**AI.push);
+ const speed=(b,need,w,q=((lim-b)*mean*form*pace(b)*PAIRS[w][0])**-AI.push)=>Math.max(.8,Math.min(AI.cap,up[need]*q));
+ const out=(b,w,s)=>Math.min(.9,f.wk*luck*(AI.wk+.02*w)*PAIRS[w][1]*Math.max(.8,pace(b)*s)**1.3);
+ /* the ball by ball chances, for each strength of push from .8 to AI.cap */
+ const Q=31,kept={},balls=(b,w)=>{const c=pace(b),k=c+'/'+w;return kept[k]=kept[k]||Array.from({length:Q},(_,j)=>{const s=.8+(AI.cap-.8)*j/(Q-1),W=out(b,w,s),x=winBall(p,form*c*PAIRS[w][0]*s);return [W,(1-W)*(1-x[0]-x[1]-x[2]-x[3]),...x.map(v=>v*(1-W))]})};
+ let next=new Float32Array(N*11);for(let w=0;w<11;w++){next[w*N]=1;if(N>1)next[w*N+1]=.5}V[lim/6]=next;
+ for(let b=lim-1;b>=0;b--){const now=new Float32Array(N*11);now[10*N]=1;now[10*N+1]=.5;
+  for(let w=0;w<10;w++){const o=w*N,B=balls(b,w),q=((lim-b)*mean*form*pace(b)*PAIRS[w][0])**-AI.push;now[o]=1;
+   for(let n=1;n<N;n++){const s=up[n]*q,c=B[s<=.8?0:s>=AI.cap?Q-1:Math.round((s-.8)/(AI.cap-.8)*(Q-1))];
+    now[o+n]=c[0]*next[o+N+n]+c[1]*next[o+n]+c[2]*next[o+n-1]+c[3]*(n>2?next[o+n-2]:1)+c[4]*(n>4?next[o+n-4]:1)+c[5]*(n>6?next[o+n-6]:1)}}
+  if(b%6==0)V[b/6]=now;next=now}
+ return {odds:(o,r,w)=>r>=tg?[1,0]:[V[o][w*N+tg-r],0],rate:(o,r,w)=>{const b=o*6,s=speed(b,tg-r,w),x=winBall(p,form*pace(b)*PAIRS[w][0]*s),m=x[0]+2*x[1]+4*x[2]+6*x[3];return [m,x[0]+4*x[1]+16*x[2]+36*x[3]-m*m,out(b,w,s)]}}}
+/* one innings of a Test, the third or fourth, for one strength. T: overs left in the match when it starts, low: the lead it starts with (the third), after(overs left, target): the chances of the side batting last.
+ odds gives [win, draw] for the side batting, by overs bowled, runs and wickets */
+function winTest(M,i,T,form,luck,low,after){const f=winFmt(M),gr=GROUNDS[M.gd||0]||GROUNDS[0],p=[f.p[0],f.p[1],f.p[2]*gr.four,f.p[3]*gr.six],mean=p[0]+2*p[1]+4*p[2]+6*p[3],quick=M.len=='quick',[so,rb]=WIN.step[quick?'quick':'full'],last=i==3,all=testMax(M)/6;
+ const top=WIN.top[quick?'quick':'full'],X=Math.ceil((last?Math.min(top,T*9+30):Math.max(top,low+30)-low)/rb)+1,S=Math.ceil(T/so),[,,d3,d4]=TEST.decl[quick?'quick':'full'],A=[],D=[];
+ /* how it goes about it: 0 as usual, 1 to 5 quicker in a chase that needs it, 6 blocking for a draw */
+ const HOW=[[1,1],...[1.04,1.13,1.22,1.31,1.35].map(k=>[k,k**1.4]),[.5,.6]],how=(need,t,w)=>{const q=need/(t*6)/(mean*form*PAIRS[w][0]);return q>1.7?6:q>1?Math.min(5,1+Math.floor((q-1)/.0875)):0};
+ const go=(t,w,h)=>{const v=wearAt(M,Math.max(0,all-t)*6);return [form*PAIRS[w][0]*HOW[h][0],Math.min(.9,f.wk*luck*(AI.wk+.02*w)*PAIRS[w][1]*HOW[h][1]*(1+v*.3)),v]};
+ /* what a step can bring: a list of [wickets, runs in steps of rb, chance] */
+ const kept={},step=(t,w,h)=>{const [g,W,v]=go(t,w,h),k=v+'/'+w+'/'+h;if(kept[k])return kept[k];const x=winBall(p,g),R=20*so+7,none=1-x[0]-x[1]-x[2]-x[3];let q=new Float64Array(5*R);q[0]=1;
+  for(let b=0;b<so*6;b++){const z=new Float64Array(5*R);for(let u=0;u<5;u++)for(let r=0;r<R;r++){const c=q[u*R+r];if(c<1e-9)continue;z[Math.min(4,u+1)*R+r]+=c*W;const e=c*(1-W);z[u*R+r]+=e*none;[1,2,4,6].forEach((n,j)=>{z[u*R+Math.min(R-1,r+n)]+=e*x[j]})}q=z}
+  const o={};for(let u=0;u<5;u++)for(let r=0;r<R;r++){const c=q[u*R+r];if(c<1e-6)continue;const a=Math.floor(r/rb),y=r/rb-a;o[u*99+a]=(o[u*99+a]||0)+c*(1-y);if(y)o[u*99+a+1]=(o[u*99+a+1]||0)+c*y}
+  const l=Object.entries(o).filter(e=>e[1]>2e-4).map(([k,c])=>[Math.floor(k/99),k%99,c]),s=l.reduce((a,e)=>a+e[2],0);for(const e of l)e[2]/=s;return kept[k]=l};
+ /* the third innings has ended with this lead */
+ const ended=(t,lead)=>{if(lead<0)return [0,0];if(t<=0)return [0,1];const [a,d]=after(t,lead+1);return [1-a-d,d]};
+ A[0]=new Float32Array(X*11);D[0]=new Float32Array(X*11).fill(1);if(last)for(let w=0;w<11;w++){A[0][w*X]=1;D[0][w*X]=0}
+ for(let x=0;x<X;x++)[A[0][10*X+x],D[0][10*X+x]]=last?[x?0:1,0]:ended(0,low+x*rb);
+ for(let j=1;j<=S;j++){const t=Math.min(T,j*so),a=A[j]=new Float32Array(X*11),d=D[j]=new Float32Array(X*11),a0=A[j-1],d0=D[j-1],put=(k,v)=>{a[k]=v[0];d[k]=v[1]};
+  for(let x=0;x<X;x++)put(10*X+x,last?[x?0:1,0]:ended(t,low+x*rb));
+  for(let w=0;w<10;w++)for(let x=0;x<X;x++){const k=w*X+x;if(last&&!x){a[k]=1;continue}
+   let P=0,Z=0;for(const [u,r,c] of step(t,w,last?how(x*rb,t,w):0)){const y=last?Math.max(0,x-r):Math.min(X-1,x+r),n=(!y&&last?0:Math.min(10,w+u))*X+y;P+=c*a0[n];Z+=c*d0[n]}
+   a[k]=P;d[k]=Z;
+   /* it may declare, as simInn does */
+   if(!last){const L=low+x*rb,c=t<5?0:L>=Math.max(quick?130:200,t*(quick?6:5))||L>=d3+d4?1:L>=d3?.12*so:0;if(c){a[k]+=c*(a[10*X+x]-P);d[k]+=c*(d[10*X+x]-Z)}}}}
+ const at=(t,x,w)=>{const j=clamp(t/so,0,S),j0=Math.min(S-1,Math.floor(j)),u=j-j0,x1=clamp(x,0,X-1),x0=Math.min(X-2,Math.floor(x1)),v=x1-x0,mix=Q=>{const q=(j,x)=>Q[j][w*X+x];return (q(j0,x0)*(1-v)+q(j0,x0+1)*v)*(1-u)+(q(j0+1,x0)*(1-v)+q(j0+1,x0+1)*v)*u};return [mix(A),mix(D)]};
+ return {at,ended,odds:(o,need,w)=>at(T-o,last?need/rb:(need-low)/rb,w),
+  rate:(o,need,w)=>{const [g,W]=go(T-o,w,last?how(need,T-o,w):0),x=winBall(p,g),m=x[0]+2*x[1]+4*x[2]+6*x[3];return [m,x[0]+4*x[1]+16*x[2]+36*x[3]-m*m,W]}}}
+/* works out innings i of match M, and returns a function that gives the chances through it, as [batting side wins, draw] from 0 to 1: at its start and after each over in ov, a list of [runs, wickets], with null for an over that wasn't kept. shut: the innings is over, so the last entry is how it ended.
+ past(who): what winSide needs to know about each side, or nothing for the computer */
+function winModel(M,i,past){const test=M.f=='test',m={...M,inn:M.inn.slice(0,i)},who=whoBats(M,i),sides=(w,few)=>{const s=winSide(M,past&&past(w)),l=[];for(const [y,c] of few?TWO:THREE)for(const [z,d] of few?TWO:THREE)l.push({c:c*d,form:s.at[0]*Math.exp(s.sd[0]*y),luck:s.at[1]*Math.exp(s.sd[1]*z)});return l};
+ const n=m.inn,T=limit(m,i)/6,tg=target(m,i),low=test&&i==2?n[0].r-n[1].r:0;let L;
+ if(!test)L=sides(who).map(s=>({c:s.c,...winChase(m,s.form,s.luck)}));
+ else if(i==3)L=sides(who,1).map(s=>({c:s.c,...winTest(m,3,T,s.form,s.luck)}));
+ else{const chase=sides(who=='you'?'ai':'you',1).map(s=>({c:s.c,...winTest(m,3,T,s.form,s.luck)})),rb=WIN.step[M.len=='quick'?'quick':'full'][1],after=(t,need)=>chase.reduce((o,q)=>{const v=q.at(t,need/rb,0);return [o[0]+q.c*v[0],o[1]+q.c*v[1]]},[0,0]);
+  L=sides(who,1).map(s=>({c:s.c,...winTest(m,2,T,s.form,s.luck,low,after)}))}
+ const left=r=>!test?r:i==3?tg-r:low+r,base=L.map(q=>q.c);
+ return (ov,shut)=>{const out=[];let was=[0,0];L.forEach((q,j)=>q.c=base[j]);
+ for(let o=0;o<=ov.length;o++){const now=o?ov[o-1]:was;if(!now){out.push(was=null);continue}const [r,w]=now,end=shut&&o==ov.length&&o>0;
+  if(o&&was){for(const q of L){const [mu,sp,W]=q.rate(o-1,left(was[0]),was[1]),x=r-was[0]-6*mu,k=w-was[1];q.c*=Math.max(1e-9,Math.exp(-x*x/(12*sp))/Math.sqrt(sp)*Math.exp(-6*W)*W**k)}const s=L.reduce((a,q)=>a+q.c,0);for(const q of L)q.c/=s}
+  if(end||w>=10||tg&&r>=tg||o>=T)out.push(tg?r>=tg?[1,0]:r==tg-1&&(!test||w>=10)?test?[0,1]:[.5,0]:test&&w<10&&o>=T?[0,1]:[0,0]:L[0].ended(T-o,low+r));
+  else out.push(L.reduce((a,q)=>{const v=q.odds(o,left(r),w);return [a[0]+q.c*v[0],a[1]+q.c*v[1]]},[0,0]));
+  was=[r,w]}
+ return out}}
 /* a way of getting out, written as a scorecard does. bw: the bowler's place */
 function simOut(team,bw){const b=team[bw].d,u=Math.random(),K=team.findIndex(x=>x.keep);if(u<.27)return 'b '+b;if(u<.31)return 'c & b '+b;if(u<.5&&K>=0)return 'c \u2020'+team[K].d+' b '+b;return 'c '+team[pick(team.map((x,i)=>i).filter(i=>i!=bw&&i!=K))].d+' b '+b}
 /* the bowling hand is next to the stumps over the wicket (way 1), and the far side of the body around it (way -1) */
@@ -1883,6 +1963,42 @@ function scoreTabs(m,who){const inn=m.inn.filter(x=>x.b),names=m.names||(m.ch?{y
  $('card').className='cup score';box.replaceChildren(...parts);box.hidden=false}
 /* the full scorecard on a screen of its own. back: what its button does */
 function scorePage(back){panel('Scorecard',M.ch?'':(M.tm==null?'':OPPS[M.tm]+' against ')+OPPS[M.opp]+atGround(M.gd)+'.',[['Back',back]]);scoreTabs(M)}
+/* ---------- Win Predictor ---------- */
+/* what each side has done with the bat: the computer has nothing to look up. Yours comes from your player stats in this format, and in a live match both sides' from their earlier innings */
+function winPast(i,who){if(!M.live&&who=='ai')return null;const a=[0,0,0];
+ if(M.live)for(const x of M.inn.slice(0,i))if(x.who==who){a[0]+=x.r;a[1]+=x.b;a[2]+=x.w}
+ if(!M.live)for(const tm of [...Object.keys(save.careers||{}).map(Number),-1])for(const q of Object.values(career(M.f,tm).bat)){a[0]+=q[2];a[1]+=q[3];a[2]+=q[0]-q[1]}
+ const k=Math.min(1,WIN.most/(a[1]||1));return a.map(v=>v*k)}
+/* the last few innings worked out, because the working takes a moment and the reading doesn't */
+let winKept=[];
+function winRead(i,ov,shut){const key=JSON.stringify([M.f,M.len,M.wear,M.gd,M.d,M.first,M.live,i,M.inn.slice(0,i).map(x=>[x.r,x.w,x.b])]);let q=winKept.find(x=>x.key==key);if(!q){q={key,fn:winModel(M,i,who=>winPast(i,who))};winKept=[q,...winKept].slice(0,3)}
+ const mine=M.inn[i]?M.inn[i].who=='you':whoBats(M,i)=='you',tenth=v=>v<1e-6?0:v>1-1e-6?100:clamp(Math.round(v*1000)/10,.1,99.9);return q.fn(ov,shut).map(v=>v&&[tenth(mine?v[0]:1-v[0]-v[1]),tenth(v[1])])}
+/* gets the working done while a menu is up, so the first over doesn't wait for it */
+const winReady=()=>setTimeout(()=>{if(M&&M.inn.length&&winOn(M,M.inn.length-1)&&M.first)try{winRead(M.inn.length-1,[])}catch(e){}},80);
+/* the score after each over from a list of balls */
+function overList(l){const o=[];let r=0,w=0;l.forEach(([c],b)=>{r+=+c||0;w+=c=='W';if(b%6==5||b==l.length-1)o.push([r,w])});return o}
+/* the chances so far, as [you, draw] in percent for each over of each innings that has them. n: overs bowled in the latest innings */
+function winSoFar(n){const last=M.inn.length-1,out=[];for(let i=M.f=='test'?2:1;i<=last;i++){const I=M.inn[i],done=i<last;let q;
+  if(M.live){const l=MP.S.inn[i].l;q=winRead(i,overList(done?l:l.slice(0,n*6)),done)}
+  else q=I.wp||[];
+  out.push(done?q.slice(0,Math.max(1,Math.ceil(I.b/6))):q.slice(0,n+1))}
+ return out}
+/* draws the graph in box. runs: what winSoFar returns */
+function winDraw(box,runs){const all=runs.flat(),pts=all.map((v,x)=>v&&[x,...v]).filter(Boolean);box.hidden=!pts.length;if(!pts.length)return;const test=M.f=='test',N=test?Math.max(20,all.length-1):FMT[M.f].o,[lx,you,draw]=pts[pts.length-1],them=Math.max(0,100-you-draw),
+  el=(t,k,x)=>{const e=document.createElement(t);if(k)e.className=k;if(x!=null)e.textContent=x;return e},pc=v=>v>0&&v<1?'<1%':v>99&&v<100?'>99%':Math.round(v)+'%';
+ const who=[['You',you,'#ffd84d'],...test?[['Draw',draw,'#a9bdb5']]:[],[foe(),them,'#3987e5']],odds=el('div','odds');for(const [n,v,c] of who){const s=el('span'),i=el('i');i.style.background=c;s.append(i,el('em','',n),el('strong','',pc(v)));odds.append(s)}
+ /* a first over with nothing before it still gets a line */
+ const line=pts.length>1?pts:[pts[0],[pts[0][0]+.15,you,draw]],top=f=>line.map(p=>p[0]+' '+(100-f(p)).toFixed(1)),a=top(p=>p[1]),b=top(p=>p[1]+p[2]),x0=line[0][0],x1=line[line.length-1][0],stroke='fill="none" vector-effect="non-scaling-stroke"',turn=test&&runs.length>1?runs[0].length:0;
+ const plot=el('div','plot');plot.innerHTML=`<svg viewBox="0 0 ${N} 100" preserveAspectRatio="none" role="img"><path d="M${x0} 0L${b.join('L')}L${x1} 0Z" fill="#3987e5"/><path d="M${b.join('L')}L${[...a].reverse().join('L')}Z" fill="#a9bdb5"/><path d="M${x0} 100L${a.join('L')}L${x1} 100Z" fill="#ffd84d"/><path d="M0 50H${N}" ${stroke} stroke="#0d2c22" stroke-opacity=".55" stroke-dasharray="4 4"/><path d="M${x1} 50H${N}" ${stroke} stroke="#7fb5a3" stroke-opacity=".6" stroke-dasharray="4 4"/>${turn?`<path d="M${turn} 0V100" ${stroke} stroke="#0d2c22" stroke-width="2"/>`:''}${test?`<path d="M${b.join('L')}" ${stroke} stroke="#12382c" stroke-width="2"/>`:''}<path d="M${a.join('L')}" ${stroke} stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+ plot.firstChild.setAttribute('aria-label','Win Predictor. '+who.map(([n,v])=>n+' '+pc(v)).join(', '));const dot=el('u');dot.style.left=`clamp(5px,${100*lx/N}%,calc(100% - 5px))`;dot.style.top=`clamp(5px,${100-you}%,calc(100% - 5px))`;plot.append(dot);
+ const axis=el('div','axis'),mark=(t,css)=>{const s=el('span','',t);s.style.cssText=css;axis.append(s)};
+ if(test){if(turn/N<.22&&turn)mark('4th innings','left:'+100*turn/N+'%');else{mark(M.inn.length>3&&!turn?'4th innings':'3rd innings','left:0');if(turn)mark('4th innings',turn/N>.75?'right:0':'left:'+100*turn/N+'%')}}
+ else{mark('Start','left:0');mark(N/2+' overs','left:50%;transform:translateX(-50%)');mark(N+' overs','right:0')}
+ box.replaceChildren(el('b','','Win Predictor'),odds,plot,axis)}
+/* after an over of the innings on now, yours or one being watched */
+function winOver(){const i=M.inn.length-1,box=$('bwin');box.hidden=true;if(!winOn(M,i))return;const n=G.b/6;
+ try{if(!M.live){G.ovs=G.ovs||[];G.ovs[n-1]=[G.r,G.w];const old=G.wp||[];G.wp=winRead(i,Array.from(G.ovs,v=>v||null)).map((v,k)=>v||old[k]||null);keep()}
+  winDraw(box,winSoFar(n))}catch(e){box.hidden=true}}
 /* the short summary between overs: the two batters, their partnership and the bowler who has just finished. It waits for a tap */
 function overCard(){const F=G.fig||{},i0=G.bw.i,f0=F[i0],all=Object.values(F).reduce((a,v)=>a+v[0],0)==G.b;react=null;ph='card';t=0;shot=res=null;note=sub='';bowled=false;if(G.view)G.bw=G.nbw;else{crew();showOver()}pair();$('on').hidden=!!G.view;
  const us=ours(),n=G.log||[],put=(i,v)=>$(i).textContent=v,sum=n.reduce((a,v)=>a+(+v||0),0),i=M.inn.length-1,tg=target(M,i),left=limit(M,i)-G.b,nm=k=>us[k%11].d;
@@ -1892,7 +2008,7 @@ function overCard(){const F=G.fig||{},i0=G.bw.i,f0=F[i0],all=Object.values(F).re
  cardFill('bat',['Batter','R','B','4s','6s','SR'],[...G.sl.map(k=>{const a=G.bat&&G.bat[k]||[0,0];return cardRow([nm(k),a[0],a[1],a[2]||0,a[3]||0,rate(a[0],a[1])])}),cardRow(['Partnership',...together(G),'','',''],'tot')]);
  const gone=(G.fow||[]).filter(q=>q[2]>G.b-6);put('bf','Out this over: '+gone.map(([,k])=>nm(k)+' '+(G.how&&G.how[k]||'')+', '+bats(k)).join('. '));$('bf').hidden=!gone.length;
  $('bowls').hidden=!all||!f0;if(all&&f0)cardFill('bowls',BOWLS,[figures(opp(i0),f0)]);
- const w=theirs()[G.bw.i];put('bn','Next over: '+w.n+' '+w.s+', '+(G.bw.arm=='R'?'right':'left')+' arm '+G.bw.type);G.log=[];$('board').hidden=false;$('board').scrollTop=0;sayOver()}
+ const w=theirs()[G.bw.i];put('bn','Next over: '+w.n+' '+w.s+', '+(G.bw.arm=='R'?'right':'left')+' arm '+G.bw.type);G.log=[];$('board').hidden=false;$('board').scrollTop=0;sayOver();winOver()}
 function proceed(){if(ph!='card'||paused||t<.4||G.view)return;$('board').hidden=true;if(!end())next()}
 /* the end of a ball in the nets: no runs or wickets, just the timing */
 function netDone(){const o=shot&&shot.r,e=shot?shot.err:0,a=Math.abs(e),way=e<0?'early':'late',ok=a<perfect();ph='over';frozen=t;t=0;G.b++;
@@ -1979,7 +2095,7 @@ function statsPage(f='all'){panel('Player stats','',[['Back',()=>menu()]]);const
  if(W.length)out.push(el('h2','Top bowlers'),table(['','Overs','Wkts','Best','Econ'],W.slice(0,STATS.bowl).map(p=>[player(p),overs(p.a[1]),p.a[3],p.a[4]+'/'+p.a[5],per(p.a[2]*6,p.a[1])])));
  out.push(el('p',(best?`Best average needs ${STATS.least} innings. `:'')+'* means not out. Nets, challenges and live matches do not count.'+(me.old?' Wins, losses and shots are counted from late December 2026, so older matches are missing from those.':'')));
  box.replaceChildren(...out);box.hidden=false}
-function finish(){bookBat();G.card=cardOf(M,G);const top=Object.entries(G.bat||{}).sort((a,b)=>b[1][0]-a[1][0]||a[1][1]-b[1][1])[0];if(top&&!G.nets){const x=ours()[top[0]%11];G.top=[x.n+' '+x.s,bats(top[0])]}for(const k of ['brk','ses','h','at','bw','opp','done','log','fresh','eye','run','saw','bat','mile','sl','how','fow','fig','hot','row','lit','errs','seq','hat','sd'])delete G[k];G=null;ph='idle';note='';res=null;M.ph=M.ch||result(M)?'done':'break';keep();flow();
+function finish(){bookBat();G.card=cardOf(M,G);const top=Object.entries(G.bat||{}).sort((a,b)=>b[1][0]-a[1][0]||a[1][1]-b[1][1])[0];if(top&&!G.nets){const x=ours()[top[0]%11];G.top=[x.n+' '+x.s,bats(top[0])]}for(const k of ['brk','ses','h','at','bw','opp','done','log','fresh','eye','run','saw','bat','mile','sl','how','fow','fig','hot','row','lit','errs','seq','hat','sd','ovs'])delete G[k];G=null;ph='idle';note='';res=null;M.ph=M.ch||result(M)?'done':'break';keep();flow();
  /* the screen comes up by itself, so a late tap meant for the game must not press its buttons */
  $('acts').inert=true;setTimeout(()=>$('acts').inert=false,600)}
 function step(dt){for(const c of bits){c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy+=700*dt}bits=bits.filter(c=>c.y<H+20);if(paused||ph=='idle')return;t+=dt;adStep(dt);if(!still)driven+=dt;if(shot)shot.age+=dt;if(ph=='field'||ph=='over'&&res&&res.bike)follow(dt);if(G.view&&!viewStep())return;
@@ -2311,7 +2427,7 @@ const told=x=>x[3]+(/[!.?]$/.test(x[3])||!x[4]?'':'.')+(x[4]?' '+x[4]:'');
 function watchLive(i,shut,acts){const S=MP.S,N=mateName(),q=S.inn[i],I=ballsToInn(q.l,'ai'),us=ours(),them=theirs(),test=isT(S),tg=target(M,i),left=test?0:S.o*6-I.b,rest=test&&I.b?breakAt(M,usedBy(M,i)+I.b):null,last=q.l[q.l.length-1],at=b=>Math.floor(b/6)+'.'+(b%6+1);
  panel(q.go?N+' is batting':N+' bats next',(test?(rest?`${rest.name[0].toUpperCase()+rest.name.slice(1)}, day ${rest.day}. `:'')+liveTest(i,tg):i&&!I.b?`You made ${tg-1}. They need ${tg} to win.`:'')+(q.go?'':' Waiting for them to start.')+(MP.see?' The picture will come up at the next ball.':'')+shut,acts);const now=el('div',null,'now'),out=[now];
  now.append(el('b',I.r+'/'+I.w),el('span',`Over ${overs(I.b)}`+(test?I.b?`. Run rate ${(I.r*6/I.b).toFixed(1)}`:'':` of ${S.o}`+(tg?`. Need ${tg-I.r} from ${plural(left,'ball')}`:I.b?`. Run rate ${(I.r*6/I.b).toFixed(1)}`:''))));
- if(q.go||I.b){const balls=el('div',null,'balls');for(const c of I.log)balls.append(el('i',c,c=='W'?'w':c=='4'||c=='6'?'b':''));out.push(balls,el('p',last?(I.hat?'Hat-trick for '+us[last[1]].d+'! ':'')+told(last):'The bowler is on the way in.','last'));
+ if(q.go||I.b){const balls=el('div',null,'balls');for(const c of I.log)balls.append(el('i',c,c=='W'?'w':c=='4'||c=='6'?'b':''));out.push(balls);if(winOn(M,i)&&I.b>5){const w=el('div',null,'win');try{winDraw(w,winSoFar(Math.floor(I.b/6)));out.push(w)}catch(e){}}out.push(el('p',last?(I.hat?'Hat-trick for '+us[last[1]].d+'! ':'')+told(last):'The bowler is on the way in.','last'));
   const t=el('table'),h=el('thead'),b=el('tbody');h.append(cardRow(['Batter','R','B','4s','6s','SR'],'',1));b.append(...[...I.at].filter(k=>k<11).sort((a,b)=>a-b).map(k=>{const a=I.bat[k]||[0,0,0,0];return cardRow([them[k].d+(k==I.at[0]?' *':''),...a,rate(a[0],a[1])],k==I.at[0]?'in':'')}));t.append(h,b);out.push(t);
   if(last){const f=I.fig[last[1]],t=el('table'),h=el('thead'),b=el('tbody');h.append(cardRow(BOWLS,'',1));b.append(figures(us[last[1]].d,f));t.append(h,b);out.push(t);
    const feed=el('div',null,'feed');q.l.map((x,j)=>[x,j]).slice(-18).reverse().forEach(([x,j])=>{const d=el('div');d.append(el('b',at(j)),el('span',us[x[1]].d+': '+told(x)+(x[0]=='W'&&x[2]?' ('+x[2]+')':'')));feed.append(d)});out.push(feed)}}
@@ -2411,7 +2527,7 @@ function flow(){if(M.live)return MP?liveFlow():rejoin();if(M.ch&&M.ph!='bat')ret
  if(M.ph=='toss')return M.won?panel('You won the toss',`${cap(name)} against ${o}${where}. What will you do?`+off,[['Bat first',toss('you')],['Bowl first',toss('ai')]]):panel(o+' won the toss',`They chose to ${M.pick} first in ${M.ser?'the':'this'} ${name}${where}.`+off,[['Continue',toss(M.pick=='bat'?'ai':'you')]]);
  if(M.ph=='bat'){G=M.inn[M.inn.length-1];if(!end())go();return}
  const i=M.inn.length,back=['Main menu',()=>menu(),1];
- if(M.ph=='ready'){const k=i-1,tg=target(M,k),l=limit(M,k);return panel('Your innings',tg?`You need ${tg} to win${f.o?' from '+f.o+' overs':', with '+overs(l)+' overs left in the match'}.`:f.o?`You have ${f.o} overs and 10 wickets.`:`Day ${clock(M,usedBy(M,k)).day}, session ${clock(M,usedBy(M,k)).s+1}. You have 10 wickets. You can declare from the menu.${wearAt(M,usedBy(M,k))?' The pitch is '+(wearAt(M,usedBy(M,k))<.5?'starting to wear.':'worn, so watch the spin.'):''}`,[['Start batting',()=>{M.ph='bat';keep();flow()}],...again,back],rows())}
+ if(M.ph=='ready'){const k=i-1,tg=target(M,k),l=limit(M,k);winReady();return panel('Your innings',tg?`You need ${tg} to win${f.o?' from '+f.o+' overs':', with '+overs(l)+' overs left in the match'}.`:f.o?`You have ${f.o} overs and 10 wickets.`:`Day ${clock(M,usedBy(M,k)).day}, session ${clock(M,usedBy(M,k)).s+1}. You have 10 wickets. You can declare from the menu.${wearAt(M,usedBy(M,k))?' The pitch is '+(wearAt(M,usedBy(M,k))<.5?'starting to wear.':'worn, so watch the spin.'):''}`,[['Start batting',()=>{M.ph='bat';keep();flow()}],...again,back],rows())}
  if(M.ph=='done'){const x=result(M);if(M.cup&&M.booked){const won=(x.w||M.tied)=='you';return full(M.stage=='final'&&won?'Champions!':x.w=='you'?'You won!':x.w=='ai'?'You lost':'Match tied',x.t+(M.tied?` ${won?'You':o} ${M.stage=='final'?'win the trophy':'go through'} with the better group record.`:''),[['Tournament table',()=>{M=null;keep();cupPage()}]])}
   if(M.ser&&M.booked&&save.ser&&save.ser.id==M.ser)return full(x.w=='you'?'You won!':x.w=='ai'?'You lost':/tied/.test(x.t)?'Match tied':'Match drawn',x.t+' '+serSays(save.ser,o),[['Series scores',()=>{M=null;keep();serPage()}]]);
   return full(x.w=='you'?'You won!':x.w=='ai'?'You lost':/tied/.test(x.t)?'Match tied':'Match drawn',x.t,[['Play again',()=>newMatch(M.f)],['Main menu',()=>{M=null;keep();menu()},1]])}
@@ -2420,13 +2536,15 @@ function flow(){if(M.live)return MP?liveFlow():rejoin();if(M.ch&&M.ph!='bat')ret
 function nextInn(){const i=M.inn.length;if(whoBats(M,i)=='you'){M.inn.push({who:'you',r:0,w:0,b:0});M.ph='ready';keep();flow();return}
  const s=simInn(M,theirs(),ours());bookBowl(s);const tg=target(M,i);M.inn.push({who:'ai',r:s.r,w:s.w,b:s.b,dec:s.dec,card:s.card});M.ph=result(M)?'done':'break';keep();watch(s,tg)}
 /* plays a finished simulated innings back in a few seconds */
-let tick=0;function watch(s,tg){clearInterval(tick);const I=M.inn[M.inn.length-1],intro=tg?`They need ${tg} to win.`:'',stop=()=>{clearInterval(tick);flow()};let on=false;panel(OPPS[M.opp]+' batting',intro,[['Carry on',()=>{if(!on)return stop();$('act0').hidden=true;$('blurb').textContent=intro;$('blurb').hidden=!intro;on=false;run()}],['Skip to the end',stop,1]]);$('act0').hidden=true;hud();$('sim').hidden=false;
+let tick=0;function watch(s,tg){clearInterval(tick);const I=M.inn[M.inn.length-1],intro=tg?`They need ${tg} to win.`:'',stop=()=>{clearInterval(tick);flow()};let on=false;panel(OPPS[M.opp]+' batting',intro,[['Carry on',()=>{if(!on)return stop();$('act0').hidden=true;$('blurb').textContent=intro;$('blurb').hidden=!intro;on=false;run()}],['Skip to the end',stop,1]]);$('act0').hidden=true;hud();$('sim').hidden=false;$('simr').textContent='0/0';$('simo').textContent='';$('swin').hidden=true;
  const n=s.ov.length,g=Math.ceil(n/50),bars=[];for(let i=0;i<n;i+=g){const e=s.ov[Math.min(n,i+g)-1],q=i?s.ov[i-1]:[0,0];bars.push([e[0]-q[0],e[1]>q[1]])}
  const top=Math.max(1,...bars.map(x=>x[0]));$('bars').innerHTML=bars.map(x=>`<i class="${x[1]?'w':''}" style="height:${Math.round(x[0]/top*100)}%;visibility:hidden"></i>`).join('');
  const hats=s.hats||[];let at=0,seen=[0,0];const by=Math.max(1,n/60),el=$('bars').children,u0=M.f=='test'?usedBy(M,M.inn.length-1):0,stops=M.f=='test'?s.ov.map((x,i)=>i+1).filter(k=>k<n&&breakAt(M,u0+k*6)):[];
- const run=()=>{tick=setInterval(()=>{const rest=stops.find(k=>k>at);at=Math.min(n,at+by,rest||n);const k=Math.max(1,Math.floor(at)),e=s.ov[k-1];$('simr').textContent=e[0]+'/'+e[1];$('simo').textContent='Over '+(k==n?overs(s.b):k)+'. Orange bars have a wicket.'+hats.filter(h=>h[1]<=k).map(h=>' Hat-trick for '+ours()[h[0]].d+' in over '+h[1]+'!').join('');let up=0;for(let j=0;j<el.length&&j*g<k;j++)if(el[j].style.visibility){el[j].style.visibility='';up=1}if(up)click(CLICK.bar);
+ const run=()=>{tick=setInterval(()=>{const rest=stops.find(k=>k>at);at=Math.min(n,at+by,rest||n);const k=Math.max(1,Math.floor(at)),e=s.ov[k-1];$('simr').textContent=e[0]+'/'+e[1];$('simo').textContent='Over '+(k==n?overs(s.b):k)+'. Orange bars have a wicket.'+hats.filter(h=>h[1]<=k).map(h=>' Hat-trick for '+ours()[h[0]].d+' in over '+h[1]+'!').join('');if(I.wp)winDraw($('swin'),winSoFar(k));let up=0;for(let j=0;j<el.length&&j*g<k;j++)if(el[j].style.visibility){el[j].style.visibility='';up=1}if(up)click(CLICK.bar);
   if(at==rest){clearInterval(tick);const q=breakAt(M,u0+k*6);on=true;$('blurb').textContent=`${q.name[0].toUpperCase()+q.name.slice(1)}. Day ${q.day}, end of session ${q.s}. They made ${e[0]-seen[0]} for ${e[1]-seen[1]} in the session.`;$('blurb').hidden=false;$('act0').hidden=false;seen=e}
-  if(at>=n){clearInterval(tick);$('act0').textContent='See the scorecard';$('act0').hidden=false;$('act1').hidden=true}},70)};run()}
+  if(at>=n){clearInterval(tick);$('act0').textContent='See the scorecard';$('act0').hidden=false;$('act1').hidden=true}},70)};
+ /* the win chances take a moment to work out, so let the screen appear first */
+ if(winOn(M,M.inn.length-1))tick=setTimeout(()=>{try{I.wp=winRead(M.inn.length-1,s.ov,1);keep()}catch(e){}run()},40);else run()}
 const isFull=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
 const asApp=navigator.standalone||matchMedia('(display-mode:fullscreen),(display-mode:standalone)').matches, iPhone=/iPhone|iPod/.test(navigator.userAgent); /* opened from the home screen icon: already full screen */
 if(asApp)$('full').hidden=true;
