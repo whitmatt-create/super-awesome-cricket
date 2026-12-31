@@ -175,19 +175,19 @@ const LINE=-.35;
  speed: how many times as fast the bowling is, 1 unless given. hold: what differs from HOLD, for dropped catches. was: the timing that old challenges on this level keep.
  Medium is halfway between Easy and Hard on everything, so when one of those changes, change it too */
 const DIFFS=[{n:'Old Easy',ease:1.25,T:[1.05,1.3],ai:.86},{n:'Old Easy',ease:1.05,T:[.9,1.2],ai:1},{n:'Easy',ease:.88,T:[.7,1.02],ai:1.12,cross:.05,hold:{keep:.2}},{n:'Medium',ease:.81,was:{ease:.88,fine:.63},speed:1.08,T:[.7,1.02],ai:1.12,fine:.75,plan:.21,cross:.145,safe:1,hold:{still:.085,run:.015,dive:.155,long:.125,keep:.14}},{n:'Hard',ease:.74,T:[.7,1.02],ai:1.12,fine:.5,plan:.42,cross:.24,safe:1,speed:1.16,hold:{keep:.08}}],LEVELS=[2,3,4];
-/* the eight teams. c: colours for shirt, trousers, trim and cap. p: a squad of 12 in batting order, as Name|letters. L bats left-handed, k keeps wicket, f w s bowls fast, swing or spin, a bowls with the left arm.
- Each squad needs one keeper and at least six bowlers, because one player at random misses each match. Surnames are different from team to team */
+/* the eight teams. c: colours for shirt, trousers, trim and cap. p: a squad of 13, as Name|letters. The first 12 are in batting order. The 13th was added later and stays last, so that player stats and old matches keep their places. His number is how many of the squad bat before him. L bats left-handed, k keeps wicket, f w s bowls fast, swing or spin, a bowls with the left arm.
+ Each squad needs one keeper and at least six bowlers, because two players miss each match and one or both can be bowlers (see resting). Surnames are different from team to team */
 const TEAMS=[
-{n:'The Pigs',c:['#f29ac0','#c4a678','#a07a4c','#d65a8c'],p:"Matlock Seldon,Peter Smith,Antwerp Antonio,Daniel Antonio|L,James Wong-See,George O'Shannesy|s,Roger De Rosa|k,Mitchell Jackson|f,Mick Clear|w,Michael Whitaker|Lwa,Bartholomew Smith|s,Angus Buck|f"},
-{n:'West Pinball',c:['#23262c','#99a2aa','#d62839','#d62839'],p:'Rory Tiltman,Dane Colquhoun|L,Buzz Harkness,Theo Lanigan,Vince Arcadia|s,Ned Flipperton|k,Jordan Bumper|f,Silvio Marble|w,Hamish Kickback|Lfa,Corey Spinner|s,Declan Highscore|w,Wally Multiball|f'},
-{n:'The Drugs',c:['#f2f5ee','#6fae34','#84cc2e','#5f9f22'],p:'Doug Remedy,Phil Capsule,Barry Dosage|L,Les Drowsy,Wes Placebo|s,Norm Saline|k,Cody Coughlan|w,Bill Pillsworth|f,Ivor Headache|f,Ty Linctus|Lsa,Alby Bandage|w,Ralph Ointment|f'},
-{n:'Gammaray',c:['#6a32a8','#3d1d66','#5cf03c','#48c92e'],p:'Max Photon,Isaac Quark|L,Neil Nebula,Otto Proton,Cosmo Flux|s,Albie Isotope|k,Rex Reactor|f,Luke Halflife|Lwa,Gordon Geiger|s,Orson Beamish|f,Uri Radium|w,Ernie Neutron|f'},
-{n:'Myquarry Uni',c:['#7b1e2e','#d3ba8e','#e2c48f','#7b1e2e'],p:'Hugh Campus,Miles Overdue|L,Barnaby Library,Fergus Tutorial,Reggie Thesis|s,Digby Textbook|k,Archie Footnote|f,Toby Allnighter|w,Percival Dropout|Lsa,Conrad Hexton|f,Lachlan Sandstone|f,Bryce Quadrangle|w'},
-{n:'Whiney Blues',c:['#1f49c9','#163591','#7fc8f8','#163591'],p:'Grant Grizzle,Stan Whinge,Moe Sulkington|L,Eddie Grumbler,Harvey Moanahan|s,Trent Sooky|k,Bruce Bleater|f,Clive Sniffle|w,Frank Tantrum|f,Kev Huffington|Lsa,Gary Pouter|f,Noel Mopeworth|w'},
-{n:'Potty Beach',c:['#18b5b0','#0e7c86','#ffd93b','#ffd93b'],p:'Sandy Duneworth,Cliff Rockpool|L,Finn Seagull,Marlon Driftwood,Kai Lifeguard|s,Murray Towel|k,Dusty Eskyman|f,Wade Shallows|w,Bodhi Rashie|f,Chip Sunscreen|s,Reef Boardshort|f,Barney Shorebreak|Lwa'},
-{n:'The Combs',c:['#f47b20','#1c2b52','#1c2b52','#1c2b52'],p:'Barry Fringe,Harry Mullet|L,Curly Cowlick,Russ Dandruff,Rod Perm|s,Dan Sideburns|k,Shaun Clippers|f,Perry Pompadour|w,Ringo Ringlet|f,Mo Hawkins|Lsa,Bob Quiff|f,Lou Curlington|w'}];
+{n:'The Pigs',c:['#f29ac0','#c4a678','#a07a4c','#d65a8c'],p:"Matlock Seldon,Peter Smith,Antwerp Antonio,Daniel Antonio|L,James Wong-See,George O'Shannesy|s,Roger De Rosa|k,Mitchell Jackson|f,Mick Clear|w,Michael Whitaker|Lwa,Bartholomew Smith|s,Angus Buck|f,Malcom Nivet|5"},
+{n:'West Pinball',c:['#23262c','#99a2aa','#d62839','#d62839'],p:'Rory Tiltman,Dane Colquhoun|L,Buzz Harkness,Theo Lanigan,Vince Arcadia|s,Ned Flipperton|k,Jordan Bumper|f,Silvio Marble|w,Hamish Kickback|Lfa,Corey Spinner|s,Declan Highscore|w,Wally Multiball|f,Lenny Plunger|L4'},
+{n:'The Drugs',c:['#f2f5ee','#6fae34','#84cc2e','#5f9f22'],p:'Doug Remedy,Phil Capsule,Barry Dosage|L,Les Drowsy,Wes Placebo|s,Norm Saline|k,Cody Coughlan|w,Bill Pillsworth|f,Ivor Headache|f,Ty Linctus|Lsa,Alby Bandage|w,Ralph Ointment|f,Gil Lozenge|4'},
+{n:'Gammaray',c:['#6a32a8','#3d1d66','#5cf03c','#48c92e'],p:'Max Photon,Isaac Quark|L,Neil Nebula,Otto Proton,Cosmo Flux|s,Albie Isotope|k,Rex Reactor|f,Luke Halflife|Lwa,Gordon Geiger|s,Orson Beamish|f,Uri Radium|w,Ernie Neutron|f,Ray Spectrum|4'},
+{n:'Myquarry Uni',c:['#7b1e2e','#d3ba8e','#e2c48f','#7b1e2e'],p:'Hugh Campus,Miles Overdue|L,Barnaby Library,Fergus Tutorial,Reggie Thesis|s,Digby Textbook|k,Archie Footnote|f,Toby Allnighter|w,Percival Dropout|Lsa,Conrad Hexton|f,Lachlan Sandstone|f,Bryce Quadrangle|w,Dean Faculty|4'},
+{n:'Whiney Blues',c:['#1f49c9','#163591','#7fc8f8','#163591'],p:'Grant Grizzle,Stan Whinge,Moe Sulkington|L,Eddie Grumbler,Harvey Moanahan|s,Trent Sooky|k,Bruce Bleater|f,Clive Sniffle|w,Frank Tantrum|f,Kev Huffington|Lsa,Gary Pouter|f,Noel Mopeworth|w,Walt Wailer|4'},
+{n:'Potty Beach',c:['#18b5b0','#0e7c86','#ffd93b','#ffd93b'],p:'Sandy Duneworth,Cliff Rockpool|L,Finn Seagull,Marlon Driftwood,Kai Lifeguard|s,Murray Towel|k,Dusty Eskyman|f,Wade Shallows|w,Bodhi Rashie|f,Chip Sunscreen|s,Reef Boardshort|f,Barney Shorebreak|Lwa,Sonny Sandbar|L4'},
+{n:'The Combs',c:['#f47b20','#1c2b52','#1c2b52','#1c2b52'],p:'Barry Fringe,Harry Mullet|L,Curly Cowlick,Russ Dandruff,Rod Perm|s,Dan Sideburns|k,Shaun Clippers|f,Perry Pompadour|w,Ringo Ringlet|f,Mo Hawkins|Lsa,Bob Quiff|f,Lou Curlington|w,Monty Toupee|4'}];
 /* the women's teams: the same eight again, in the same order, with these first names in front of the same surnames. Each starts with the same letter as the man's in that place. They follow the men's in TEAMS, so a women's team is known by a number SIDES higher, and has its own squad, career numbers and trophies */
-const SIDES=TEAMS.length,WOMEN=['Matilda Priya Aaliyah Daniela Jade Gabriella Renata Mia Mei Marlee Bronte Anjali','Ruby Destiny Bianca Thuy Valentina Nina Jedda Soraya Hana Chloe Divya Wen','Dalia Phoebe Beatrice Leilani Willow Noor Ciara Billie Ingrid Talia Amara Rania','Maya Isla Niamh Olympia Carmen Aisha Rosie Linh Greta Olivia Uma Ebony','Harriet Maeve Bahar Fatima Rina Deepa Aroha Thandi Poppy Charlotte Lakshmi Bridie','Georgia Sunita Monique Eleni Halima Tahlia Bindi Carla Francesca Kavya Grace Naomi','Sienna Coral Freya Marina Kirra Moana Dimitra Winnie Bella Cleo Rahni Banu','Bonnie Hayley Camila Roxanne Reem Daisy Shanti Penelope Rima Mona Brigid Lucia'];
+const SIDES=TEAMS.length,WOMEN=['Matilda Priya Aaliyah Daniela Jade Gabriella Renata Mia Mei Marlee Bronte Anjali Margot','Ruby Destiny Bianca Thuy Valentina Nina Jedda Soraya Hana Chloe Divya Wen Lola','Dalia Phoebe Beatrice Leilani Willow Noor Ciara Billie Ingrid Talia Amara Rania Gemma','Maya Isla Niamh Olympia Carmen Aisha Rosie Linh Greta Olivia Uma Ebony Rosalind','Harriet Maeve Bahar Fatima Rina Deepa Aroha Thandi Poppy Charlotte Lakshmi Bridie Daphne','Georgia Sunita Monique Eleni Halima Tahlia Bindi Carla Francesca Kavya Grace Naomi Winona','Sienna Coral Freya Marina Kirra Moana Dimitra Winnie Bella Cleo Rahni Banu Skye','Bonnie Hayley Camila Roxanne Reem Daisy Shanti Penelope Rima Mona Brigid Lucia Maisie'];
 TEAMS.push(...WOMEN.map((w,i)=>({...TEAMS[i],p:TEAMS[i].p.split(',').map((m,j)=>w.split(' ')[j]+m.slice(m.indexOf(' '))).join()})));
 /* how good each kind of player is with the bat. ease: how wide the timing window is. eye: how fast he gets his eye in. run and wk: the same idea for the computer's batters, as scoring rate and chance of getting out.
  Keepers count as batters. Anyone who bowls is an all-rounder in the top six of the squad and a bowler below that */
@@ -198,8 +198,11 @@ const OLD=6,OPPS=['Paddock XI','Harbour Gulls','Tin Roof CC','Red Dust Rovers','
 const isW=tm=>tm>=OLD+SIDES,league=tm=>TEAMS.map((x,i)=>i+OLD).filter(i=>isW(i)==isW(tm)),like=(tm,to)=>OLD+(tm-OLD)%SIDES+(isW(to)?SIDES:0);
 /* any team tm can play */
 const rival=tm=>pick(league(tm).filter(i=>i!=tm));
-/* the place in the squad of the player who misses out. Never the keeper */
-const twelfth=tm=>{const q=squad(tm);return pick(q.map((x,i)=>i).filter(i=>!q[i].keep))};
+/* the places in the squad of the two players who miss out, lowest first. Never the keeper, never two batters, and always leaving five who can bowl.
+ Matches and challenge links from when a squad had 12 keep just one number, and the 13th player misses those too (outs). twelfth picks for those links and has to stay as it was */
+const outs=o=>Array.isArray(o)?o:[o,12],mayRest=(tm,o)=>{const q=squad(tm),x=outs(o).map(i=>q[i]);return x.length==2&&!!x[0]&&!!x[1]&&x[0]!=x[1]&&!x.some(y=>y.keep)&&(!Array.isArray(o)||x.some(y=>y.type)&&q.filter(y=>y.type&&!x.includes(y)).length>=5)},
+ resting=tm=>{const l=[];for(let j=1;j<13;j++)for(let i=0;i<j;i++)if(mayRest(tm,[i,j]))l.push([i,j]);return pick(l)},
+ twelfth=tm=>{const q=squad(tm).slice(0,12);return pick(q.map((x,i)=>i).filter(i=>!q[i].keep))};
 /* p: chance per ball of 1, 2, 4 and 6 in a simulated innings. wk: chance of a wicket. ease: bowling is tighter in longer formats, so your timing window shrinks. */
 const FMT={
  t20:{n:'T20',d:'20 overs each',o:20,ease:1,p:[.40,.07,.115,.055],wk:1/20},
@@ -640,9 +643,10 @@ const FIRST='Ash Ben Cal Dev Eli Finn Gus Hari Ivo Jai Kip Leo Max Nik Omar Pat 
 const SQUADS={};
 /* d is the short name: just the surname, unless two in the squad share it */
 const short=q=>{q.forEach((x,i)=>x.role=!x.type?'bat':i<6?'all':'bowl');for(const x of q)x.d=(q.filter(y=>y.s==x.s).length>1?x.n[0]+' ':'')+x.s;return q};
-const XIS={},eleven=(tm,out)=>XIS[tm+'-'+out]=XIS[tm+'-'+out]||squad(tm).filter((x,i)=>i!=out);
+/* the eleven in batting order. out: who misses out, as in M.out */
+const XIS={},eleven=(tm,out)=>XIS[tm+'-'+out]=XIS[tm+'-'+out]||squad(tm).filter((x,i)=>!outs(out).includes(i)).sort((a,b)=>a.at-b.at);
 function squad(seed){if(SQUADS[seed])return SQUADS[seed];const T=TEAMS[seed-OLD];
- if(T)return SQUADS[seed]=short(T.p.split(',').map(v=>{const [m,k='']=v.split('|'),i=m.indexOf(' '),has=c=>k.includes(c);return {n:m.slice(0,i),s:m.slice(i+1),h:has('L')?'L':'R',arm:has('a')?'L':'R',type:has('f')?'fast':has('w')?'swing':has('s')?'spin':null,keep:has('k'),fem:isW(seed)}}));
+ if(T)return SQUADS[seed]=short(T.p.split(',').map((v,j)=>{const [m,k='']=v.split('|'),up=k.match(/\d/),i=m.indexOf(' '),has=c=>k.includes(c);return {n:m.slice(0,i),s:m.slice(i+1),h:has('L')?'L':'R',arm:has('a')?'L':'R',type:has('f')?'fast':has('w')?'swing':has('s')?'spin':null,keep:has('k'),fem:isW(seed),at:up?up[0]-.5:j}}));
  let n=(seed*7919+101)%2147483646+1;const rand=()=>(n=n*16807%2147483647)/2147483647,mixUp=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rand()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};for(let i=0;i<9;i++)rand();
  const f=mixUp(FIRST),l=mixUp(LAST),t=['spin','swing','fast','spin','fast','fast'];const q=l.slice(0,11).map((s,i)=>({n:f[i],s,h:rand()<.35?'L':'R',arm:rand()<.33?'L':'R',type:i>4?t[i-5]:null}));
  if(!q.slice(0,4).some(x=>x.h=='L'))q[1].h='L';if(!q.slice(5).some(x=>x.arm=='L'))q[8].arm='L';q[4].keep=true;return SQUADS[seed]=short(q)}
@@ -666,11 +670,11 @@ function unpack(x){try{const p=x.slice(0,-4);if(sumOf(p)!=x.slice(-4))return nul
  if(v!=1&&v!=2||v==2&&(!int(tm,OPPS.length)||tm<OLD||opp<OLD||tm==opp)||!int(s,2**31)||!int(d,DIFFS.length)||!int(opp,OPPS.length)||!good(al)||bl!=null&&!good(bl,tally(al).r+1))return null;
  return {s,d,opp,tm,a:{n:tidy(an),l:al},b:bl!=null?{n:tidy(bn),l:bl}:null,k:int(k,1000)?k:1}}catch(e){return null}}
 /* ---------- live matches: the state both phones share ----------
- S: {g when it began, o overs each, or 'quick' or 'full' for a Test, wear: whether a Test pitch wears, d difficulty, gd ground, tod, p: two of {n name, tm team}, out: who misses out from each side, toss: who won it, first: who bats first (null until chosen), inn, quit: who left, or null}. The host is player 0.
+ S: {g when it began, o overs each, or 'quick' or 'full' for a Test, wear: whether a Test pitch wears, d difficulty, gd ground, tod, p: two of {n name, tm team}, out: the two who miss out from each side, toss: who won it, first: who bats first (null until chosen), inn, quit: who left, or null}. The host is player 0.
  An innings: {go: the batter has started, end: '' or why it was closed early ('dec' declared, 'time' or 'lost' the batter walked away), l: balls}. A ball: [runs or 'W', the bowler's place, how out, what happened, more about it]. Only the last LIVE.told balls keep the words, so that a Test stays small enough to send */
 const LIVE={away:120,told:24,overs:[5,10,20,'quick','full'],keep:[72e5,2592e6]};
 const isT=S=>typeof S.o=='string',liveName=o=>typeof o=='string'?(o=='quick'?'Quick':'Full')+' Test':o+' overs';
-const liveNew=(set,p)=>({g:Date.now(),o:set.o,wear:set.wear?1:0,d:set.d,gd:set.gd,tod:set.tod,p:p.map(x=>({n:x.n,tm:x.tm})),out:p.map(x=>twelfth(x.tm)),toss:Math.random()<.5?0:1,first:null,inn:(isT(set)?[0,1,2,3]:[0,1]).map(()=>({go:0,end:'',l:[]})),quit:null});
+const liveNew=(set,p)=>({g:Date.now(),o:set.o,wear:set.wear?1:0,d:set.d,gd:set.gd,tod:set.tod,p:p.map(x=>({n:x.n,tm:x.tm})),out:p.map(x=>resting(x.tm)),toss:Math.random()<.5?0:1,first:null,inn:(isT(set)?[0,1,2,3]:[0,1]).map(()=>({go:0,end:'',l:[]})),quit:null});
 /* a list of balls as an innings, in the shape the game keeps the one being played */
 /* wickets in consecutive balls for each bowler, which carry on into the bowler's next over. q: {place: how many}. Every third one makes a hat-trick */
 const streak=(q,bw,out)=>{q[bw]=out?(q[bw]||0)+1:0;return out&&q[bw]%3==0};
@@ -693,7 +697,7 @@ function liveMerge(S,T,me){if(!S||T.g>S.g&&me==1)return T;if(T.g!=S.g)return S;c
 const todOf=(o,tod)=>tod&&tod!='day'?typeof o=='string'?'dn':'night':'day';
 /* never trust what comes from another phone. Returns null if it makes no sense */
 function liveTidy(S){const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<b;try{const team=x=>int(x,OLD,OPPS.length);
- if(!S||!Number.isFinite(S.g)||!LIVE.overs.includes(S.o)||!int(S.d,1,DIFFS.length)||!int(S.gd,0,GROUNDS.length)||S.p.length!=2||!S.p.every(x=>team(x.tm))||S.p[0].tm==S.p[1].tm||isW(S.p[0].tm)!=isW(S.p[1].tm)||S.out.length!=2||!S.out.every((x,i)=>int(x,0,12)&&!squad(S.p[i].tm)[x].keep)||S.inn.length!=(isT(S)?4:2))return null;
+ if(!S||!Number.isFinite(S.g)||!LIVE.overs.includes(S.o)||!int(S.d,1,DIFFS.length)||!int(S.gd,0,GROUNDS.length)||S.p.length!=2||!S.p.every(x=>team(x.tm))||S.p[0].tm==S.p[1].tm||isW(S.p[0].tm)!=isW(S.p[1].tm)||S.out.length!=2||!S.out.every((x,i)=>(Array.isArray(x)?x.every(y=>int(y,0,13)):int(x,0,12))&&mayRest(S.p[i].tm,x))||S.inn.length!=(isT(S)?4:2))return null;
  const who=v=>v===0||v===1?v:null,text=(v,n)=>String(v??'').slice(0,n),most=limit(liveCore({...S,inn:[]},0),0);
  const inn=S.inn.map(q=>{let w=0;const l=[];for(const x of q.l.slice(0,most)){if(!/^[012346W]$/.test(x[0])||!int(x[1],0,11)||w>=10)throw 0;w+=x[0]=='W';l.push([x[0],x[1],...x.slice(2,5).map((v,i)=>text(v,[60,40,90][i]))])}return {go:q.go?1:0,end:['time','lost',...isT(S)?['dec']:[]].includes(q.end)?q.end:'',l}});
  return {g:S.g,o:S.o,wear:S.wear?1:0,d:S.d,gd:S.gd,tod:todOf(S.o,S.tod),p:S.p.map((x,i)=>({n:tidy(x.n)||'Player '+(i+1),tm:x.tm})),out:[...S.out],toss:S.toss?1:0,first:who(S.first),inn,quit:who(S.quit)}}catch(e){return null}}
@@ -1498,9 +1502,9 @@ const TOON={t:.55,head:1.32,hand:1.12,shoe:1.12,bat:1.08,girth:1.05};
 /* ---------- faces: every player gets his own, worked out from his name, so it never changes ---------- */
 const TONES=['#f0bf9a','#e2a77e','#c98d63','#a86f47','#80502f','#5d3822'],LOCKS=['#1c130e','#3b2416','#6b4021','#a9702f','#d9b25a','#b5481f','#8d8a86'],
  /* the Combs look the way their names say */
- STYLE={Mullet:['mullet'],Cowlick:['curly'],Ringlet:['curly'],Perm:['curly'],Fringe:['long'],Dandruff:['short'],Sideburns:['short','chops'],Clippers:['bald','beard'],Pompadour:['quiff'],Quiff:['quiff'],Hawkins:['mullet'],Curlington:['curly']},
+ STYLE={Mullet:['mullet'],Cowlick:['curly'],Ringlet:['curly'],Perm:['curly'],Fringe:['long'],Dandruff:['short'],Sideburns:['short','chops'],Clippers:['bald','beard'],Pompadour:['quiff'],Quiff:['quiff'],Hawkins:['mullet'],Curlington:['curly'],Toupee:['quiff']},
  /* and so do the women's */
- WSTYLE={Mullet:'mullet',Cowlick:'curly',Ringlet:'curly',Perm:'curly',Curlington:'curly',Fringe:'long',Dandruff:'long',Sideburns:'short',Clippers:'short',Pompadour:'quiff',Quiff:'quiff',Hawkins:'mullet'},
+ WSTYLE={Mullet:'mullet',Cowlick:'curly',Ringlet:'curly',Perm:'curly',Curlington:'curly',Fringe:'long',Dandruff:'long',Sideburns:'short',Clippers:'short',Pompadour:'quiff',Quiff:'quiff',Hawkins:'mullet',Toupee:'quiff'},
  FACES={},face=x=>{if(!x)return null;const id=x.n+' '+x.s+(x.fem?'*':'');if(FACES[id])return FACES[id];let h=2166136261;for(const c of id)h=Math.imul(h^c.charCodeAt(0),16777619);const rand=()=>{h=Math.imul(h^h>>>15,2246822519);h=Math.imul(h^h>>>13,3266489917);h^=h>>>16;return (h>>>0)/4294967296},one=a=>a[rand()*a.length|0];rand();
   if(x.fem){const tone=rand()*TONES.length|0;return FACES[id]={skin:TONES[tone],hair:LOCKS[tone>2?rand()<.85?0:1:rand()*6|0],cut:WSTYLE[x.s]||one(['tail','tail','tail','plait','plait','bun','long','curly','short']),wide:.9+rand()*.12,tall:.93+rand()*.09,nose:.45+rand()*.6}}
   const tone=rand()*TONES.length|0,st=STYLE[x.s]||[];return FACES[id]={skin:TONES[tone],hair:LOCKS[tone>2?rand()<.85?0:1:rand()*LOCKS.length|0],cut:st[0]||one(['short','short','short','long','curly','bald','quiff','mullet']),beard:st[1]||one(['','','','','beard','beard','tash','tash','chops']),wide:.93+rand()*.2,tall:.95+rand()*.13,nose:.6+rand()*1.3}},
@@ -2387,8 +2391,8 @@ const say=f=>{const w=f+tim();return f&&w.length>44?f.trim():w};
 function end(){if(!isOver())return false;finish();return true}
 /* career numbers for your eleven, kept by format, in save.careers for each team and in save.stats for the players from before there were teams. Nets and challenges don't count. They are added when an innings ends.
  bat: [innings, not outs, runs, balls, highest, highest was not out, fifties, hundreds, fours, sixes]. bowl: [innings, balls, runs, wickets, best wickets, best runs] */
-/* the number a player is filed under: his place in the squad of 12 */
-const sid=k=>M.tm!=null&&+k>=M.out[0]?+k+1:+k;
+/* the number a player is filed under: his place in the squad of 13 */
+const sid=k=>M.tm!=null?squad(M.tm).indexOf(eleven(M.tm,M.out[0])[k]):+k;
 const book=f=>{let s;if(M.tm==null)s=save.stats=save.stats||{};else{const c=save.careers=save.careers||{};s=c[M.tm]=c[M.tm]||{}}const q=s[f]=s[f]||{};q.bat=q.bat||{};q.bowl=q.bowl||{};return q};
 function addBat(q,k,[r,b,x4=0,x6=0],no){const a=q[k]=q[k]||[0,0,0,0,0,0,0,0,0,0];a[0]++;a[1]+=no;a[2]+=r;a[3]+=b;if(r>a[4]||r==a[4]&&no){a[4]=r;a[5]=no}a[6]+=r>=50&&r<100;a[7]+=r>=100;a[8]+=x4;a[9]+=x6}
 function addBowl(q,k,b,r,w){const a=q[k]=q[k]||[0,0,0,0,0,0],one=!a[0];a[0]++;a[1]+=b;a[2]+=r;a[3]+=w;if(one||w>a[4]||w==a[4]&&r<a[5]){a[4]=w;a[5]=r}}
@@ -2898,8 +2902,8 @@ $('jc').onkeydown=e=>{if(e.key=='Enter')$('joinb').onclick()};$('frb').onclick=(
 /* an invite link that somebody shared */
 function invited(){const m=/^#join=([a-z0-9]{4})$/i.exec(location.hash);if(!m)return false;history.replaceState(null,'',location.pathname+location.search);if(MP)return true;if(!paused)$('pause').onclick();settle();showFriends('You have been invited to game '+codeOf(m[1])+'. Check your name, then tap Join.');$('jc').value=codeOf(m[1]);return true}
 function newMatch(f){if(TIMES[f])save.mf=f;if(!TIMES[save.mf])save.mf='t20';pickTeams('Play a match',(tm,opp)=>startMatch(save.mf,tm,opp,{gd:save.gd<0?anyGround():save.gd,tod:timeOf(save.mf)}),null,1)}
-function startMatch(f,tm,opp,more){shelve();if(more&&more.gd!=null)save.gl=more.gd;save.hold=save.mp=null;G=null;ph='idle';shot=res=null;M={f,d:save.diff,tm,opp,...(f=='test'?{len:save.len=='full'?'full':'quick',wear:save.wear!==false}:{}),...more,out:[twelfth(tm),twelfth(opp)],won:Math.random()<.5,pick:Math.random()<.5?'bat':'bowl',first:null,inn:[],ph:'toss'};keep();flow()}
-function flow(){if(M.live)return MP?liveFlow():rejoin();if(M.ch&&M.ph!='bat')return flowCh();const again=M.inn.some(x=>x.b)?[['Scorecard',()=>scorePage(flow),1]]:[],full=(...q)=>{panel(...q);scoreTabs(M)};const o=OPPS[M.opp],f=FMT[M.f],name=called(M),cap=x=>x[0].toUpperCase()+x.slice(1),where=atGround(M.gd),off=M.tm==null?'':` ${squad(M.tm)[M.out[0]].n} ${squad(M.tm)[M.out[0]].s} is 12th ${isW(M.tm)?'player':'man'} for ${OPPS[M.tm]}.`,toss=who=>()=>{M.first=who;nextInn()};
+function startMatch(f,tm,opp,more){shelve();if(more&&more.gd!=null)save.gl=more.gd;save.hold=save.mp=null;G=null;ph='idle';shot=res=null;M={f,d:save.diff,tm,opp,...(f=='test'?{len:save.len=='full'?'full':'quick',wear:save.wear!==false}:{}),...more,out:[resting(tm),resting(opp)],won:Math.random()<.5,pick:Math.random()<.5?'bat':'bowl',first:null,inn:[],ph:'toss'};keep();flow()}
+function flow(){if(M.live)return MP?liveFlow():rejoin();if(M.ch&&M.ph!='bat')return flowCh();const again=M.inn.some(x=>x.b)?[['Scorecard',()=>scorePage(flow),1]]:[],full=(...q)=>{panel(...q);scoreTabs(M)};const o=OPPS[M.opp],f=FMT[M.f],name=called(M),cap=x=>x[0].toUpperCase()+x.slice(1),where=atGround(M.gd),off=M.tm==null?'':` ${outs(M.out[0]).map(i=>squad(M.tm)[i]).map(x=>x.n+' '+x.s).join(' and ')} miss out for ${OPPS[M.tm]}.`,toss=who=>()=>{M.first=who;nextInn()};
  if(M.ph=='toss')return M.won?panel('You won the toss',`${cap(name)} against ${o}${where}. What will you do?`+off,[['Bat first',toss('you')],['Bowl first',toss('ai')]]):panel(o+' won the toss',`They chose to ${M.pick} first in ${M.ser?'the':'this'} ${name}${where}.`+off,[['Continue',toss(M.pick=='bat'?'ai':'you')]]);
  if(M.ph=='bat'){G=M.inn[M.inn.length-1];if(!end())go();return}
  const i=M.inn.length,back=['Main menu',()=>menu(),1];
@@ -2933,7 +2937,7 @@ for(const x of ['fullscreenchange','webkitfullscreenchange'])document.addEventLi
 $('full').onclick=()=>{save.full=!isFull();keep();if(save.full)goFull(true);else{$('fnote').hidden=true;(document.exitFullscreen||document.webkitExitFullscreen).call(document)}};
 function go(){wake();if(save.full)goFull();paused=false;$('menu').hidden=true;bits=[];/* paused after a ball: carry on from its result */if(!(stay&&stay==G&&(ph=='over'||ph=='mile')))next();stay=null;hud();keep()}
 $('play').onclick=()=>{wake();if(save.full)goFull();newMatch()};$('cups').onclick=()=>{wake();cupsPage()};
-$('nets').onclick=()=>{const tm=save.team,opp=rival(tm);wake();G={nets:1,tm,opp,out:[twelfth(tm),twelfth(opp)],r:0,w:0,b:0};go()};
+$('nets').onclick=()=>{const tm=save.team,opp=rival(tm);wake();G={nets:1,tm,opp,out:[resting(tm),resting(opp)],r:0,w:0,b:0};go()};
 $('resume').onclick=()=>G?go():flow();$('cont').onclick=()=>M.ph=='done'?leave():sure($('cont'),'Tap again to drop your '+(M.live?'live match':'challenge'),leave);
 $('board').onclick=proceed;
 $('sheet').onclick=e=>{e.stopPropagation();if(ph=='card'&&!paused&&t>.4)scorePage(()=>{$('menu').hidden=true;$('board').hidden=false;paused=false})};
