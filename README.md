@@ -57,7 +57,11 @@ Easy shows the timing bar from the nets (`meter`), with the last ten swings of t
 
 ## Menu
 
-How to play shows when the game opens until **Don't show this again** is ticked (`save.noHow`). Sound, crowd, effects and full screen are on the Settings screen.
+The main menu (`menu`) has one button for each kind of game: a match, a series or tournament (`cupsPage`), a friend (`friendsPage`, online or offline) and the nets. **Carry on** comes first when there is something to go back to. Stopping an innings opens a short menu of its own (`pauseMenu`), with only what is useful in the middle of a match. Leaving the nets for the main menu ends them.
+
+Setting up a match (`pickTeams`) is one screen for every format. Each choice is one line showing what was picked last time (`foldRow`), and a tap opens it. The format of a single match is kept in `save.mf` and the level in `save.diff`. The ground can be **Surprise me** (`save.gd` of -1), which never picks the last ground twice in a row (`anyGround`). The host of a live match gets the same lines in `showRoom`.
+
+How to play shows when the game opens until **Don't show this again** is ticked (`save.noHow`). The level, sound, crowd, effects, full screen and How to play are on the Settings screen.
 
 A voice says "over" when the scorecard comes up after an over (`sayOver`), as if over a radio, with a burst of static after it. There are three voices, two men and a woman. Two are picked at random for each match, one for each umpire, and they take alternate overs (`overVoice`, `M.ov`). They are short MP3s kept inside index.html in `OVER`, with their level. A small click plays for each bar as the other team's innings is played back (`click`, level in `CLICK`). Both follow the Sound setting.
 
@@ -75,7 +79,7 @@ Nets have their own venue (`netScene`) with only the batter and the bowler. The 
 
 ## Grounds
 
-There are seven, listed in `GROUNDS`. You pick one before each match, and it is kept in `M.gd`. Each rope is an oval, `a` metres out to the sides and `b` up and down the pitch around a point `c` metres from the batter. `rim` says how far out a point is, and `toRope` how far the rope is from the bat in any direction.
+There are nine, listed in `GROUNDS`. You pick one before each match, and it is kept in `M.gd`. Each rope is an oval, `a` metres out to the sides and `b` up and down the pitch around a point `c` metres from the batter. `rim` says how far out a point is, and `toRope` how far the rope is from the bat in any direction.
 
 - **Himalaya Park**: a 70 metre circle below snowy mountains, inspired by the ground at Dharamshala in India. It took the place of the original City Ground, with the same rope and the same place in the list.
 - **The Colosseum**: the biggest, with three decks of stands all the way round.
@@ -84,12 +88,14 @@ There are seven, listed in `GROUNDS`. You pick one before each match, and it is 
 - **Regent's**: about the size and shape of Lord's in London and loosely based on it, with an old brick pavilion at one end, a white media centre on legs at the other, and a slope.
 - **Table Bay**: about the size of Newlands in Cape Town and loosely based on it. A flat-topped mountain with cloud spilling over it (`tableMountain`) stands above a grass bank with oaks and a white gabled clubhouse. At the other end are a tall stand, a train, painted houses and an old brewery. Its short boundaries make it a good ground for sixes.
 - **Shalimar**: a nearly round ground loosely based on Lahore's stadium, with seats below a red-brick arcade and white domes and minarets behind. At the other end is a brick pavilion with a great arch.
+- **Kolachi**: loosely based on the National Stadium in Karachi, and named after the city's old name. Green terraces between stands with white peaked canopies, below a flyover with painted trucks and the towers of the city. At the other end is a glass pavilion. It has the shortest boundaries to the sides.
+- **The Ramparts**: loosely based on the ground at Galle in Sri Lanka. A grass bank and a road with tuk-tuks below the walls and clock tower of an old sea fort, with the sea on both sides. At the other end are a white pavilion with tiled roofs, the town, and a white pagoda on a hill. It has the shortest straight boundary.
 
 A metre or two on the rope changes the number of sixes a lot, because the best normal hit carries 78 metres. `four` and `six` change how often the computer hits them, so its totals suit the ground. The fields are written for Himalaya Park, and `fitField` moves the outfielders with the rope. `LOOKS` draws each ground from the pitch and `stadium` draws it from above.
 
-Play changes ends after every over, as in real cricket (`END`), so every second over is seen from the other end. Everything about a ball is measured from the batter, so the rope and the fields are the same from both ends, and only the surroundings change: `scene` draws the other end of the ground (`back` in `LOOKS`), and `fieldView` turns everything outside the rope half way round. The giant screen (`screen`) slides to a new picture before each ball: the game's own sign, then adverts for made-up businesses, listed in `ADS`. The other ends have a painted pavilion with tiers of curved roofs at Himalaya Park (`lodge`), a giant screen at the Colosseum, white sail roofs at Cathedral Oval, the old stand at Windy Basin a media centre at Regent's, a tall stand and a brewery at Table Bay, and a brick pavilion at Shalimar. Each innings starts from the first end, and nets have only one.
+Play changes ends after every over, as in real cricket (`END`), so every second over is seen from the other end. Everything about a ball is measured from the batter, so the rope and the fields are the same from both ends, and only the surroundings change: `scene` draws the other end of the ground (`back` in `LOOKS`), and `fieldView` turns everything outside the rope half way round. The giant screen (`screen`) slides to a new picture before each ball: the game's own sign, then adverts for made-up businesses, listed in `ADS`. The other ends have a painted pavilion with tiers of curved roofs at Himalaya Park (`lodge`), a giant screen at the Colosseum, white sail roofs at Cathedral Oval, the old stand at Windy Basin a media centre at Regent's, a tall stand and a brewery at Table Bay, a brick pavilion at Shalimar, a glass pavilion at Kolachi and a white one at The Ramparts. Each innings starts from the first end, and nets have only one.
 
-In a tournament each round has its own ground and time of day. The final is always at the Colosseum at night, and the other four rounds are at four of the other six grounds, picked at random when the tournament starts (`cupTour`, kept in `cup.at`). Tournaments begun before that carry on at the grounds in `CUP_AT`. Challenges are always at Himalaya Park in daylight, and it must keep its size and stay first in the list, so that challenge links already sent play the same. Matches from before there was a choice are there too.
+In a tournament each round has its own ground and time of day. The final is always at the Colosseum at night, and the other four rounds are at four of the other eight grounds, picked at random when the tournament starts (`cupTour`, kept in `cup.at`). Tournaments begun before that carry on at the grounds in `CUP_AT`. Challenges are always at Himalaya Park in daylight, and it must keep its size and stay first in the list, so that challenge links already sent play the same. Matches from before there was a choice are there too.
 
 ### The slope at Regent's
 
@@ -132,7 +138,7 @@ Two people play each other, each on their own phone. One hosts and gets a four-c
 
 Watching is separate from the match itself, so it can't change a score. While the other player is watching (`see` in their ping), the batter's phone also sends each ball as it was played: `showSet`, `showBall` and `showOver`, about 2 KB a ball. `viewTidy` checks them, and `viewNext` and `viewStep` play them through the normal `step` and `draw` in a `G` with `view` set, a few seconds behind. A ball that goes missing is skipped, and the score is put right from `MP.S` at the next one. A phone with an older version doesn't send `can` in its ping, so the button isn't offered.
 
-A live Test follows the same rules as one against the computer (`liveCore` puts it in the shape `result`, `target` and `limit` use). There are up to four innings, with declarations, sessions, a wearing pitch and a draw if time runs out. A batter who walks away in the last innings loses, so nobody can escape with a draw that way. **Save for later** puts a Test aside on both phones (`save.later`, up to four, for 30 days), and it carries on when both open it again from **Play a friend live**. Until then the batter can play on alone and the 2 minute clock doesn't run.
+A live Test follows the same rules as one against the computer (`liveCore` puts it in the shape `result`, `target` and `limit` use). There are up to four innings, with declarations, sessions, a wearing pitch and a draw if time runs out. A batter who walks away in the last innings loses, so nobody can escape with a draw that way. **Save for later** puts a Test aside on both phones (`save.later`, up to four, for 30 days), and it carries on when both open it again from **Play a friend online**. Until then the batter can play on alone and the 2 minute clock doesn't run.
 
 A batter who doesn't touch the screen for 2 minutes (`LIVE.away`) has the innings closed where it is, after a warning for the last minute. The other player still gets to bat, or wins if it was the chase. If the phones lose each other, the batter can carry on and it catches up later. After 2 minutes without contact the other player can go on without them, or keep waiting. A phone that drops out keeps trying, and a closed page can rejoin with **Resume live match**, for 2 hours in a short match and 30 days in a Test (`LIVE.keep`). Leaving a match gives it to the other player.
 
@@ -142,9 +148,9 @@ A normal match in progress is put aside (`save.hold`) and comes back afterwards.
 
 ## Offline matches
 
-**Play a friend offline** (`showOffline`) is a match of 5, 10 or 20 overs played in turns, so the two never need to be playing at once. One player sets it up, and picks both teams. After the toss, whoever bats first plays their innings and sends a link through the phone's share sheet. The friend opens it, sees the score and scorecard, bats, and sends a link back. If the friend wins the toss, the first link asks them to choose. There is no server and the game sends no alerts of its own: the message carrying the link is the notification.
+**Play a friend**, then **Play a friend offline** (`showOffline`), is a match of 5, 10 or 20 overs played in turns, so the two never need to be playing at once. One player sets it up, and picks both teams. After the toss, whoever bats first plays their innings and sends a link through the phone's share sheet. The friend opens it, sees the score and scorecard, bats, and sends a link back. If the friend wins the toss, the first link asks them to choose. There is no server and the game sends no alerts of its own: the message carrying the link is the notification.
 
-The link (`#turn=`) holds the whole match, so it opens on any phone (`packMail`, `unpackMail`). A finished T20 is about 600 characters. Raise `MAIL.v` if the way it is packed changes. Adding a team or a ground at the end of its list is fine, but changing the order of teams, players or grounds breaks links already sent. Everything in a link goes through `liveTidy`, and only whole innings are accepted.
+The link (`#turn=`) holds the whole match, so it opens on any phone (`packMail`, `unpackMail`). A finished T20 is about 700 characters. Raise `MAIL.v` if the way it is packed changes. Adding a team or a ground at the end of its list is fine, but changing the order of teams, players or grounds breaks links already sent. Everything in a link goes through `liveTidy`, and only whole innings are accepted.
 
 It uses `MP` and the live match's `S`, with `mail` set and no connection. `mailFlow` draws every screen. Matches are kept in `save.mail`, up to 12, for 60 days after they were last touched, and an innings can be left part way through. An innings already on the phone is never replaced (`mailMerge`), so opening a link again doesn't give a second go. Nothing stops someone opening it in another browser. These matches don't count in player stats.
 
@@ -172,7 +178,7 @@ The bowler has no cap on (`bare`). The keeper wears gloves and pads (`keep`). Wh
 
 ## Teams
 
-There are eight teams, listed at the top of `TEAMS` with their colours and squads of 12. You pick your team and the opposition before each match or challenge. One player from each side, never the keeper, sits out at random. In coloured kit, the fielding side changes shirts if the two teams look alike.
+There are eight teams, listed at the top of `TEAMS` with their colours and squads of 13. You pick your team and the opposition before each match or challenge. Two players from each side sit out at random (`resting`), never the keeper or two batters, and always leaving five who can bowl. The 13th player in each squad is a batter who was added later. He is last in the list, so that player stats keep their places, and the number after his name says how many of the squad bat before him. Matches and challenge links from before then leave him out. In coloured kit, the fielding side changes shirts if the two teams look alike.
 
 The first six names in `OPPS` are from before there were teams. They stay so that old matches and challenge links still work, so add new teams at the end of `TEAMS`.
 
@@ -244,7 +250,16 @@ In matches between two computer teams, sides given a 60% chance won about 60% of
 
 Five days of three sessions, with 10 overs a session (Quick) or 30 (Full). The numbers are in `TEST`. `clock` works out the day and session, and `breakAt` finds lunch, tea and stumps. A part over at the end of an innings counts as a whole one, so breaks always fall between overs. Batters lose a fifth of their eye in over a break. If time runs out the match is drawn, and a computer team that can't reach its target in time blocks for the draw.
 
-With the wearing pitch on, spin turns further from day 3 and the odd ball keeps low or jumps (`roughen`). The ground is redrawn with more cracks and dust (`wearPitch`). It makes the computer's batters easier to get out too.
+With the wearing pitch on, spin turns further from day 3 and the odd ball keeps low or jumps (`roughen`). The clay also gets paler and dustier. It makes the computer's batters easier to get out too.
+
+### How the pitch looks
+
+Cracks and bowlers' footmarks are only drawn, and change nothing about the play. `pitchLook` works both out after each over from how far the match has gone, with the numbers in `LOOK`, and `paintWear` draws them over the grass (`wearAbove` from above).
+
+- **Cracks** (`CRACKS`) come only in Tests with the wearing pitch on. There are none for two days, a few on day 3 and the most on day 5.
+- **Footmarks** (`TREAD`, `BARE`, `CRUMBS`) come in every match, at both ends: on the grass of the run up, on the creases and where the bowler follows through. They are faint by the end of a T20, a little clearer by the end of a 50 over match, noticeable from day 2 of a Test and strongest at the end.
+
+They belong to the ground, so they turn round with it when play changes ends. Nets and old challenges have neither. To try it out, open the game with `#day1` to `#day5` on the end of the address, and Tests look as they do at the end of that day.
 
 ## Player stats
 
