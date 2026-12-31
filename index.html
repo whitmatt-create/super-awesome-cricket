@@ -288,6 +288,16 @@ const HOT={need:2,gift:.05,blaze:.01,balls:6,carry:4,extra:12,pace:1.2};
 const across=(ang,b)=>{const sd=b.side||1;return Math.abs(ang)>BEHIND?0:clamp((b.x1*sd-.15)/.3)*clamp((-ang*sd-.3)/.5)*(len(b)=='short'?.4:1)};
 /* when it goes wrong. late: how much bad timing adds to the chance, all of it by window seconds. miss: how often he misses altogether. The rest are leading edges, which go up in the air on the off side */
 const CROSS={late:1,window:.1,miss:.3};
+/* nicks behind. bad: added to the chance of one as the timing gets really poor (q below from), rising smoothly to all of it when he almost misses.
+ What happens to a nick: short is how often it bounces before it gets to the keeper, wide how often it runs away past him, and the rest carry to him for the catch. drop: the same two for a block, played with softer hands.
+ off: how often a wide one goes on the off side, by angles (from straight behind) on that side and fine on the leg side. pace: metres a second off a fast ball, less off a slow one.
+ Old challenges leave it out: every nick carries, and near is the flat chance they have when he almost misses */
+const NICKS={bad:.2,from:.35,short:.2,wide:.35,drop:{short:.35,wide:.2},off:.75,by:[.3,.8],fine:[.28,.6],pace:[14,29],near:.4};
+/* the chance of a nick at timing q, 1 for perfect */
+const edgeOdds=(q,st)=>.008+CHIP*(1-clamp(q))**1.5+(st.nicks?NICKS.bad*clamp(1-q/NICKS.from)**2:0);
+function nicked(b,st,field,block){const o={edge:1,out:'Caught behind'};if(!st.nicks||!field.length)return o; /* the nets have no keeper */
+ const {short,wide}=block?NICKS.drop:NICKS,u=Math.random();if(u<short)return {edge:1,q:.3,k:{short:1,dive:false,x:rnd(.3,.7),h:rnd(.2,.35)}};if(u>=short+wide)return o;
+ const sd=b.side||1,off=Math.random()<NICKS.off;return travel({ang:(off?1:-1)*sd*(Math.PI-rnd(...(off?NICKS.by:NICKS.fine))),pow:0,err:0,q:.3,nick:rnd(...NICKS.pace)*clamp(.9/b.T,.7,1.1)},b,st,field)}
 /* err: seconds, negative = early. returns the whole outcome of the ball.
  st.sure: seconds either side that count as perfect timing. A shot inside it can't be caught behind, unless it is the wrong shot for the length or hit against the line. Old challenges leave it out */
 function strike(ang,pow,err,b,st,field){
@@ -299,15 +309,19 @@ function strike(ang,pow,err,b,st,field){
  if(cross){if(Math.random()<CROSS.miss)return {miss:1,cross:1};sky=true;ang=rnd(.1,1.5)*sd;err=0;sure=false}
  else if(Math.abs(ang)<2.6){if(b.x1*sd>.25&&ang*sd<-.3||b.x1*sd<-.12&&ang*sd>.3){q-=wide;sure=false}}
  q=Math.min(1,q+(fit>.5?(fit-.5)*.2:(fit-.5)*.5));
- if(q<.12){ if(Math.random()<.4)return {edge:1,out:'Caught behind'}; ang=pick([-1,1])*rnd(2.3,2.9);pow=.2;q=.25 }
- if(!sure&&Math.random()<.008+CHIP*(1-q)**1.5)return {edge:1,out:'Caught behind'}; /* any mistimed shot can find the edge */
- ang+=err*4+rnd(-.08,.08);const hot=st.hot?HOT.carry:0;if(sky)ang+=rnd(-.8,.8);
+ if(q<.12){ if(Math.random()<(st.nicks?edgeOdds(q,st):NICKS.near))return nicked(b,st,field); ang=pick([-1,1])*rnd(2.3,2.9);pow=.2;q=.25 }
+ if(!sure&&Math.random()<edgeOdds(q,st))return nicked(b,st,field); /* any mistimed shot can find the edge */
+ return travel({ang:ang+(err*4+rnd(-.08,.08)),pow,err,q,sky,cross},b,st,field)}
+/* where a ball that has been hit goes, and who fields it. nick: its speed along the ground, if it came off the edge */
+function travel({ang,pow,err,q,sky=false,cross=false,nick=0},b,st,field){
+ const hot=st.hot?HOT.carry:0;if(sky)ang+=rnd(-.8,.8);
  /* how far it carries in the air. Even a little early or late costs up to 10 m, so a six needs power and close to perfect timing */
  const carry=sky?rnd(4,19):20+58*q*(.62+.38*pow)-10*Math.min(1,Math.abs(err)/(.06*st.ease*(st.fine||1)))+hot,loft=sky||pow>.55, sx=Math.sin(ang), sz=Math.cos(ang), path=[]; let d=0,v,land=0,i=0,dt=.04;
  if(loft){const c=carry,ft=sky?rnd(2.2,2.8):1.1+c/42,up=sky?ft*ft*7:c*1.1;for(let t=0;t<ft;t+=dt){const u=t/ft;path.push([sx*c*u,sz*c*u,1+up*u*(1-u)])}d=c;land=path.length;v=sky?3:6+14*q}
- else v=(10+21*q)*(hot?HOT.pace:1);
+ else v=nick||(10+21*q)*(hot?HOT.pace:1);
  const hill=downhill()*SLOPE.pull;if(hill){let x=sx*d,z=sz*d,vx=sx*v,vz=sz*v;while(v>.5&&Math.hypot(x,z)<Math.max(GR.a,GR.b)+18){path.push([x,z,loft?Math.max(0,1.2*Math.exp(-(path.length-land)*dt*3)):.1]);x+=vx*dt;z+=vz*dt;vx+=(hill-5*vx/v)*dt;vz-=5*vz/v*dt;v=Math.hypot(vx,vz)}}
  else while(v>.5&&d<Math.max(GR.a,GR.b)+18){path.push([sx*d,sz*d,loft?Math.max(0,1.2*Math.exp(-(path.length-land)*dt*3)):.1]);d+=v*dt;v-=5*dt}
+ if(nick)path.forEach((p,i)=>p[2]=i<9?.1+.6*(1-(i/9)**2):.1+.25*Math.abs(Math.sin((i-9)*.3))*Math.exp(-(i-9)*.12)); /* off the edge, down onto the grass and away */
  let end=path.length-1,rope=0;
  for(i=0;i<path.length;i++)if(rim(path[i][0],path[i][1],LINE)>=1){end=i;rope=loft&&i<=land?6:4;break} /* path[land] is where it first comes down */
  const all=[...field,[0,-13],bowlerAt(b)],dives=[]; let who=-1,at=end,dropped=0,dive=0,past=0;
@@ -327,8 +341,8 @@ function strike(ang,pow,err,b,st,field){
    dropped=1}
   else if(c.gap&&Math.random()>DIVE.stop(c.gap)){past=1;c.miss=1;continue}
   who=c.f;at=c.i;dive=c.gap?1:0;break}
- if(who<0&&rope){const o={q,cross,loft,path,end,who,all,dives,past,runs:rope,tf:end*dt,short:rope==4&&loft&&rim(path[land][0],path[land][1],LINE-4)>1};return rope==6?sail(o,carry-hot,hot?HOT.extra:0):o}
- return gather({q,sky,cross,loft,path,end:at,who,all,dropped,dives,dive,past});
+ if(who<0&&rope){const o={q,cross,...(nick?{nick:1}:{}),loft,path,end,who,all,dives,past,runs:rope,tf:end*dt,short:rope==4&&loft&&rim(path[land][0],path[land][1],LINE-4)>1};return rope==6?sail(o,carry-hot,hot?HOT.extra:0):o}
+ return gather({q,sky,cross,...(nick?{nick:1}:{}),loft,path,end:at,who,all,dropped,dives,dive,past});
 }
 /* diving: reach is how far beyond his running range a fielder can stretch, in metres. The longer the dive, the less likely he holds or stops it (a catch on his feet is .85, a stop on his feet is certain). down: seconds on the ground afterwards */
 /* the bowler is still following through when the ball is hit. ready: seconds until he is balanced enough to move or dive. Until then he can only stick out a hand (reach, in metres), and stop and catch are how often it works */
@@ -408,7 +422,7 @@ const playEnd=r=>r.tt==null?r.tf:r.tt;
 function blockBall(err,b,st,field){
  const late=.16*st.ease,early=.42*st.ease,bad=err>0?err/late:-err/early;
  if(bad>=1)return {miss:1};
- if(Math.abs(err)>=(st.sure||0)&&Math.random()<.01+.07*bad*bad+(b.k=='short'||b.k=='yorker'?.015:0))return {edge:1,out:'Caught behind'};
+ if(Math.abs(err)>=(st.sure||0)&&Math.random()<.01+.07*bad*bad+(b.k=='short'||b.k=='yorker'?.015:0))return nicked(b,st,field,1);
  const run=Math.random()<.08,ang=rnd(-1,1),D=run?rnd(13,17):rnd(3,8),n=run?34:22,path=[];
  for(let i=0;i<=n;i++){const d=D*(1-(1-i/n)**2);path.push([Math.sin(ang)*d,Math.cos(ang)*d,.1])}
  return gather({q:.4,block:1,loft:false,path,end:n,who:-1,all:[...field,[0,-13],bowlerAt(b)],runs:run?1:0});
@@ -714,14 +728,14 @@ function settleIn(runs){const k=G.at[0],o=shot&&shot.r,was=eye();let v=was+EYE.b
  G.eye=G.eye||{};G.eye[k]=clamp(v);G.run=[k,run];if(was<1&&v>=1)G.saw=k}
 /* the skill of the batter on strike */
 const skill=()=>SKILL[G&&G.at&&(ours()[G.at[0]%11]||{}).role||'all'];
-const stg=()=>{const k=(1+EYE.ease*eye())*(shot&&shot.block?1:raw(eye()));const own=!M||G&&G.nets,/* nets play like a T20 on the level last chosen */d=DIFFS[own?save.diff:M.d];return {...d,ease:(inCh()&&d.was||d).ease*FMT[own?'t20':M.f].ease*k*skill().ease*(ph=='fly'&&b&&b.tough||1),hot:hot(),keep:1,...(inCh()?{plan:0,cross:0,safe:0,keep:0,speed:1,fine:(d.was||d).fine}:{})}};
+const stg=()=>{const k=(1+EYE.ease*eye())*(shot&&shot.block?1:raw(eye()));const own=!M||G&&G.nets,/* nets play like a T20 on the level last chosen */d=DIFFS[own?save.diff:M.d];return {...d,ease:(inCh()&&d.was||d).ease*FMT[own?'t20':M.f].ease*k*skill().ease*(ph=='fly'&&b&&b.tough||1),hot:hot(),keep:1,nicks:1,...(inCh()?{nicks:0,plan:0,cross:0,safe:0,keep:0,speed:1,fine:(d.was||d).fine}:{})}};
 /* balls gone in a Test before and during this innings */
 const testUsed=()=>usedBy(M,M.inn.length-1)+(G?G.b:0),isTest=()=>!!(M&&M.f=='test'&&!(G&&G.nets));
 /* balls left on fire for batter k, 0 when he isn't */
 const hot=(k=G&&G.at?G.at[0]:-1)=>G&&G.hot&&G.hot[k]||0;
 function heat(runs){const k=G.at[0],H=G.hot=G.hot||{},F=G.row=G.row||{};
  if(H[k]){if(!--H[k])delete H[k];F[k]=0;return}
- F[k]=runs>=4?(F[k]||0)+1:0;let lit=F[k]>=HOT.need&&eye()>=1;
+ F[k]=runs>=4&&!(res&&res.nick)?(F[k]||0)+1:0;let lit=F[k]>=HOT.need&&eye()>=1;
  if(!lit&&F[k]&&F[k]%HOT.need==0){const u=fair(500+G.b,Math.random);if(u<HOT.gift){G.eye[k]=1;G.saw=k;lit=u<HOT.blaze}}
  if(lit){H[k]=HOT.balls;F[k]=0;G.lit=k}}
 let ac;const snd=(f,len,vol,noise)=>{if(!save.sound||!ac)return;const n=ac.currentTime,a=ac.createGain();a.gain.setValueAtTime(vol,n);a.gain.exponentialRampToValueAtTime(.001,n+len);a.connect(ac.destination);let s;
@@ -790,7 +804,7 @@ function loadOver(){if(asked3)return;asked3=1;OVER.mp3.forEach((m,i)=>{const d=U
 function overVoice(){const n=OVER.mp3.length,v=M.ov;if(!Array.isArray(v)||v[0]==v[1]||!OVER.mp3[v[0]]||!OVER.mp3[v[1]]){const a=Math.floor(Math.random()*n);M.ov=[a,(a+1+Math.floor(Math.random()*(n-1)))%n];keep()}return M.ov[Math.ceil(G.b/6)%2]}
 function sayOver(){if(!save.sound||!ac||ac.state!='running'||document.hidden||!M)return;const x=overCalls[overVoice()];if(!x)return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=x;g.gain.value=OVER.vol;s.connect(g);g.connect(ac.destination);s.start()}
 /* which sound a shot makes */
-const hitKind=(shot,res)=>res.edge?'nick':shot.block?'tap':res.fire?(res.loft?'shotgun':'pistol'):res.q<.7||res.sky?'dull':pick(['crack','rifle']);
+const hitKind=(shot,res)=>res.edge||res.nick?'nick':shot.block?'tap':res.fire?(res.loft?'shotgun':'pistol'):res.q<.7||res.sky?'dull':pick(['crack','rifle']);
 /* ---------- crowd: made by tools/make-crowd.py. The murmur loops, the rest play over it ---------- */
 const CROWD={murmur:2,claps:2,roar:2,lift:4,four:4,cheer:5},stands={};let asked2=0,hum=null,humTo=-1,shouts=[],lastCry={};
 function loadCrowd(){if(asked2||!save.crowd)return;asked2=1;for(const [k,n] of Object.entries(CROWD))for(let i=1;i<=n;i++)fetch('crowd/'+k+'-'+i+'.mp3').then(x=>{if(!x.ok)throw 0;return x.arrayBuffer()}).then(d=>new Promise((ok,no)=>ac.decodeAudioData(d,ok,no))).then(d=>(stands[k]=stands[k]||[]).push(d)).catch(()=>{asked2=0})}
@@ -1588,17 +1602,17 @@ function swingPose(){const idle=.02*Math.sin(performance.now()/260),gone=ph=='ov
  rushed(p);return rest?via(p,LOWER,STANCE,rest):p}
 /* he watches the ball: down the pitch, then onto the bat, then after it */
 function gaze(){if(!shot)return [1.22,.1];if(shot.r.duck)return [1.22,-.12];const a=shot.age-shot.ca,u=ease(clamp(a/.3)),k=ease(clamp(a/.12+1));return [1.22+(clamp(Math.PI/2-shot.ang*shot.side,-.3,2.7)-1.22)*u,.1+.3*k*(1-u)]}
-function batter(){const p=batPose(),n=Math.hypot(...p.bat);p.R=p.L.map((v,i)=>v+p.bat[i]/n*.13);const [l,d]=gaze();p.nod=d-.55*reel();man([0,0],p,as(batKit(),react&&ph=='over'?react.x:G&&G.at?mine(G.at[0]):null,ph=='edge'?edgeTime()>=FLY?2:4:batMood()),0,side,l,react&&ph=='over'?react.k:G&&G.at?G.at[0]:0);FIG.flush()}
+function batter(){const p=batPose(),n=Math.hypot(...p.bat);p.R=p.L.map((v,i)=>v+p.bat[i]/n*.13);const [l,d]=gaze();p.nod=d-.55*reel();man([0,0],p,as(batKit(),react&&ph=='over'?react.x:G&&G.at?mine(G.at[0]):null,ph=='edge'?edgeTime()>=FLY&&!res.k.short?2:4:batMood()),0,side,l,react&&ph=='over'?react.k:G&&G.at?G.at[0]:0);FIG.flush()}
 /* ---------- caught behind: the nick, then a slow-motion shot of the keeper from down the pitch ---------- */
 const KEEP_Z=-9,CUT=.24,SLOW=.5,NICK=.1,FLY=.62; /* where he waits, seconds before the cut, replay speed, where the replay picks up, seconds from bat to gloves */
 const edgeEnd=()=>CUT+(FLY-NICK)/SLOW;
 /* seconds since the ball touched the bat */
 const edgeTime=()=>ph=='over'?FLY+t:t<CUT?t:NICK+(t-CUT)*SLOW;
 /* poses for a catch on his right, mirrored for a left-hander. x and h: where the gloves meet the ball */
-function setEdge(r){const dive=Math.random()<.45;r.k={dive,x:dive?rnd(1.3,1.6):rnd(.2,.7),h:dive?rnd(.4,.8):rnd(.5,1.35)};if(dive&&r.k.x>=HOLD.wide&&!inCh()&&Math.random()<(stg().hold?.keep??HOLD.keep)){r.dropped=1;delete r.out}}
+function setEdge(r){if(r.k)return;const dive=Math.random()<.45;r.k={dive,x:dive?rnd(1.3,1.6):rnd(.2,.7),h:dive?rnd(.4,.8):rnd(.5,1.35)};if(dive&&r.k.x>=HOLD.wide&&!inCh()&&Math.random()<(stg().hold?.keep??HOLD.keep)){r.dropped=1;delete r.out}}
 /* a dropped nick: the ball pops out of his gloves and rolls away. a: seconds since it reached them */
 function spilt(a){const k=res.k,T=.12+Math.sqrt(.0144+k.h/4.9),w=a-T,s=1-Math.exp(-Math.max(0,w)*2.2);return {x:(k.x+.35*Math.min(a,T)+.3*s)*side,y:w<0?Math.max(.05,k.h+1.18*a-4.9*a*a):.05+.16*Math.abs(Math.sin(w*9))*Math.exp(-5*w),z:KEEP_Z+.45+.9*Math.min(a,T)+.55*s}}
-function edgeBall(v){const k=res.k,u=clamp(v/FLY),c=shot.c;return {x:c[0]*side+(k.x*side-c[0]*side)*u,y:c[1]+(k.h-c[1])*u+.9*u*(1-u),z:HIT+(KEEP_Z+.45-HIT)*u}}
+function edgeBall(v){const k=res.k,u=clamp(v/FLY),c=shot.c,B=.74;return {x:c[0]*side+(k.x*side-c[0]*side)*u,y:k.short?u<B?c[1]+(.05-c[1])*u/B+.5*u/B*(1-u/B):.05+(k.h-.05)*(u-B)/(1-B)+.3*(u-B)*(1-u):c[1]+(k.h-c[1])*u+.9*u*(1-u),z:HIT+(KEEP_Z+.45-HIT)*u}}
 const YK=Math.PI/2,CROUCH={hip:[0,.5,0],chest:[0,.92,.2],head:[0,1.19,.3],yaw:YK,roll:0,F:[-.27,0,.04],B:[.27,0,.04],L:[-.09,.42,.5],R:[.09,.42,.5]},
  JOY=[{hip:[0,.93,0],chest:[0,1.4,.02],head:[0,1.7,.06],yaw:YK,roll:0,F:[-.17,0,.05],B:[.17,0,0],L:[-.36,1.86,.12],R:[.3,2.0,.12]},{hip:[0,1.14,0],chest:[0,1.62,.02],head:[0,1.92,.05],yaw:YK,roll:0,F:[-.2,.2,-.1],B:[.16,.3,-.2],L:[-.42,2.08,.1],R:[.3,2.26,.1]}];
 function keepPose(v){const {dive,x,h}=res.k,sh=(p,d)=>{const o={...p};for(const k of ['hip','chest','head','F','B','L','R'])o[k]=[p[k][0]+d,p[k][1],p[k][2]];return o};
@@ -1610,7 +1624,7 @@ function keepPose(v){const {dive,x,h}=res.k,sh=(p,d)=>{const o={...p};for(const 
  if(v<at){const q=sh(CROUCH,0);q.hip=[0,.5+.05*clamp(v/at),0];return q}
  if(v<FLY){const u=clamp((v-at)/(FLY-at-.02)),q=mixPose(CROUCH,A,ease(u)),w=mixPose(CROUCH,A,u**1.3);q.L=w.L;q.R=w.R;return q}
  const a=v-FLY,land=dive?.24:.2;if(a<land)return mixPose(A,Z,dive?(a/land)**1.4:ease(a/land));
- const b0=dive?x-.75:x*.75;if(a<land+up*.25||res.dropped)return Z; /* he stays down if he has dropped it */const w=clamp((a-land-up*.25)/up);
+ const b0=dive?x-.75:x*.75;if(a<land+up*.25||res.dropped||res.k.short)return Z; /* he stays down if he has dropped it, and has nothing to celebrate if it bounced */const w=clamp((a-land-up*.25)/up);
  if(w<1){const kn={hip:[b0,.52,.04],chest:[b0+.1,.98,.14],head:[b0+.12,1.27,.2],yaw:YK,roll:.15,F:[b0-.3,0,.18],B:[b0+.2,.04,-.3],L:[b0-.12,.9,.42],R:[b0+.4,1.35,.35]};return dive?(w<.5?mixPose(Z,kn,ease(w*2)):mixPose(kn,sh(JOY[0],b0),ease(w*2-1))):mixPose(Z,sh(JOY[0],b0),ease(w))}
  return mixPose(sh(JOY[0],b0),sh(JOY[1],b0),still?0:Math.abs(Math.sin((a-land-up*1.25)*7)))}
 /* a batter reaches a milestone: bat raised to the crowd, and the helmet comes off for a hundred */
@@ -1630,7 +1644,7 @@ function hatView(){bg2=bg2||reverse();V=REV;try{behind();
  man([x,z],{...p,nod:-.12},{...as(bowlKit(),yours(10),1),bare:1},0,m,YK,mile.k+3);if(FIG.on)FIG.flush();
  /* in the fingertips and a little oversized, so it can be seen on a phone */
  const o=P(x+p.R[0]*m,p.R[1]+.13,z+p.R[2]+.05);sphere(o[0],o[1],o[2]*.062)}finally{V=CAM}}
-function reverseView(){bg2=bg2||reverse();V={...REV,x:REV.x*side,fk:REV.fk*side};try{behind(side<0);const v=edgeTime(),p=edgeBall(v),kit={...as(bowlKit(),yours(9),edgeTime()>=FLY?res.dropped?2:1:3),keep:1};
+function reverseView(){bg2=bg2||reverse();V={...REV,x:REV.x*side,fk:REV.fk*side};try{behind(side<0);const v=edgeTime(),p=edgeBall(v),kit={...as(bowlKit(),yours(9),edgeTime()>=FLY?res.dropped||res.k.short?2:1:3),keep:1};
  for(const f of field.filter(f=>f[1]<-11).sort((a,b)=>a[1]-b[1]))man([f[0],f[1]],FACING,as(bowlKit(),yours(field.indexOf(f)),ph=='mile'?0:4),1,1,YK,field.indexOf(f));
  const q=keepPose(v),ball=()=>{if(v<FLY){const n=[];for(let j=0;j<=8;j++){const e=edgeBall(Math.max(NICK*.5,v-.12+.015*j)),o=P(e.x,e.y,e.z);n.push(o)}for(let j=1;j<n.length;j++)limb(g,[n[j-1],n[j]],n[j][2]*.05*j/8,`rgba(255,255,255,${.5*j/8})`);drawBall(p)}};
  man([0,KEEP_Z],q,kit,0,side,YK,8);FIG.flush();if(v>=FLY&&res.dropped)drawBall(spilt(v-FLY));else if(v>=FLY){const up=clamp((v-FLY-.35)/.2),m=mix3(mix3(q.L,q.R,.5),q.R,up),o=P(m[0]*side,m[1]+.05+.05*up,KEEP_Z+m[2]+.05),r=Math.max(3.2,o[2]*.05);sphere(o[0],o[1],r)}
@@ -2044,7 +2058,7 @@ function next(){react=stay=null;if(G.nets){venue(0,0);$('board').hidden=true;ret
 function credit(runs){const k=G.at[0],a=(G.bat=G.bat||{})[k]||[0,0,0,0],m=Math.floor((a[0]+runs)/50)*50;if(m>a[0])G.mile={k,m,r:a[0]+runs,b:a[1]+1,h:side};G.bat[k]=[a[0]+runs,a[1]+1,(a[2]||0)+(runs==4),(a[3]||0)+(runs==6)]}
 const bats=k=>{const a=G.bat&&G.bat[k]||[0,0];return a[0]+' ('+a[1]+')'};
 const survives=()=>ours()[G.at[0]%11].d+' survives on '+bats(G.at[0]).split(' ')[0];
-function done(n,s,runs,out){react=out||runs>=4||res&&res.dropped||shot&&shot.r.head?{k:G.at[0],x:mine(G.at[0]),mood:out?2:runs>=4?1:4}:null;bookBall(runs);credit(runs);pair();{const F=G.fig=G.fig||{},a=F[G.bw.i]=F[G.bw.i]||[0,0,0];a[0]++;a[1]+=runs;if(streak(G.seq=G.seq||{},G.bw.i,out))G.mile={hat:1,k:G.bw.i,arm:G.bw.arm};if(out){a[2]++;(G.how=G.how||{})[G.at[0]]=howOut(n);(G.fow=G.fow||[]).push([G.r,G.at[0],G.b+1])}}if(G.view);else if(!out){settleIn(runs);heat(runs)}else for(const x of [G.eye,G.hot,G.row])if(x)delete x[G.at[0]];ph='over';frozen=t;t=0;note=n;sub=s;G.log=[...(G.log||[]),out?'W':''+runs].slice(-6);if(inCh())G.l=(G.l||'')+(out?'W':runs);if(M.live&&!G.view)liveBall(out?'W':''+runs,n,s);G.r+=runs;G.b++;if(runs>0&&res?.path&&!res.block){const e=res.path[res.end];G.h=[...(G.h||[]),[Math.round(e[0]*side),Math.round(e[1]),runs]].slice(-8)}if(out){G.w++;G.at[0]=Math.max(...G.at)+1}else if(runs%2)G.at.reverse();if(G.b%6==0)G.at.reverse();
+function done(n,s,runs,out){react=out||runs>=4||res&&(res.dropped||res.k&&res.k.short)||shot&&shot.r.head?{k:G.at[0],x:mine(G.at[0]),mood:out?2:runs>=4?1:4}:null;bookBall(runs);credit(runs);pair();{const F=G.fig=G.fig||{},a=F[G.bw.i]=F[G.bw.i]||[0,0,0];a[0]++;a[1]+=runs;if(streak(G.seq=G.seq||{},G.bw.i,out))G.mile={hat:1,k:G.bw.i,arm:G.bw.arm};if(out){a[2]++;(G.how=G.how||{})[G.at[0]]=howOut(n);(G.fow=G.fow||[]).push([G.r,G.at[0],G.b+1])}}if(G.view);else if(!out){settleIn(runs);heat(runs)}else for(const x of [G.eye,G.hot,G.row])if(x)delete x[G.at[0]];ph='over';frozen=t;t=0;note=n;sub=s;G.log=[...(G.log||[]),out?'W':''+runs].slice(-6);if(inCh())G.l=(G.l||'')+(out?'W':runs);if(M.live&&!G.view)liveBall(out?'W':''+runs,n,s);G.r+=runs;G.b++;if(runs>0&&res?.path&&!res.block){const e=res.path[res.end];G.h=[...(G.h||[]),[Math.round(e[0]*side),Math.round(e[1]),runs]].slice(-8)}if(out){G.w++;G.at[0]=Math.max(...G.at)+1}else if(runs%2)G.at.reverse();if(G.b%6==0)G.at.reverse();
  const heard=out?cry('cheer',.95,.2):runs==4?res.roar||cry('four',1,.3):runs==6?res.roar||cry('cheer',1,.3):0;
  if(runs>=4){if(!heard){snd(900,1.3,.25,1);snd(runs==6?660:520,.4,.15)}if(!still)for(let i=0;i<46;i++)bits.push({x:W/2,y:H*.35,vx:rnd(-240,240)*(WIDE?W/700:1),vy:rnd(-380,-60)*UI,c:pick(['#ff6b4a','#ffd84d','#fff','#7fd3e6'])})}else if(out&&!heard)snd(150,.5,.3);
  hud();if(!G.view)keep()}
@@ -2054,7 +2068,7 @@ function swing(k){const e=ballAt(b,b.T);shot.sh=k;shot.ca=shot.r.miss?.11:shot.g
 /* at: when the finger went down, so the length of the tap doesn't count against the player */
 function block(at){if(ph!='fly'||shot||paused||G.view)return;shot={eye:eye(),ang:0,age:0,err:at-b.T+.05,pow:0,block:1,len:len(b),fit:.5};shot.r=!inCh()&&ducks(b)?{miss:1,duck:1}:fair(400+G.b,()=>blockBall(shot.err,b,{...stg(),sure:surely(1)},field));shot.go=Math.max(t+.02,b.T);swing('block');if(shot.r.duck)shot.ca=Math.max(.1,b.T-DIP.early-t)}
 const kind=()=>shot.r.cross?'Across the line. ':shot.fit>=.3?NAMES[shot.sh]:Math.abs(shot.ang)>BEHIND?(shot.len=='full'?'Too full to hit behind. ':'Not short enough to hit behind. '):shot.len=='short'?'Too short to drive. ':'Too full to hit square. ';
-const tim=()=>{const e=shot.err,a=Math.abs(e),o=shot.r;if(o.duck)return 'Under the short ball';if(shot.block)return o.miss?(e<0?'Blocked too early':'Blocked too late'):o.edge?'Edged the block':o.runs?'Worked away for one':'Solid defence';if(o.cross&&a<perfect())return 'Hit across the line';return kind()+(a<perfect()?'Perfect timing':a>.25?(e<0?'Far too early':'Far too late'):e<0?(a<.09?'A touch early':'Too early'):(a<.09?'A touch late':'Too late'))};
+const tim=()=>{const e=shot.err,a=Math.abs(e),o=shot.r;if(o.duck)return 'Under the short ball';if(shot.block)return o.miss?(e<0?'Blocked too early':'Blocked too late'):o.edge||o.nick?'Edged the block':o.runs?'Worked away for one':'Solid defence';if(o.cross&&a<perfect())return 'Hit across the line';return kind()+(a<perfect()?'Perfect timing':a>.25?(e<0?'Far too early':'Far too late'):e<0?(a<.09?'A touch early':'Too early'):(a<.09?'A touch late':'Too late'))};
 /* what the fielder did, then the shot if there is room for both */
 const say=f=>{const w=f+tim();return f&&w.length>44?f.trim():w};
 function end(){if(!isOver())return false;finish();return true}
@@ -2108,15 +2122,15 @@ function step(dt){for(const c of bits){c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy+=700*dt}bi
  else if(ph=='fly'){
   if(!shot&&down&&!down.used&&down.ft!=null&&down.b==b&&t>=b.T*1.055)block(down.ft); /* finger still held: counts as a block */
   if(shot&&shot.r.head){if(t>=shot.at){showBall();ph='head';t=0;note='Ouch!';sub='Too short to drive';snd(240,.13,.6);snd(900,.05,.5,1);cry('lift',.95,.06)}}
-  else if(shot&&!shot.r.miss&&t>=shot.go){res=shot.r;if(res.edge&&!G.nets){batSound('nick');if(!res.k)setEdge(res);showBall();ph='edge';t=0}else{if(!G.view)res.fire=!shot.block&&!res.sky&&!res.edge&&(Math.abs(shot.err)<perfect()&&shot.fit>=.3||shot.hot&&res.q>=.6);if(!G.view&&!G.nets)luck(res);showBall();ph='hit';t=0;batSound(hitKind(shot,res));if(!shot.block)cry('lift',res.loft?.9:.55,.35)}}
+  else if(shot&&!shot.r.miss&&t>=shot.go){res=shot.r;if(res.edge&&!G.nets){batSound('nick');setEdge(res);showBall();ph='edge';t=0}else{if(!G.view)res.fire=!shot.block&&!res.sky&&!res.edge&&!res.nick&&(Math.abs(shot.err)<perfect()&&shot.fit>=.3||shot.hot&&res.q>=.6);if(!G.view&&!G.nets)luck(res);showBall();ph='hit';t=0;batSound(hitKind(shot,res));if(!shot.block)cry('lift',res.loft?.9:.55,.35)}}
   else if(t>=b.T*1.07&&!(shot&&!shot.r.miss)){showBall();const p=ballAt(b,b.T*1.07);if(G.nets){bowled=Math.abs(p.x)<.17&&p.y<.78;netDone()}else if(Math.abs(p.x)<.17&&p.y<.78){bowled=true;done('Bowled!',shot?tim():'No shot played',0,1)}else done(shot?shot.r.duck?'Ducked':'Missed':'Left alone',shot?tim():'',0)}}
  else if(ph=='head'){const on=shot.r.stumps;if(t>=DROP+ROLL*(on?1:1.25)){if(on){bowled=true;snd(1300,.07,.35,1)}if(G.nets)netDone();else if(on)done('Bowled!','Off the helmet and onto the stumps',0,1);else done('Hit on the head','Too short to drive',0)}}
- else if(ph=='edge'){if(t>=edgeEnd()){snd(260,.09,res.dropped?.3:.55,1);if(res.dropped){cry('lift',.95,.08);done('Dropped!',survives(),0)}else done('Out!',say(res.k.dive?'Diving catch behind! ':'Caught behind. '),0,1)}}
+ else if(ph=='edge'){if(t>=edgeEnd()){snd(260,.09,res.dropped||res.k.short?.3:.55,1);if(res.k.short){cry('lift',.8,.08);done('Just short!','Nicked, but it bounced before the keeper',0)}else if(res.dropped){cry('lift',.95,.08);done('Dropped!',survives(),0)}else done('Out!',say(res.k.dive?'Diving catch behind! ':'Caught behind. '),0,1)}}
  else if(ph=='hit'&&G.nets){if(!res.thud&&t>=res.hitAt){res.thud=1;snd(330,.16,.22,1)}if(t>=.45)netDone()}
  else if(ph=='hit'){if(t>=.42){ph='field';if(res.sky)note='Up in the air!';const q=ballPos(res,t);cam=[q[0]*.5,6+(q[1]-6)*.5];follow(dt)}}
  else if(ph=='field'&&res.runs>=4&&!res.roar&&t>res.tf-(res.runs==6?.9:.7)&&t<playEnd(res))res.roar=cry(res.runs==6?'cheer':'four',1,.8); /* they can see where it's going */
  else if(ph=='field'&&res.dropped&&!res.groan&&t>=res.tf&&t<playEnd(res)){res.groan=1;cry('lift',.95,.08);note='Dropped!';sub=survives()}
- else if(ph=='field'&&t>=playEnd(res)){if(res.tt!=null&&!res.block)snd(700,.07,.25,1);if(res.out)done('Out!',say(res.dive?'Diving catch! ':'Caught. '),0,1);else if(res.bike){done('Pakistan motorbike catch!','Six! '+sixDist(res)+' m, taken one-handed',6);for(const [f,w] of [[440,0],[440,.2]])setTimeout(()=>snd(f,.15,.22),350+w*1000);if(!still)party(60)}else done(res.runs==6?'Six! '+sixDist(res)+' m':res.runs==4?'Four!':res.runs?res.runs+(res.runs==1?' run':' runs'):res.block?'Blocked':'No run',say(res.dropped?'':res.dive?'Diving stop! ':res.short?'Bounced just short. ':res.past&&res.runs<6?'Past the dive! ':''),res.runs)}
+ else if(ph=='field'&&t>=playEnd(res)){if(res.tt!=null&&!res.block)snd(700,.07,.25,1);if(res.out)done('Out!',say(res.dive?'Diving catch! ':'Caught. '),0,1);else if(res.bike){done('Pakistan motorbike catch!','Six! '+sixDist(res)+' m, taken one-handed',6);for(const [f,w] of [[440,0],[440,.2]])setTimeout(()=>snd(f,.15,.22),350+w*1000);if(!still)party(60)}else done(res.runs==6?'Six! '+sixDist(res)+' m':res.runs==4?'Four!':res.runs?res.runs+(res.runs==1?' run':' runs'):res.block?'Blocked':'No run',say(res.nick?res.runs?'Nicked past the keeper! ':res.who==9?'Nicked, but the keeper gets across. ':'Nicked behind. ':res.dropped?'':res.dive?'Diving stop! ':res.short?'Bounced just short. ':res.past&&res.runs<6?'Past the dive! ':''),res.runs)}
  else if(ph=='over'&&t>(res&&res.bike?3.6:res&&res.k?2:1.25)){if(G.mile)salute();else onward()}
  else if(ph=='mile'&&t>3.4)onward()}
 const onward=()=>{G.mile=null;if(G.view)return viewNext();if(G.nets||!end()&&G.b%6)next();else if(G)overCard()};
@@ -2455,9 +2469,9 @@ function viewTidy(m){const num=(v,a,b)=>{if(typeof v!='number'||!(v>=a&&v<=b))th
   if(o.k=='set')return {...o,field:list(m.field,9,9,f=>[num(f[0],-99,99),num(f[1],-99,99),f[2]?1:0]),eye:list(m.eye,2,2,v=>num(v,0,1)),hot:list(m.hot,2,2,v=>int(v,0,HOT.balls)),note:text(m.note),sub:text(m.sub)};
   const q=m.b,b=o.b={side:sg(q.side),k:one(q.k,['pace','full','yorker','short','swing','spin']),T:num(q.T,.3,4),zb:num(q.zb,1.3,14),hb:num(q.hb,0,3)};for(const v of ['rx','x1','cur','dev'])b[v]=num(q[v],-4,4);opt(b,q,'tough',v=>num(v,.1,2));opt(b,q,'odd',v=>one(v,['low','high']));
   o.shot=null;if(m.shot){const s=m.shot,r=s.r,z={},w=o.shot={ang:num(s.ang,-4,4),pow:num(s.pow,0,1),err:num(s.err,-6,6),fit:num(s.fit,-1,1),len:one(s.len,['short','full','good']),block:s.block?1:0,sh:one(s.sh,['block',...Object.keys(NAMES)]),eye:num(s.eye,0,1),hot:int(s.hot??0,0,HOT.balls),t0:num(s.t0,0,9),go:num(s.go,0,9),ca:num(s.ca,-9,9),c:at(3)(s.c),side:sg(s.side),r:z};
-   for(const v of ['miss','duck','cross','head','stumps','edge','sky','loft','fire','block','dive','dropped','past','short','far','bike'])if(r[v])z[v]=1;opt(z,r,'out',text);opt(z,r,'q',v=>num(v,-9,9));opt(z,r,'runs',v=>int(v,0,6));
+   for(const v of ['miss','duck','cross','head','stumps','edge','sky','loft','fire','block','dive','dropped','past','short','far','bike','nick'])if(r[v])z[v]=1;opt(z,r,'out',text);opt(z,r,'q',v=>num(v,-9,9));opt(z,r,'runs',v=>int(v,0,6));
    if(z.head){w.hd=at(3)(s.hd);w.from=num(s.from,0,9);w.at=num(s.at,0,9)}
-   if(z.edge)z.k={dive:!!r.k.dive,x:num(r.k.x,0,3),h:num(r.k.h,0,3)};
+   if(z.edge)z.k={dive:!!r.k.dive,x:num(r.k.x,0,3),h:num(r.k.h,0,3),...(r.k.short?{short:1}:{})};
    if(!z.miss&&!z.edge){z.path=list(r.path,1,600,at(3));z.end=int(r.end,0,z.path.length-1);z.all=list(r.all,11,11,f=>[num(f[0],-99,99),num(f[1],-99,99)]);z.who=int(r.who,-1,10);z.tf=num(r.tf,0,30);opt(z,r,'tp',v=>num(v,0,30));opt(z,r,'tt',v=>num(v,0,30));opt(z,r,'to',at(2));if((z.tp==null)!=(z.tt==null)||z.tp!=null&&!z.to)throw 0;
     z.dives=list(r.dives||[],0,11,c=>({f:int(c.f,0,10),i:int(c.i,0,z.end),gap:num(c.gap,0,9),...(c.air?{air:1}:{}),...(c.miss?{miss:1}:{})}))}}
   return o}catch(e){return null}}

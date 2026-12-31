@@ -10,7 +10,7 @@ Swipe as the ball reaches you:
 
 Driving a short ball is risky. There is a 40% chance that it hits the batter on the head, or 30% if the timing is good (perfect, or only a touch early or late: within 0.09 seconds). After a hit on the head there is a 15% chance that the ball rolls onto the stumps and bowls them. That makes about one well-timed short drive in 22, and one in 17 otherwise. The numbers are in `HEAD` in index.html. Old challenge links leave it out.
 
-A perfectly timed shot can't be caught behind, as long as it suits the length and isn't hit against the line of the ball (`sure` in `strike`). Just outside perfect the chance is about 1 in 100, and it climbs as the timing gets worse (`CHIP`). Old challenge links leave this out.
+A perfectly timed shot can't be caught behind, as long as it suits the length and isn't hit against the line of the ball (`sure` in `strike`). Just outside perfect the chance of a nick is about 1 in 100. It climbs smoothly as the timing gets worse (`CHIP`), and faster when he almost misses, up to about 1 in 4 (`bad` in `NICKS`, worked out in `edgeOdds`). Old challenge links leave this out.
 
 Tap to block. A block rarely scores but is the safest way to keep your wicket. A perfectly timed one can't be caught behind either, even off a yorker. It uses the same perfect band as a shot, except that a fresh batter's isn't narrower. Old challenge links leave this out too.
 
@@ -182,7 +182,9 @@ The full scorecard (`scoreTabs`) has a tab for each team, and a Test shows both 
 
 Fielders dive for balls up to 2 metres out of reach. The longer the dive, the less likely they are to catch or stop it.
 
-A nick to the keeper cuts to a slow-motion shot of the catch from down the pitch.
+Not every nick is caught (`nicked`). Off a shot, about 45 in 100 carry to the keeper, 20 bounce just short of him and 35 run away behind for whatever the fielders allow. Off a block it is 45, 35 and 20. The ones that run away are ordinary balls along the ground (`travel`), so the keeper can dive to stop them and they can go for four, but a nicked four doesn't count towards being on fire. The numbers are in `NICKS`. In the nets and old challenges every nick counts as caught, and old challenges keep their old chances.
+
+A nick that carries, or falls just short, cuts to a slow-motion shot of the keeper from down the pitch, so you can't tell at first which it will be.
 
 The bowler is still following through when the ball is hit, so for about the first second he can only stick out a hand, and most balls go past him. The numbers are in `BOWLER`.
 
