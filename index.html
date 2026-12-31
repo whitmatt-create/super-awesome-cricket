@@ -27,7 +27,7 @@ header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 14px;a
 #pair .hot{font-weight:700}#pair .hot:after{content:'\1F525';font-size:14px}
 #ball{grid-column:1/-1;display:flex;gap:7px;height:24px;font-size:16px;line-height:22px;white-space:nowrap;color:#fff}#ball b{font-variant-numeric:tabular-nums}#ball i{font-style:normal;color:#b9d3c9;overflow:hidden;text-overflow:ellipsis;font-family:'Barlow Condensed','Roboto Condensed','Arial Narrow',sans-serif;font-weight:600;font-size:17px}#ball:not(:empty):before{content:'';flex:none;width:9px;height:9px;border-radius:50%;background:var(--ball,#e2394b);align-self:center}
 #pick{display:grid;gap:6px;grid-template-columns:1fr 1fr}#pick h2{grid-column:1/-1;font:700 17px Barlow,system-ui,sans-serif;margin:4px 0 0}#pick button{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 8px;font-size:15px;line-height:1.1;text-align:left;background:#24594a;color:#fff;border:2px solid transparent}#pick button[aria-pressed=true]{border-color:var(--sun)}#pick button:disabled{opacity:.35}#pick .gd{display:grid;grid-template-columns:30px minmax(0,1fr);gap:2px 8px;align-content:center}#pick .gd small{grid-column:1/-1;font:500 14px/1.25 Barlow,system-ui,sans-serif;color:#d3e4dd}#pick .gd .rope{justify-self:center;background:#5a9a40}#pick i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #fff}#pick .any{grid-column:1/-1;justify-content:center}#pick .last{grid-column:1/-1}#pick .last:not(.gd){justify-content:center}#pick:not([hidden])~#acts{position:sticky;bottom:-16px;margin:0 -20px -20px;padding:10px 20px 16px;grid-template-columns:3fr 2fr;gap:8px;background:var(--board);border-radius:0 0 14px 14px}
-#pick .three{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#pick .three button{justify-content:center}
+#stats .pre{display:grid;gap:6px}#stats .pre h2{font:700 17px Barlow,system-ui,sans-serif;margin:4px 0 0}#stats .pre .three{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#stats .pre button{min-height:44px;padding:6px 8px;font-size:15px;background:#24594a;color:#fff;border:2px solid transparent}#stats .pre button[aria-pressed=true]{border-color:var(--sun)}#pick .three{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#pick .three button{justify-content:center}
 #stats select{font:700 17px Barlow,system-ui,sans-serif;min-height:46px;border:2px solid #24594a;border-radius:8px;padding:8px 12px;background:#24594a;color:#fff;width:100%}
 #stats{display:grid;gap:12px}#fmts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#fmts button{padding:8px 2px;font-size:15px;background:#24594a;color:#fff}#fmts button[aria-pressed=true]{background:var(--sun);color:#12382c}
 #stats table{width:100%;border-collapse:collapse;font:600 17px/1.2 'Barlow Condensed','Roboto Condensed','Arial Narrow',sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}#stats th,#stats td{text-align:right;padding:7px 0 7px 5px;border-top:2px solid #24594a}#stats thead th{border:0;color:#b9d3c9}#stats tr>:first-child{text-align:left;padding-left:0}
@@ -121,7 +121,7 @@ header{display:flex;gap:6px 28px;padding:6px 16px;min-height:58px}#need{flex:1 1
 <div id="stats" hidden></div>
 <div id="pick" hidden></div>
 <label id="me" hidden>Your name <input id="name" maxlength="16" autocomplete="given-name" placeholder="So your friend knows who you are"></label>
-<div id="fr" hidden><div id="again2" hidden></div><button id="hostb">Host a game</button><label>Game code <input id="jc" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="From your friend"></label><button id="joinb">Join their game</button><button id="frb" class="quiet">Main menu</button></div>
+<div id="fr" hidden><div id="again2" hidden></div><button id="hostb">Host a game</button><label>Game code <input id="jc" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="From your friend"></label><button id="joinb">Join their game</button><button id="mailb">Play a friend offline</button><button id="frb" class="quiet">Main menu</button></div>
 <div id="acts" hidden></div>
 <div id="how" hidden><h2>Batting</h2><ul><li><b>Swipe</b> as the ball reaches you</li><li><b>Aim:</b> up is straight, down is behind you, left and right are square</li><li><b>Quick flick:</b> hits it in the air</li><li><b>Slower swipe:</b> keeps it on the ground</li><li><b>Tap:</b> blocks, or ducks under a short ball</li><li><b>Do nothing:</b> leaves the ball. Make sure it's missing the stumps</li></ul>
 <h2>Pick your shot</h2><ul><li><b>Short ball:</b> hit it left, right or behind you. Drive it straight and it can hit you on the head</li><li><b>Full ball:</b> drive it straight</li></ul>
@@ -130,7 +130,7 @@ header{display:flex;gap:6px 28px;padding:6px 16px;min-height:58px}#need{flex:1 1
 <label><input type="checkbox" id="nohow"> Don't show this again</label><button id="howok">Got it</button></div>
 <div id="set" hidden><button id="snd" class="quiet">Sound on</button><button id="crowd" class="quiet">Crowd on</button><button id="fx" class="quiet">Effects on</button><button id="full" class="quiet">Go full screen</button><button id="setok">Done</button></div>
 <div id="home"><button id="resume" hidden>Resume innings</button><button id="cont" hidden></button><button id="dec" class="quiet" hidden>Declare innings</button>
-<button id="inv" hidden></button><div id="levels"></div><button id="series">Series</button><button id="cup">Tournament</button><button id="chal">Play a friend live</button>
+<button id="inv" hidden></button><div id="levels"></div><button id="series">Series</button><button id="cup">Tournament</button><button id="chal">Play a friend</button>
 <div id="row"><button id="diff" class="quiet">Easy</button><button id="career" class="quiet">Player stats</button><button id="sets" class="quiet">Settings</button><button id="howto" class="quiet">How to play</button></div></div>
 <p id="fnote" role="status" hidden></p>
 </div></div><p id="lv" role="status" hidden></p></div>
@@ -687,6 +687,26 @@ function liveTidy(S){const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<b;try{const
  const who=v=>v===0||v===1?v:null,text=(v,n)=>String(v??'').slice(0,n),most=limit(liveCore({...S,inn:[]},0),0);
  const inn=S.inn.map(q=>{let w=0;const l=[];for(const x of q.l.slice(0,most)){if(!/^[012346W]$/.test(x[0])||!int(x[1],0,11)||w>=10)throw 0;w+=x[0]=='W';l.push([x[0],x[1],...x.slice(2,5).map((v,i)=>text(v,[60,40,90][i]))])}return {go:q.go?1:0,end:['time','lost',...isT(S)?['dec']:[]].includes(q.end)?q.end:'',l}});
  return {g:S.g,o:S.o,wear:S.wear?1:0,d:S.d,gd:S.gd,tod:todOf(S.o,S.tod),p:S.p.map((x,i)=>({n:tidy(x.n)||'Player '+(i+1),tm:x.tm})),out:[...S.out],toss:S.toss?1:0,first:who(S.first),inn,quit:who(S.quit)}}catch(e){return null}}
+/* ---------- matches by link: the live match above, sent as a link after each turn, so the two never need to be playing at once ----------
+ The link holds the whole match, so it opens on any phone, whether or not that phone has seen the match before. from: which player sent it.
+ An innings is packed as one letter for the bowler and three for the balls of each over, then how each batter got out, with players' names as numbers. Raise MAIL.v if that changes */
+const MAIL={v:1,overs:[5,10,20],abc:'0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_',runs:'012346W',most:12,keep:5184e6};
+/* the names of the side bowling in innings i, longest first so that one name inside another is left alone */
+const mailNames=(S,i)=>{const k=1-liveBat(S,i);return eleven(S.p[k].tm,S.out[k]).map((x,j)=>[x.d,j]).sort((a,b)=>b[0].length-a[0].length)};
+function packMail(S,from){const inn=S.first==null?[]:S.inn.filter(q=>q.l.length).map((q,i)=>{let t='';for(let b=0;b<q.l.length;b+=6){t+=q.l[b][1].toString(36);for(let j=0;j<6;j+=2){const [x,y]=[0,1].map(n=>q.l[b+j+n]&&b+j+n<b+6?MAIL.runs.indexOf(q.l[b+j+n][0]):7);t+=MAIL.abc[x*8+y]}}
+  const names=mailNames(S,i);return [t,q.l.filter(x=>x[0]=='W').map(x=>names.reduce((h,[n,j])=>h.split(n).join('#'+j.toString(36)),x[2]||''))]});
+ const j=JSON.stringify([MAIL.v,from,S.g,S.o,S.d,S.gd,S.tod,S.p.map(x=>[x.n,x.tm]),S.out,S.toss,S.first,inn]),x=btoa(String.fromCharCode(...new TextEncoder().encode(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');return x+sumOf(x)}
+/* gives {S, from}, or null if the link is damaged or makes no sense */
+function unpackMail(x){try{const c=x.slice(0,-4);if(sumOf(c)!=x.slice(-4))return null;const [v,from,g,o,d,gd,tod,p,out,toss,first,inn]=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,'+').replace(/_/g,'/')),q=>q.charCodeAt(0))));
+ if(v!=MAIL.v||from!==0&&from!==1||!MAIL.overs.includes(o)||!Array.isArray(inn)||inn.length>2||first==null&&inn.length)return null;
+ const S={g,o,wear:0,d,gd,tod,p:p.map(q=>({n:q[0],tm:q[1]})),out,toss,first,inn:[0,1].map(()=>({go:0,end:'',l:[]})),quit:null};if(!liveTidy(S))return null;
+ inn.forEach(([t,how],i)=>{const names=mailNames(S,i),l=S.inn[i].l;let w=0;for(let b=0;b<t.length;b+=4){const bw=parseInt(t[b],36);for(const c of t.slice(b+1,b+4)){const n=MAIL.abc.indexOf(c);for(const k of [n>>3,n&7])if(k!=7)l.push(MAIL.runs[k]=='W'?['W',bw,String(how[w++]||'').replace(/#([0-9a])/g,(m,j)=>(names.find(q=>q[1]==parseInt(j,36))||[m])[0])]:[MAIL.runs[k],bw])}}S.inn[i].go=1});
+ /* only whole innings are ever sent */
+ const T=liveTidy(S);if(!T||T.inn.some((q,i)=>i<inn.length&&(q.l.length!=S.inn[i].l.length||!liveShut(T,i))))return null;T.p.forEach((q,i)=>q.n=tidy(p[i][0]));return {S:T,from}}catch(e){return null}}
+/* what this phone knows, S, with what came in a link, T. An innings that is already here is never replaced, so nobody can have a second go */
+function mailMerge(S,T,me){if(!S)return T;const o={...S,first:S.first??T.first,p:S.p.map((x,i)=>i!=me&&T.p[i].n?{...x,n:T.p[i].n}:x)};if(T.first!==o.first)return o;o.inn=S.inn.map((q,i)=>q.l.length||q.go?q:T.inn[i]);return o}
+/* whose go it is, 0 or 1, or null when the match is over */
+const mailTurn=S=>S.first==null?S.toss:liveOver(S)?null:liveBat(S,liveAt(S));
 /*END*/
 {
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),TAU=Math.PI*2;
@@ -712,7 +732,7 @@ const SHOTS=[['air','In the air'],['low','Along the ground'],['block','Blocked']
 function bookBall(runs){if(!counts(M)||G.nets||G.view)return;const q=myBook(M.f),o=shot&&shot.r,k=!shot||o.duck?'left':shot.block?'block':o.miss?'miss':o.loft||o.edge?'air':'low';q.sh[k]=(q.sh[k]||0)+1;if(runs&&k!='block')q.by[shot.sh]=(q.by[shot.sh]||0)+runs}
 /* what a match is called: its place in a tournament or series, or its format */
 const called=q=>q.cup||q.ser?q.stage:FMT[q.f].n;
-const keep=()=>{bookCup();bookSer();bookWin();save.m=M;if(MP)save.mp=mpSaved();try{localStorage.setItem('swipe-cricket',JSON.stringify(save))}catch(e){}};
+const keep=()=>{bookCup();bookSer();bookWin();save.m=M;if(MP)MP.mail?mailKeep():save.mp=mpSaved();try{localStorage.setItem('swipe-cricket',JSON.stringify(save))}catch(e){}};
 /* getting your eye in: each batter has a level from 0 to 1. Time at the crease is what counts: every ball survived adds EYE.ball, whether it was blocked, left or nudged for one.
  Well timed shots, runs of them, fours and sixes add more on top. A scrappy shot takes off EYE.poor and a play and miss EYE.miss, each less than one safe ball earns. It starts again with a new batter.
  A full level widens the timing window by EYE.ease and the window for perfect timing by EYE.fire.
@@ -2357,6 +2377,7 @@ $('sets').onclick=()=>{panel('Settings','',[]);$('acts').hidden=true;$('set').hi
 function menu(h){if(MP)return liveFlow();panel(h||'Super Awesome Cricket','');
  $('resume').hidden=!(G||M);$('resume').textContent=G?(G.nets?'Resume nets':'Resume innings'):M?'Resume '+(M.live?'live match':called(M)):'';$('cup').textContent=M&&M.cup&&M.ph!='done'?'Tournament table':save.cup&&save.cup.won==null?'Tournament: your '+cupName(cupMine(save.cup)||{k:'f'})+' is next':'Start a tournament';
  {const c=save.ser,on=c&&c.x.length<c.n;$('series').textContent=M&&M.ser&&M.ph!='done'?'Series scores':on?'Series: your '+serName(c.f,c.x.length)+' is next':'Start a series'}
+ {const n=mailMine();$('chal').textContent='Play a friend'+(n?n>1?` (${n} waiting for you)`:' (your turn)':'')}
  $('cont').hidden=!(G&&G.nets&&M);if(M)$('cont').textContent='Resume '+called(M);
  $('dec').hidden=!(G&&!G.nets&&M.f=='test'&&M.inn.length<4&&G.b>0);$('diff').textContent=diffLab();
  const inv=save.inv;$('inv').hidden=!inv||!!(M&&M.ch&&M.ch.s==inv.s);if(inv)$('inv').textContent='Chase '+(inv.a.n||'your friend')+"'s "+tally(inv.a.l).r;
@@ -2454,7 +2475,7 @@ function invite(c){const mine=(save.sent||[]).includes(c.s),a=tally(c.a.l),A=c.a
 function readLink(){const m=/^#c=([\w-]+)$/.exec(location.hash);if(!m)return false;if(!MP&&!paused)$('pause').onclick();if(!MP)$('board').hidden=true;history.replaceState(null,'',location.pathname+location.search);const c=unpack(m[1]);if(!MP)ph=='over'&&G&&end();
  if(!c&&MP)return true;if(!c){panel('That link did not work','It may have been cut short when it was sent. Ask your friend to send it again.',[['Main menu',()=>menu()]]);return true}
  if(!c.b)save.inv=c;keep();if(MP)return true;settle();invite(c);return true}
-addEventListener('hashchange',()=>readLink()||invited());
+addEventListener('hashchange',()=>{if(/^#(c|join)=/.test(location.hash)&&MP&&MP.mail){if(!paused)$('pause').onclick();mailShut()}readLink()||invited()||mailed()});
 $('chal').onclick=()=>{wake();showFriends()};
 $('inv').onclick=()=>save.inv&&invite(save.inv);
 /* ---------- live matches ----------
@@ -2548,7 +2569,7 @@ const awayFor=()=>(Date.now()-lastIn)/1000,quietFor=()=>(MP.idle||0)+(Date.now()
 function timeUp(){const S=MP.S;if(S.first==null)S.first=1-MP.k;else S.inn[liveAt(S)].end='time';if(G){G=null;ph='idle';shot=res=null;note='';bits=[]}syncM();share();liveFlow()}
 function closeOut(){const S=MP.S;if(!S||liveOver(S)||myGo()||MP.up||!MP.met||quietFor()<LIVE.away)return;touched();if(S.first==null)S.first=MP.k;else S.inn[liveAt(S)].end='lost';syncM();share();liveFlow()}
 /* the line about time running out or a lost connection, over the game or at the top of the panel */
-function strip(){if(!MP)return;newGo();const S=MP.S,N=mateName(),left=s=>{s=Math.max(0,Math.ceil(LIVE.away-s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};let x='',go='';
+function strip(){if(!MP||MP.mail)return;newGo();const S=MP.S,N=mateName(),left=s=>{s=Math.max(0,Math.ceil(LIVE.away-s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};let x='',go='';
  if(!S||MP.view=='room'||liveOver(S)){if(MP.room&&!MP.up&&!MP.gone&&!MP.host)x='Lost contact with the host. Reconnecting\u2026'}
  else{const i=S.first==null?-1:liveAt(S);if(myGo()){if(MP.up&&awayFor()>LIVE.away/2)x='Still there? '+(i<0?N+' gets to bat first in ':'Your innings closes in ')+left(awayFor());else if(!MP.up)x=(MP.met?`Lost contact with ${N}. Reconnecting\u2026`:`${N} isn't here yet. Looking for them\u2026`)+' You can carry on.'}
   else if(!MP.up&&!MP.met)x=`Waiting for ${N} to open the game too. The code is ${MP.code}.`;
@@ -2560,18 +2581,18 @@ $('lpb').onclick=()=>closeOut();
 async function awake(){const X=MP;try{const l=await navigator.wakeLock.request('screen');if(MP==X)X.lock=l;else l.release()}catch(e){}}
 /* can: this version can show its batting to the other phone. see: this player wants to watch */
 const pingOf=X=>({t:'ping',idle:myGo()?Math.floor(awayFor()):0,can:1,see:X.see?1:0});
-let lastTick=0;function mpTick(){if(!MP)return;const n=Date.now(),gap=n-lastTick,X=MP,L=X.host?[...X.lines.values()]:X.line?[X.line]:[];
+let lastTick=0;function mpTick(){if(!MP||MP.mail)return;const n=Date.now(),gap=n-lastTick,X=MP,L=X.host?[...X.lines.values()]:X.line?[X.line]:[];
  /* this phone was asleep: time that passed here doesn't count against anyone */
  if(lastTick&&gap>4000){for(const l of L)l.seen=n;lastIn+=gap;X.quiet+=gap}lastTick=n;newGo();
  for(const l of L){if(n-l.seen>(l.up?10000:20000))l.end();else l.say(pingOf(X))}if(MP!=X)return;
  if(!X.gone){if(!X.br&&(X.host||!X.up)&&n>(X.again||0))X.host?listen():dial();else if(!X.host&&!X.up&&!X.line&&n-X.since>12000)X.lost()}if(MP!=X)return;
  if(X.up&&myGo()&&awayFor()>=LIVE.away)return timeUp();if(X.up&&myGo()&&Math.floor(awayFor())==LIVE.away/2)snd(660,.4,.25);strip()}
-setInterval(mpTick,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&MP){awake();MP.again=0;mpTick()}});
+setInterval(mpTick,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&MP&&!MP.mail){awake();MP.again=0;mpTick()}});
 /* ---- screens ---- */
 const liveKey=()=>{const S=MP.S;if(!S||MP.view=='room')return 'room';const k=S.g+' ';if(S.quit!=null)return k+'over quit';if(S.first==null)return k+'toss';const i=liveAt(S);return k+(i==S.inn.length?'over '+S.inn.map(q=>q.end):liveBat(S,i)!=MP.k?'watch'+i:S.inn[i].go?'bat'+i:'ready'+i)};
 /* something has changed. Moves to the right screen, but leaves someone who is batting, or reading a scorecard, alone */
 function changed(){if(!MP)return;if(G&&!G.nets)return strip();const k=liveKey();if(k!=MP.key)liveFlow();else if(MP.on==k&&/room|watch|over/.test(k)){const y=$('menu').scrollTop;liveFlow();$('menu').scrollTop=y}else strip()}
-function liveFlow(){viewStop();const X=MP,S=X.S,key=X.key=liveKey(),N=mateName(),sheet=['Full scorecard',()=>scorePage(()=>liveFlow()),1],out=['Leave the match',()=>sure($('acts').lastChild,'Tap again to leave. '+N+' will win',()=>leaveLive()),1],test=S&&isT(S),later=test?[['Save for later',()=>leaveLive('Saved. When you are both ready, carry on from here.',1),1]]:[],show=()=>{X.on=key;strip()};if(S)syncM();
+function liveFlow(){if(MP.mail)return mailFlow();viewStop();const X=MP,S=X.S,key=X.key=liveKey(),N=mateName(),sheet=['Full scorecard',()=>scorePage(()=>liveFlow()),1],out=['Leave the match',()=>sure($('acts').lastChild,'Tap again to leave. '+N+' will win',()=>leaveLive()),1],test=S&&isT(S),later=test?[['Save for later',()=>leaveLive('Saved. When you are both ready, carry on from here.',1),1]]:[],show=()=>{X.on=key;strip()};if(S)syncM();
  if(G&&!G.nets){panel('Paused','The 2 minute clock keeps running while you are away.',[['Resume innings',()=>go()],sheet,...test&&M.inn.length<4&&G.b?[['Declare innings',()=>{const b=[...$('acts').children].find(x=>x.textContent=='Declare innings'||x.dataset.a);sure(b,'Tap again to declare',declareLive)},1]]:[],...later,['Settings',()=>$('sets').onclick(),1],out]);return show()}
  if(key=='room'){showRoom();return show()}
  if(liveOver(S)){const x=result(M),q=S.inn.findLastIndex(q=>q.end&&q.end!='dec'),who=q<0?'':liveBat(S,q)==X.k?'Your':N+'\u2019s',again=X.gone?[]:[['Play again',()=>{X.view='room';liveFlow()}]];
@@ -2685,6 +2706,53 @@ $('joinb').onclick=()=>{wake();const k=codeOf($('jc').value),o=[mpOld(),...later
 $('jc').onkeydown=e=>{if(e.key=='Enter')$('joinb').onclick()};$('frb').onclick=()=>menu();
 /* an invite link that somebody shared */
 function invited(){const m=/^#join=([a-z0-9]{4})$/i.exec(location.hash);if(!m)return false;history.replaceState(null,'',location.pathname+location.search);if(MP)return true;if(!paused)$('pause').onclick();settle();showFriends('You have been invited to game '+codeOf(m[1])+'. Check your name, then tap Join.');$('jc').value=codeOf(m[1]);return true}
+/* ---------- matches by link ----------
+ A friend match in turns. It uses MP and MP.S like a live one, with mail set and no connection. Whoever's go it is plays when it suits them, then sends the link on through the phone's share sheet. The rules for the link are in packMail.
+ save.mail holds the matches on this phone, latest first: {k: which player this is, S, M: the innings part way through, t: when it was last touched, sent: the point in the match (mailAt) that has been sent on} */
+const mails=()=>save.mail=(Array.isArray(save.mail)?save.mail:[]).filter(o=>o&&o.S&&Date.now()-o.t<MAIL.keep),mailAt=S=>[S.first,S.first==null?'':liveAt(S)].join(),mailFind=g=>mails().find(o=>o.S.g==g),mailOf=o=>o.S.p[1-o.k].n||'your friend';
+/* finished matches make way first when there are too many */
+function mailPut(o){const l=[o,...mails().filter(x=>x.S.g!=o.S.g)];while(l.length>MAIL.most){const i=l.findLastIndex((x,j)=>j&&mailTurn(x.S)==null);l.splice(i<0?l.length-1:i,1)}save.mail=l}
+function mailKeep(){const {k,S,sent}=MP;mailPut({k,S,sent,t:Date.now(),...(M&&M.live==S.g&&!liveOver(S)?{M}:{})})}
+function mailOpen(o){quietNow();opening();MP={mail:1,k:o.k,S:o.S,M:o.M,sent:o.sent,view:'',up:false};keep();mailFlow()}
+/* back to the rest of the game, with the match kept as it is */
+function mailShut(){if(!MP||!MP.mail)return;keep();MP=null;G=null;ph='idle';shot=res=null;note='';bits=[];if(M&&M.live){M=save.hold||null;save.hold=null}keep()}
+const mailHome=()=>{mailShut();menu()};
+function mailStart(){const set=save.mset=save.mset||{o:10},opt=(on,t,fn)=>{const x=el('button',t,'opt');x.setAttribute('aria-pressed',on);x.onclick=fn;return x};if(!MAIL.overs.includes(set.o))set.o=10;
+ pickTeams('Play a friend offline',(tm,opp)=>mailOpen({k:0,S:liveNew({o:set.o,d:save.diff,gd:save.gd||0,tod:timeOf('t20')},[{n:save.name,tm},{n:'',tm:opp}])}),null,'t20');
+ const three=(l,on,name,fn)=>{const d=el('div',null,'three'),draw=()=>d.replaceChildren(...l.map(v=>opt(on()==v,name(v),()=>{fn(v);draw()})));draw();return d},box=el('div',null,'pre');box.append(el('h2','Match'),three(MAIL.overs,()=>set.o,liveName,v=>set.o=v),el('h2','Level'),three(LEVELS,()=>save.diff,v=>DIFFS[v].n,v=>save.diff=v));$('stats').replaceChildren(box);$('stats').hidden=false}
+/* the message that goes with the link, from the sender's side */
+function mailText(){const {S,k}=MP,i=S.first==null?-1:liveAt(S),end='Super Awesome Cricket';
+ if(i<0)return `Play me at ${end}. You won the toss, so choose whether to bat or bowl.`;
+ if(liveOver(S)){const x=result(M),me=liveSum(S.inn[1]),by=x.t.split(' won by ')[1];return `I made ${me.r}/${me.w} at ${end}. `+(x.w=='you'?'I won by '+by:x.w?'You won by '+by:'It\u2019s a tie!')}
+ if(!i)return `Your turn at ${end}. You bat first.`;
+ const q=liveSum(S.inn[0]);return `I made ${q.r}/${q.w} at ${end}. You need ${q.r+1} to win from ${S.o} overs. Your turn!`}
+async function mailSend(){const X=MP;if(!myName()){$('fnote').textContent='Type your name first, so your friend knows who you are.';$('fnote').hidden=false;$('name').focus();return}
+ X.S.p[X.k].n=save.name;const text=mailText(),url=location.href.split('#')[0]+'#turn='+packMail(X.S,X.k),sent=x=>{if(MP!=X)return;X.sent=mailAt(X.S);keep();mailFlow();if(x){$('fnote').textContent=x;$('fnote').hidden=false}};
+ if(navigator.share)try{await navigator.share({title:'Super Awesome Cricket',text,url});return sent()}catch(e){if(e&&e.name=='AbortError')return}
+ try{await navigator.clipboard.writeText(text+' '+url);sent('Link copied. Paste it into a message to your friend.')}catch(e){if(MP!=X)return;$('fnote').textContent='Copy this link and send it to your friend: '+url;$('fnote').style.cssText='user-select:text;-webkit-user-select:text;overflow-wrap:anywhere';$('fnote').hidden=false}}
+function mailFlow(){viewStop();const X=MP,S=X.S,k=X.k,n=S.p[1-k].n||'your friend',N=S.p[1-k].n||'Your friend',home=['Main menu',mailHome,1],drop=['Delete this match',()=>sure($('acts').lastChild,'Tap again to delete it',()=>{const g=S.g;mailShut();save.mail=mails().filter(o=>o.S.g!=g);keep();menu()}),1];
+ syncM();M.foe=M.names.ai=N;const sheet=['Full scorecard',()=>scorePage(()=>mailFlow()),1],turn=mailTurn(S),i=S.first==null?-1:liveAt(S),done=turn==null,sent=X.sent==mailAt(S);
+ if(G&&!G.nets)return panel('Paused','Your innings is saved after every ball, so you can come back to it later.',[['Resume innings',()=>go()],sheet,['Settings',()=>$('sets').onclick(),1],home]);
+ if(turn===k){if(i<0){const call=who=>()=>{S.first=who;keep();mailFlow()};return panel('You won the toss',`${S.o} overs each${atGround(S.gd)} against ${n}, on ${DIFFS[S.d].n} level. You are ${OPPS[S.p[k].tm]}. What will you do?`,[['Bat first',call(k)],['Bowl first',call(1-k)],home,drop])}
+  const q=S.inn[i],tg=target(M,i);if(q.go){const I=M.inn[i];return panel('Your innings',`You are ${I.r}/${I.w} after ${overs(I.b)} overs.`,[['Resume innings',()=>{G=I;go()}],sheet,home,drop])}
+  if(i)winReady();panel(i?N+' made '+score(M.inn[0]):'Your innings',(i?`You need ${tg} to win from ${S.o} overs.`:`You have ${S.o} overs and 10 wickets.`)+` You are ${OPPS[S.p[k].tm]}${atGround(S.gd)}, on ${DIFFS[S.d].n} level. You can stop part way and come back later.`,[['Start batting',()=>{q.go=1;syncM();G=M.inn[i];keep();go()}],home,drop]);if(i)scoreTabs(M);return}
+ /* the last to bat has the result first, and sends it on */
+ if(done){const x=result(M),mine=liveBat(S,1)==k;panel(x.w=='you'?'You won!':x.w=='ai'?'You lost':'Match tied',x.t+(mine?sent?` Sent to ${n}.`:` Send it to ${n} so they can see the scorecard.`:''),[...mine?[[sent?'Send it again':'Send the result',mailSend,sent?1:0]]:[],['Play another',()=>{mailShut();mailStart()},mine&&!sent?1:0],home,drop]);scoreTabs(M);if(mine)askName();return}
+ const made=i==1?M.inn[0]:null;panel(sent?'Waiting for '+n:made?'You made '+score(made):i<0?N+' won the toss':N+' bats first',
+  sent?`It is their turn. When they send you a link back, open it to carry on.`:made?`Now send it to ${n}. They will see your scorecard, then chase ${made.r+1} from ${S.o} overs.`:i<0?`Send them the match. They choose whether to bat or bowl, and play from there.`:`Send them the match so they can play their innings.`,[[sent?'Send it again':'Send to '+n,mailSend,sent?1:0],home,drop]);if(made)scoreTabs(M);askName()}
+/* a link that somebody sent */
+function mailed(){const m=/^#turn=([\w-]+)$/.exec(location.hash);if(!m)return false;history.replaceState(null,'',location.pathname+location.search);const c=unpackMail(m[1]);
+ if(MP&&!MP.mail){/* in a live match: keep it for later */if(c)mailTake(c);keep();return true}
+ if(!paused)$('pause').onclick();settle();mailShut();if(!c){panel('That link did not work','It may have been cut short when it was sent, or come from a newer version of the game. Close the game, open the link again, and if that fails ask your friend to send it again.',[['Main menu',()=>menu()]]);return true}
+ G=null;ph='idle';mailOpen(mailTake(c));return true}
+/* a phone that hasn't seen the match belongs to whoever didn't send the link */
+function mailTake({S,from}){const o=mailFind(S.g),k=o?o.k:1-from,q={...o,k,S:mailMerge(o&&o.S,S,k),t:Date.now()};mailPut(q);return q}
+/* the matches still going, or not sent on yet. mailMine: how many are waiting for this player */
+const mailLeft=()=>mails().filter(o=>mailTurn(o.S)!=null||liveBat(o.S,1)==o.k&&o.sent!=mailAt(o.S)),mailMine=()=>mailLeft().filter(o=>mailTurn(o.S)===o.k||o.sent!=mailAt(o.S)).length;
+/* the way in: matches under way, or a new one */
+function showOffline(){const l=mailLeft().map(o=>{const t=mailTurn(o.S),n=mailOf(o);return [t===o.k?'Your turn against '+n:t==null?'Send your result to '+n:(o.sent==mailAt(o.S)?'Waiting for ':'Send your turn to ')+n,()=>{wake();mailOpen(o)},t!=null&&t!==o.k&&o.sent==mailAt(o.S)?1:0]});
+ panel('Play a friend offline','Bat whenever it suits you, then send your friend a link by WhatsApp or text. They see your score and scorecard, play their innings, and send it back.',[...l,['New match',()=>{wake();if(named())mailStart()},l.length?1:0],['Main menu',()=>menu(),1]]);askName()}
+$('mailb').onclick=()=>{wake();showOffline()};
 function newMatch(f){pickTeams(FMT[f].n,(tm,opp)=>startMatch(f,tm,opp,{gd:save.gd||0,tod:timeOf(f)}),null,f)}
 function startMatch(f,tm,opp,more){shelve();save.hold=save.mp=null;G=null;ph='idle';shot=res=null;M={f,d:save.diff,tm,opp,...(f=='test'?{len:save.len=='full'?'full':'quick',wear:save.wear!==false}:{}),...more,out:[twelfth(tm),twelfth(opp)],won:Math.random()<.5,pick:Math.random()<.5?'bat':'bowl',first:null,inn:[],ph:'toss'};keep();flow()}
 function flow(){if(M.live)return MP?liveFlow():rejoin();if(M.ch&&M.ph!='bat')return flowCh();const again=M.inn.some(x=>x.b)?[['Scorecard',()=>scorePage(flow),1]]:[],full=(...q)=>{panel(...q);scoreTabs(M)};const o=OPPS[M.opp],f=FMT[M.f],name=called(M),cap=x=>x[0].toUpperCase()+x.slice(1),where=atGround(M.gd),off=M.tm==null?'':` ${squad(M.tm)[M.out[0]].n} ${squad(M.tm)[M.out[0]].s} is 12th ${isW(M.tm)?'player':'man'} for ${OPPS[M.tm]}.`,toss=who=>()=>{M.first=who;nextInn()};
@@ -2767,7 +2835,7 @@ const TITLE={hits:[[.26,'crack'],[.66,'pistol'],[1.06,'shotgun']],cheer:1.4,end:
  x.onclick=()=>{wake();if(state=='ask')return ready();for(const s of shots)s.stop();settle(.1);off()};
  if(loud){wake();const t0=performance.now(),look=()=>{if(state)return;if(on())ready();else if(performance.now()-t0>300)ask();else timers.push(setTimeout(look,30))};look()}else run()}
 if(M&&M.live&&(M.ph=='done'||!save.mp||!save.mp.S||save.mp.S.g!=M.live||!fresh(save.mp))){save.mp=null;M=save.hold||null;save.hold=null}
-{const start=()=>{if(!readLink()&&!invited())menu()};if(save.noHow)start();else howTo(start)}requestAnimationFrame(loop);
+{const start=()=>{if(!readLink()&&!invited()&&!mailed())menu()};if(save.noHow)start();else howTo(start)}requestAnimationFrame(loop);
 /* saves the game on the phone, so it opens without a connection after the first visit */
 if('serviceWorker' in navigator&&/github\.io$|^localhost$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
