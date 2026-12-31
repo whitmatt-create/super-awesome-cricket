@@ -208,13 +208,16 @@ Fielders move to the areas where you keep scoring, but never within `GAP` metres
 
 ## Wickets, crowd and effects
 
-These are only drawn, and change nothing about the play, except that a ball that bowls the batter stays on screen about half a second longer.
+These are only drawn, and change nothing about the play, except that a ball that bowls the batter stays on screen about half a second longer, and a catch that is celebrated up to a second and a half longer.
 
 - **The wicket** (`stumps`, `smashed`): the stump that is hit is knocked out of the ground, the others are left leaning and the bails fly. In white ball matches they light up red. The ball carries on through (`throughBall`). One that rolls on off the helmet only tips the bails off.
 - **The crowd** (`fan`, `crowdBuild`): four pictures of people swaying and four of them jumping, each only the strip of screen they are in, shown in turn over the ground. They are made one at a time before a ball, never during one. They jump for fours, sixes, wickets and milestones (`whoop`). The crowd sits still on a phone that is struggling (`FIG.quick`).
 - **Each ball**: a puff of dust where it pitches (`dust`), a seam that turns (`sphere`), and a burst of light and a jolt of the camera for a perfect hit (`flash`, `jolt`, with its sizes in `KICK`).
 
 With Effects off there is no dust, flash or jolt, the crowd sits still, and broken stumps are shown where they end up.
+
+- **Throws** (`handling`, poses in `OVERARM` and `UNDERARM`): the fielder picks the ball up, winds up and throws. It is overarm from `THROW.over` metres or more and underarm from closer. `gather` lets go a moment later than it used to and the ball travels a little faster, so it arrives at the same time and the runs are the same.
+- **Catches** (`joyful`, `TOSS`): the catcher throws the ball in the air and catches it again. He does it after every diving catch, and after a crucial one in a close game, going by the Win Predictor. After any other catch, or any at all once the match is nearly settled, it happens about one time in seven. What counts as close, settled and crucial is in `JOYFUL`. Before the Win Predictor starts, and in challenges, only diving catches are sure to get it. It is left out when Effects are off. In a live match the batter's phone decides, and sends it with the ball (`toss`).
 
 ## Win Predictor
 
