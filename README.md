@@ -10,7 +10,7 @@ Swipe as the ball reaches you:
 
 Driving a short ball is risky. There is a 40% chance that it hits the batter on the head, or 30% if the timing is good (perfect, or only a touch early or late: within 0.09 seconds). After a hit on the head there is a 15% chance that the ball rolls onto the stumps and bowls them. That makes about one well-timed short drive in 22, and one in 17 otherwise. The numbers are in `HEAD` in index.html. Old challenge links leave it out.
 
-A perfectly timed shot can't be caught behind, as long as it suits the length and isn't hit against the line of the ball (`sure` in `strike`). Just outside perfect the chance of a nick is about 1 in 100. It climbs smoothly as the timing gets worse (`CHIP`), and faster when he almost misses, up to about 1 in 4 (`bad` in `NICKS`, worked out in `edgeOdds`). Old challenge links leave this out.
+A perfectly timed shot can't be caught behind, as long as it suits the length and isn't hit against the line of the ball (`sure` in `strike`). Just outside perfect the chance of a nick is about 1 in 100. It climbs smoothly as the timing gets worse (`CHIP`), and faster when he almost misses, up to about 3 in 10 (`bad` in `NICKS`, worked out in `edgeOdds`). Old challenge links leave this out.
 
 Tap to block. A block rarely scores but is the safest way to keep your wicket. A perfectly timed one can't be caught behind either, even off a yorker. It uses the same perfect band as a shot, except that a fresh batter's isn't narrower. Old challenge links leave this out too.
 
