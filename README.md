@@ -57,7 +57,11 @@ Easy shows the timing bar from the nets (`meter`), with the last ten swings of t
 
 ## Menu
 
-How to play shows when the game opens until **Don't show this again** is ticked (`save.noHow`). Sound, crowd, effects and full screen are on the Settings screen.
+The main menu (`menu`) has one button for each kind of game: a match, a series or tournament (`cupsPage`), a friend (`friendsPage`, online or offline) and the nets. **Carry on** comes first when there is something to go back to. Stopping an innings opens a short menu of its own (`pauseMenu`), with only what is useful in the middle of a match. Leaving the nets for the main menu ends them.
+
+Setting up a match (`pickTeams`) is one screen for every format. Each choice is one line showing what was picked last time (`foldRow`), and a tap opens it. The format of a single match is kept in `save.mf` and the level in `save.diff`. The ground can be **Surprise me** (`save.gd` of -1), which never picks the last ground twice in a row (`anyGround`). The host of a live match gets the same lines in `showRoom`.
+
+How to play shows when the game opens until **Don't show this again** is ticked (`save.noHow`). The level, sound, crowd, effects, full screen and How to play are on the Settings screen.
 
 A voice says "over" when the scorecard comes up after an over (`sayOver`), as if over a radio, with a burst of static after it. There are three voices, two men and a woman. Two are picked at random for each match, one for each umpire, and they take alternate overs (`overVoice`, `M.ov`). They are short MP3s kept inside index.html in `OVER`, with their level. A small click plays for each bar as the other team's innings is played back (`click`, level in `CLICK`). Both follow the Sound setting.
 
@@ -132,7 +136,7 @@ Two people play each other, each on their own phone. One hosts and gets a four-c
 
 Watching is separate from the match itself, so it can't change a score. While the other player is watching (`see` in their ping), the batter's phone also sends each ball as it was played: `showSet`, `showBall` and `showOver`, about 2 KB a ball. `viewTidy` checks them, and `viewNext` and `viewStep` play them through the normal `step` and `draw` in a `G` with `view` set, a few seconds behind. A ball that goes missing is skipped, and the score is put right from `MP.S` at the next one. A phone with an older version doesn't send `can` in its ping, so the button isn't offered.
 
-A live Test follows the same rules as one against the computer (`liveCore` puts it in the shape `result`, `target` and `limit` use). There are up to four innings, with declarations, sessions, a wearing pitch and a draw if time runs out. A batter who walks away in the last innings loses, so nobody can escape with a draw that way. **Save for later** puts a Test aside on both phones (`save.later`, up to four, for 30 days), and it carries on when both open it again from **Play a friend live**. Until then the batter can play on alone and the 2 minute clock doesn't run.
+A live Test follows the same rules as one against the computer (`liveCore` puts it in the shape `result`, `target` and `limit` use). There are up to four innings, with declarations, sessions, a wearing pitch and a draw if time runs out. A batter who walks away in the last innings loses, so nobody can escape with a draw that way. **Save for later** puts a Test aside on both phones (`save.later`, up to four, for 30 days), and it carries on when both open it again from **Play a friend online**. Until then the batter can play on alone and the 2 minute clock doesn't run.
 
 A batter who doesn't touch the screen for 2 minutes (`LIVE.away`) has the innings closed where it is, after a warning for the last minute. The other player still gets to bat, or wins if it was the chase. If the phones lose each other, the batter can carry on and it catches up later. After 2 minutes without contact the other player can go on without them, or keep waiting. A phone that drops out keeps trying, and a closed page can rejoin with **Resume live match**, for 2 hours in a short match and 30 days in a Test (`LIVE.keep`). Leaving a match gives it to the other player.
 

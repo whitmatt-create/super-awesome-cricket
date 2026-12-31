@@ -27,6 +27,9 @@ header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 14px;a
 #pair .hot{font-weight:700}#pair .hot:after{content:'\1F525';font-size:14px}
 #ball{grid-column:1/-1;display:flex;gap:7px;height:24px;font-size:16px;line-height:22px;white-space:nowrap;color:#fff}#ball b{font-variant-numeric:tabular-nums}#ball i{font-style:normal;color:#b9d3c9;overflow:hidden;text-overflow:ellipsis;font-family:'Barlow Condensed','Roboto Condensed','Arial Narrow',sans-serif;font-weight:600;font-size:17px}#ball:not(:empty):before{content:'';flex:none;width:9px;height:9px;border-radius:50%;background:var(--ball,#e2394b);align-self:center}
 #pick{display:grid;gap:6px;grid-template-columns:1fr 1fr}#pick h2{grid-column:1/-1;font:700 17px Barlow,system-ui,sans-serif;margin:4px 0 0}#pick button{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 8px;font-size:15px;line-height:1.1;text-align:left;background:#24594a;color:#fff;border:2px solid transparent}#pick button[aria-pressed=true]{border-color:var(--sun)}#pick button:disabled{opacity:.35}#pick .gd{display:grid;grid-template-columns:30px minmax(0,1fr);gap:2px 8px;align-content:center}#pick .gd small{grid-column:1/-1;font:500 14px/1.25 Barlow,system-ui,sans-serif;color:#d3e4dd}#pick .gd .rope{justify-self:center;background:#5a9a40}#pick i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #fff}#pick .any{grid-column:1/-1;justify-content:center}#pick .last{grid-column:1/-1}#pick .last:not(.gd){justify-content:center}#pick:not([hidden])~#acts{position:sticky;bottom:-16px;margin:0 -20px -20px;padding:10px 20px 16px;grid-template-columns:3fr 2fr;gap:8px;background:var(--board);border-radius:0 0 14px 14px}
+/* a line of the match set-up, and the choices under it while it is open */
+#pick .fold{grid-column:1/-1;justify-content:space-between;scroll-margin:8px}#pick .fold span{display:flex;align-items:center;gap:8px;font-weight:500;text-align:right}#pick .fold span:after{content:'';flex:none;width:7px;height:7px;border:solid #b9d3c9;border-width:0 2px 2px 0;transform:rotate(-45deg)}#pick .fold[aria-expanded=true] span:after{transform:rotate(45deg)}
+#pick .under{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;border-radius:8px;background:#0d2c22}
 #pick .three{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#pick .three button{justify-content:center}
 #stats select{font:700 17px Barlow,system-ui,sans-serif;min-height:46px;border:2px solid #24594a;border-radius:8px;padding:8px 12px;background:#24594a;color:#fff;width:100%}
 #stats{display:grid;gap:12px}#fmts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#fmts button{padding:8px 2px;font-size:15px;background:#24594a;color:#fff}#fmts button[aria-pressed=true]{background:var(--sun);color:#12382c}
@@ -65,9 +68,8 @@ p{margin:0}
 #stats .now{display:flex;justify-content:space-between;align-items:end;gap:12px}#stats .now b{font:800 64px/1 'Barlow Condensed',Impact,sans-serif;font-variant-numeric:tabular-nums}#stats .now span{text-align:right;line-height:1.35}#stats .last{font-weight:700;font-size:18px;min-height:2.8em}
 #stats .feed{display:grid;gap:6px;font-size:15px;line-height:1.35}#stats .feed div{display:grid;grid-template-columns:2.4em minmax(0,1fr);border-top:2px solid #24594a;padding-top:6px}#stats .feed b{color:#b9d3c9}#stats .who{display:flex;justify-content:space-between;gap:12px;border-top:2px solid #24594a;padding-top:6px}
 #levels{display:grid;gap:6px}
-#levels button{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;background:#24594a;color:#fff}
-#levels button:disabled{opacity:.5;cursor:default}
-#levels small{font-size:14px;font-weight:500}
+#menu .rw{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left}
+#menu .rw small{font-size:14px;font-weight:500;text-align:right}
 #lines{display:grid;gap:6px;font-size:18px;font-weight:700}
 #lines div{display:flex;justify-content:space-between;gap:12px;border-top:2px solid #24594a;padding-top:6px}
 #sim b{display:block;font:800 64px/1 'Barlow Condensed',Impact,sans-serif;font-variant-numeric:tabular-nums}
@@ -121,17 +123,17 @@ header{display:flex;gap:6px 28px;padding:6px 16px;min-height:58px}#need{flex:1 1
 <div id="stats" hidden></div>
 <div id="pick" hidden></div>
 <label id="me" hidden>Your name <input id="name" maxlength="16" autocomplete="given-name" placeholder="So your friend knows who you are"></label>
-<div id="fr" hidden><div id="again2" hidden></div><button id="hostb">Host a game</button><label>Game code <input id="jc" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="From your friend"></label><button id="joinb">Join their game</button><button id="frb" class="quiet">Main menu</button></div>
+<div id="fr" hidden><div id="again2" hidden></div><button id="hostb">Host a game</button><label>Game code <input id="jc" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="From your friend"></label><button id="joinb">Join their game</button><button id="frb" class="quiet">Back</button></div>
 <div id="acts" hidden></div>
 <div id="how" hidden><h2>Batting</h2><ul><li><b>Swipe</b> as the ball reaches you</li><li><b>Aim:</b> up is straight, down is behind you, left and right are square</li><li><b>Quick flick:</b> hits it in the air</li><li><b>Slower swipe:</b> keeps it on the ground</li><li><b>Tap:</b> blocks, or ducks under a short ball</li><li><b>Do nothing:</b> leaves the ball. Make sure it's missing the stumps</li></ul>
 <h2>Pick your shot</h2><ul><li><b>Short ball:</b> hit it left, right or behind you. Drive it straight and it can hit you on the head</li><li><b>Full ball:</b> drive it straight</li></ul>
 <h2>Build your innings</h2><ul><li><b style="color:#7ee081">Fresh:</b> a new batter finds timing hard for the first few balls, so block or play safe</li><li><b style="color:#ffd84d">Getting set:</b> timing gets easier with every ball</li><li><b style="color:#ff9f2e">Eye in:</b> timing is at its easiest</li><li><b style="color:#ff6257">On Fire:</b> with your eye in, two boundaries in a row mean six balls of bigger hits</li></ul>
 <div id="howpc" hidden><h2>On a computer</h2><ul><li><b>Controller:</b> flick either stick to swing, the same way as a swipe. It goes in the air, or along the ground if you hold <b>L1</b></li><li><b>Cross</b> blocks, and starts the next over. <b>Options</b> opens the menu</li><li><b>Mouse:</b> hold the button and drag to swing, or click to block</li><li><b>Keyboard:</b> arrow keys to swing, with Shift to keep it down, and space to block</li></ul></div>
 <label><input type="checkbox" id="nohow"> Don't show this again</label><button id="howok">Got it</button></div>
-<div id="set" hidden><button id="snd" class="quiet">Sound on</button><button id="crowd" class="quiet">Crowd on</button><button id="fx" class="quiet">Effects on</button><button id="full" class="quiet">Go full screen</button><button id="setok">Done</button></div>
-<div id="home"><button id="resume" hidden>Resume innings</button><button id="cont" hidden></button><button id="dec" class="quiet" hidden>Declare innings</button>
-<button id="inv" hidden></button><div id="levels"></div><button id="series">Series</button><button id="cup">Tournament</button><button id="chal">Play a friend live</button>
-<div id="row"><button id="diff" class="quiet">Easy</button><button id="career" class="quiet">Player stats</button><button id="sets" class="quiet">Settings</button><button id="howto" class="quiet">How to play</button></div></div>
+<div id="set" hidden><button id="diff" class="quiet">Level: Easy</button><button id="snd" class="quiet">Sound on</button><button id="crowd" class="quiet">Crowd on</button><button id="fx" class="quiet">Effects on</button><button id="full" class="quiet">Go full screen</button><button id="howto" class="quiet">How to play</button><button id="setok">Done</button></div>
+<div id="home"><div id="levels"><button id="resume" class="rw" hidden></button><button id="cont" class="rw quiet" hidden></button><button id="inv" class="rw quiet" hidden></button>
+<button id="play" class="rw"><span>Play a match</span><small>T20, 50 over or Test</small></button><button id="cups" class="rw quiet"></button><button id="chal" class="rw quiet"></button><button id="nets" class="rw quiet"><span>Nets</span><small>Practise your timing</small></button></div>
+<div id="row"><button id="career" class="quiet">Player stats</button><button id="sets" class="quiet">Settings</button></div></div>
 <p id="fnote" role="status" hidden></p>
 </div></div><p id="lv" role="status" hidden></p></div>
 <div id="splash" class="wait" role="img" aria-label="Super Awesome Cricket"><div class="zoom"><div class="rays"></div><div class="art" aria-hidden="true"><b>Super</b><b>Awesome</b><b>Cricket</b><i><svg viewBox="0 0 100 100"><defs><radialGradient id="sbL" cx=".36" cy=".3" r=".74"><stop offset="0" stop-color="#f4495a"/><stop offset=".4" stop-color="#cf1f37"/><stop offset=".78" stop-color="#94102a"/><stop offset="1" stop-color="#5e0719"/></radialGradient><radialGradient id="sbS" cx=".36" cy=".3" r=".74"><stop offset=".45" stop-color="#40000f" stop-opacity="0"/><stop offset="1" stop-color="#40000f" stop-opacity=".6"/></radialGradient><radialGradient id="sbG"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><clipPath id="sbC"><circle cx="50" cy="50" r="45"/></clipPath></defs><circle cx="50" cy="50" r="50" fill="#0c2b21"/><g clip-path="url(#sbC)"><circle cx="50" cy="50" r="45" fill="url(#sbL)"/><g fill="none" transform="rotate(28 50 50)"><path d="M50 3Q72 50 50 97" stroke="#7d0c22" stroke-width="23"/><path d="M50 3Q72 50 50 97" stroke="#b81a31" stroke-width="20"/><path d="M50 3Q72 50 50 97" stroke="#5e0719" stroke-width="1.6"/><path d="M46.032 3Q65.6 50 46.032 97M53.968 3Q78.4 50 53.968 97" stroke="#fff3dc" stroke-width="5.6" stroke-dasharray="2.7 3.1"/></g><circle cx="50" cy="50" r="45" fill="url(#sbS)"/><ellipse cx="31" cy="27" rx="15" ry="9.5" fill="url(#sbG)" transform="rotate(-42 31 27)"/><path d="M84 68A39 39 0 0 1 58 88" fill="none" stroke="#ff8d8d" stroke-opacity=".45" stroke-width="2.6" stroke-linecap="round"/></g></svg></i></div></div></div>
@@ -2326,7 +2328,7 @@ function padMove(k){const l=picks(),a=document.activeElement;if(!l.includes(a))r
   const over=up?Math.max(0,Math.max(r.left,c.left)-Math.min(r.right,c.right)):Math.max(0,Math.max(r.top,c.top)-Math.min(r.bottom,c.bottom));if(!up&&over)continue;const d=along+over*2+(up?Math.abs(r.left-c.left)*.01:0);if(d<min){min=d;best=e}}
  if(best){best.focus();best.scrollIntoView({block:'nearest'})}}
 /* circle and options: out of a menu, back towards the game. Never presses a button that would end or drop anything */
-function padBack(){for(const i of ['setok','howok','frb','resume'])if($(i).offsetParent)return $(i).click();const l=picks().filter(e=>e.closest('#acts'));if(l.length==1&&l[0].textContent=='Back')l[0].click()}
+function padBack(){if(pz)return $('act0').click();for(const i of ['setok','howok','frb','resume'])if($(i).offsetParent)return $(i).click();const l=picks().filter(e=>e.closest('#acts'));const x=l.find(e=>e.textContent=='Back');if(x)x.click()}
 function padTick(){const p=pads();if(!p)return;const now=performance.now(),ax=p.axes,std=p.mapping=='standard',two=std?[[ax[0],ax[1]],[ax[2],ax[3]]]:[[ax[0],ax[1]]],b0=p.buttons.map(q=>q.pressed),fresh=i=>b0[i]&&!held[i],used=b0.some((v,i)=>v&&!held[i])||two.some(([x,y])=>Math.hypot(x,y)>PAD.hit);
  if(used){if(!padOn){padOn=1;document.documentElement.classList.add('pad');wake()}touched()}
  const title=$('splash'),menuUp=!$('menu').hidden,live=!menuUp&&!paused&&!title;
@@ -2346,43 +2348,82 @@ addEventListener('gamepadconnected',()=>{padWatch();if(!$('menu').hidden){$('fno
 addEventListener('gamepaddisconnected',()=>{padWatch();if(!paused)$('pause').click()});
 for(const x of ['pointerdown','keydown'])addEventListener(x,()=>{if(padOn){padOn=0;document.documentElement.classList.remove('pad')}},true);
 
+/* a wide button: what it does on the left, and a few words about it on the right */
+const rowOf=(x,t,more)=>{const a=document.createElement('span'),b=document.createElement('small');a.textContent=t;b.textContent=more;x.replaceChildren(a,b);x.classList.add('rw')};
 /* one card, two uses: the home menu, or a match screen with its own buttons */
-function panel(h,m,acts,rows){paused=true;if(MP)MP.on='';$('fr').hidden=$('lp').hidden=$('lv').hidden=true;$('card').className='';$('board').hidden=true;$('menu').hidden=false;$('menu').scrollTop=0;$('title').textContent=h;$('blurb').textContent=m;$('blurb').hidden=!m;$('home').hidden=!!acts;$('me').hidden=true;$('fnote').hidden=true;$('acts').hidden=!acts;$('sim').hidden=$('stats').hidden=$('pick').hidden=$('how').hidden=$('set').hidden=true;$('acts').replaceChildren(...(acts||[]).map(([t,fn,quiet],i)=>{const x=document.createElement('button');x.id='act'+i;x.textContent=t;if(quiet)x.className='quiet';x.onclick=fn;return x}));
+function panel(h,m,acts,rows){paused=true;pz=0;if(MP)MP.on='';$('fr').hidden=$('lp').hidden=$('lv').hidden=true;$('card').className='';$('board').hidden=true;$('menu').hidden=false;$('menu').scrollTop=0;$('title').textContent=h;$('blurb').textContent=m;$('blurb').hidden=!m;$('home').hidden=!!acts;$('me').hidden=true;$('fnote').hidden=true;$('acts').hidden=!acts;$('sim').hidden=$('stats').hidden=$('pick').hidden=$('how').hidden=$('set').hidden=true;$('acts').replaceChildren(...(acts||[]).map(([t,fn,quiet,more],i)=>{const x=document.createElement('button');x.id='act'+i;if(more==null)x.textContent=t;else rowOf(x,t,more);x.classList.toggle('quiet',!!quiet);x.onclick=fn;return x}));
  $('lines').hidden=!(rows&&rows.length);$('lines').replaceChildren(...(rows||[]).map(q=>{const d=document.createElement('div');for(const v of q){const e=document.createElement('span');e.textContent=v;d.append(e)}return d}));hud()}
 /* the instructions. then: where to go afterwards */
 function howTo(then){panel('How to play','',[]);$('acts').hidden=true;$('how').hidden=false;$('nohow').checked=!!save.noHow;$('howpc').hidden=!WIDE&&!padTimer;$('howok').onclick=()=>{wake();then()}}
 $('nohow').onchange=()=>{save.noHow=$('nohow').checked;keep()};
-$('howto').onclick=()=>howTo(()=>menu());
-$('sets').onclick=()=>{panel('Settings','',[]);$('acts').hidden=true;$('set').hidden=false};$('setok').onclick=()=>menu();
-function menu(h){if(MP)return liveFlow();panel(h||'Super Awesome Cricket','');
- $('resume').hidden=!(G||M);$('resume').textContent=G?(G.nets?'Resume nets':'Resume innings'):M?'Resume '+(M.live?'live match':called(M)):'';$('cup').textContent=M&&M.cup&&M.ph!='done'?'Tournament table':save.cup&&save.cup.won==null?'Tournament: your '+cupName(cupMine(save.cup)||{k:'f'})+' is next':'Start a tournament';
- {const c=save.ser,on=c&&c.x.length<c.n;$('series').textContent=M&&M.ser&&M.ph!='done'?'Series scores':on?'Series: your '+serName(c.f,c.x.length)+' is next':'Start a series'}
- $('cont').hidden=!(G&&G.nets&&M);if(M)$('cont').textContent='Resume '+called(M);
- $('dec').hidden=!(G&&!G.nets&&M.f=='test'&&M.inn.length<4&&G.b>0);$('diff').textContent=diffLab();
- const inv=save.inv;$('inv').hidden=!inv||!!(M&&M.ch&&M.ch.s==inv.s);if(inv)$('inv').textContent='Chase '+(inv.a.n||'your friend')+"'s "+tally(inv.a.l).r;
- if(M&&M.ch&&save.hold){$('cont').hidden=false;$('cont').textContent='Back to your '+called(save.hold)}
- $('levels').innerHTML=Object.keys(FMT).filter(k=>!FMT[k].hide).map(k=>`<button id="f-${k}"><span>${FMT[k].n}</span><small>${FMT[k].d}</small></button>`).join('')+'<button id="f-nets"><span>Nets</span><small>Practise your timing</small></button>'}
+$('howto').onclick=()=>howTo(settings);
+function settings(){panel('Settings','',[]);$('acts').hidden=true;$('set').hidden=false;$('diff').hidden=!!MP;$('diff').textContent=diffLab()}
+$('sets').onclick=settings;$('setok').onclick=()=>back();
+/* pz: the pause menu is showing. inGame: it was the last menu, so Settings goes back to it and not to the main menu */
+let pz=0,inGame=0;
+const back=()=>inGame&&G&&!MP?pauseMenu():menu();
+/* only what is useful in the middle of an innings. Everything else is on the main menu */
+function pauseMenu(msg){if(MP)return liveFlow();const n=G.nets,m=M&&M.ph!='done';
+ panel(n?'Nets':'Paused',msg||'',[[n?'Resume nets':'Resume innings',()=>go(),0,n?'Practise your timing':score(G)],
+  ...!n&&M.inn.some(x=>x.b)?[['Scorecard',()=>scorePage(()=>pauseMenu(msg)),1,'This match so far']]:[],
+  ...!n&&M.f=='test'&&M.inn.length<4&&G.b>0?[['Declare innings',e=>sure(e.currentTarget,'Tap again to declare',()=>{G.dec=true;finish()}),1,'Close it at '+G.r]]:[],
+  ...n?[['Level',e=>{nextLevel();rowOf(e.currentTarget,'Level',DIFFS[save.diff].n)},1,DIFFS[save.diff].n]]:[],
+  ['Settings',settings,1,'Sound, effects, how to play'],
+  ['Main menu',()=>{if(n){G=null;ph='idle';shot=res=null;note=''}menu()},1,!n?'Your match is saved':m?'Your '+(M.live?'live match':called(M))+' is saved':'']]);pz=inGame=1}
+function menu(){if(MP)return liveFlow();panel('Super Awesome Cricket','');inGame=0;const cap=x=>x[0].toUpperCase()+x.slice(1),on=G||M,inv=save.inv;
+ $('resume').hidden=!on;if(on)rowOf($('resume'),M&&M.ph=='done'?'See the result':'Carry on',M?cap(M.live?'live match':called(M))+(G&&!G.nets?', '+G.r+'/'+G.w:''):'Nets');
+ $('play').classList.toggle('quiet',!!on);rowOf($('cups'),'Series and tournament',[cupNow(),serNow()].find(Boolean)||'Play for a trophy');
+ rowOf($('chal'),'Play a friend',turns()?'Your turn':'Online or offline');
+ $('inv').hidden=!inv||!!(M&&M.ch&&M.ch.s==inv.s);if(inv)rowOf($('inv'),'Chase '+(inv.a.n||'your friend')+"'s "+tally(inv.a.l).r,'5 overs');
+ $('cont').hidden=!(M&&M.ch&&save.hold);if(M&&M.ch&&save.hold)rowOf($('cont'),'Back to your match',cap(called(save.hold)))}
+/* what is next in the series or tournament being played, if there is one */
+const cupNow=()=>save.cup&&save.cup.won==null?`Your ${cupName(cupMine(save.cup)||{k:'f'})} is ${M&&M.cup&&M.ph!='done'?'under way':'next'}`:'',
+ serNow=()=>{const c=save.ser;return c&&c.x.length<c.n?`Your ${serName(c.f,c.x.length)} is ${M&&M.ser&&M.ph!='done'?'under way':'next'}`:''};
+/* both ways to play a friend. turns: how many offline matches are waiting for this player */
+const offline=()=>typeof showOffline=='function',turns=()=>typeof mailMine=='function'?mailMine():0;
+function friendsPage(){const n=turns();panel('Play a friend','',[['Play a friend online',()=>showFriends(),0,'Both at once'],...offline()?[['Play a friend offline',()=>showOffline(),1,n?n==1?'Your turn':'Your turn in '+n:'Take turns by message']]:[],['Main menu',()=>menu(),1]])}
+function cupsPage(){const c=cupNow(),q=serNow();panel('Series and tournament','',[[q?'Series':'Start a series',()=>{wake();if(save.full)goFull();q?serPage():serStart()},!q&&c?1:0,q||'3 or 5 matches'],[c?'Tournament':'Start a tournament',()=>{wake();if(save.full)goFull();c?cupPage():cupStart()},!c&&q?1:0,c||'Eight teams, all T20'],['Main menu',()=>menu(),1]])}
 /* the times of day each format can be played at, and the one last chosen */
 const TIMES={t20:[['day','Day'],['night','Night, under lights']],odi:[['day','Day'],['dn','Day into night']],test:[['day','Day, red ball'],['dn','Day into night, pink ball']]},timeOf=f=>(TIMES[f].find(x=>x[0]==(save.tod||{})[f])||TIMES[f][0])[0];
 /* choose the ground, the time and both teams, then start. go gets the two teams. The last choice is remembered */
 const teamBtn=(i,on,off,fn)=>{const x=document.createElement('button'),k=document.createElement('i'),c=TEAMS[i-OLD].c;k.style.background=`linear-gradient(90deg,${c[0]} 50%,${c.slice(1).sort((a,b)=>apart(b,c[0])-apart(a,c[0]))[0]} 50%)`;x.append(k,OPPS[i]);x.setAttribute('aria-pressed',on);x.disabled=off;x.onclick=fn;return x};
-function pickTeams(title,go,solo,f,ser){const T=()=>{if(ser)f=save.sf;const test=f=='test',box=$('pick'),mk=teamBtn,h=t=>{const e=document.createElement('h2');e.textContent=t;return e},all=league(save.team);
-  if(save.vs==save.team)save.vs=-1;const any=document.createElement('button');any.className='any';any.textContent='Surprise me';any.setAttribute('aria-pressed',save.vs<0);any.onclick=()=>{save.vs=-1;T()};
-  box.replaceChildren(h('Your team'),...all.map(i=>mk(i,i==save.team,false,()=>{save.team=i;T()})),...solo?[]:[h('Opposition'),any,...all.map(i=>mk(i,i==save.vs,i==save.team,()=>{save.vs=i;T()}))]);if(test){const opt=(on,t,fn)=>{const x=document.createElement('button');x.textContent=t;x.className='opt';x.setAttribute('aria-pressed',on);x.onclick=()=>{fn();T()};return x};box.prepend(h('Length'),opt(save.len!='full','Quick: 10 overs a session',()=>save.len='quick'),opt(save.len=='full','Full: 30 overs a session',()=>save.len='full'),h('Wearing pitch'),opt(save.wear!==false,'On: harder on days 3 to 5',()=>save.wear=true),opt(save.wear===false,'Off: same every day',()=>save.wear=false))}
-  /* the ground and the time of day. The little picture is the shape of the rope */
-  const swap=w=>{if(isW(save.team)==w)return;const to=w?OLD+SIDES:OLD;save.team=like(save.team,to);if(save.vs>=OLD)save.vs=like(save.vs,to)},who=[["Men's",false],["Women's",true]].map(([t,w])=>{const x=document.createElement('button');x.textContent=t;x.className='opt';x.setAttribute('aria-pressed',isW(save.team)==w);x.onclick=()=>{swap(w);T()};return x});
-  if(ser){const opt=(on,t,fn)=>{const x=document.createElement('button');x.textContent=t;x.className='opt';x.setAttribute('aria-pressed',on);x.onclick=()=>{fn();T()};return x},three=document.createElement('div');three.className='three';three.append(...[['t20','T20'],['odi','One-day'],['test','Test']].map(([k,n])=>opt(f==k,n,()=>save.sf=k)));
-   /* the format goes last, so a Test's length and pitch come up right under it */
-   box.prepend(h('Matches'),...[3,5].map(n=>opt(save.sn==n,n+' matches',()=>save.sn=n)),h('Format'),three)}
-  else if(f){const opt=(on,t,fn)=>{const x=document.createElement('button');x.append(t);x.className='opt';x.setAttribute('aria-pressed',on);x.onclick=()=>{fn();T()};return x},tod=timeOf(f);
-   box.prepend(h('Ground'),...GROUNDS.map((q,i)=>{const x=opt((save.gd||0)==i,q.n,()=>save.gd=i),k=document.createElement('i'),s=document.createElement('small');k.className='rope';k.style.cssText=`width:${q.a*.38}px;height:${q.b*.38}px`;s.textContent=`${q.d}. ${Math.round(toRope(0,q))} m straight, ${Math.round(toRope(Math.PI/2,q))} m square`;x.className='opt gd'+lone(i);x.prepend(k);x.append(s);return x}),h('Time'),...TIMES[f].map(([k,t])=>opt(tod==k,t,()=>save.tod={...save.tod,[f]:k})))}
-  box.prepend(h('Teams'),...who)};
- panel(title,solo||ser||'',[[solo?'Make the draw':ser?'Start the series':'Start',()=>{keep();go(save.team,save.vs<0?rival(save.team):save.vs)}],['Main menu',()=>menu(),1]]);$('pick').hidden=false;T()}
+/* a set-up button. key says which one it is, so that it can be picked again once the page has been drawn again */
+const optBtn=(on,t,fn,key,cls='opt')=>{const x=document.createElement('button');x.append(t);x.className=cls;x.setAttribute('aria-pressed',on);x.dataset.k=key||t;x.onclick=fn;return x};
+/* one line of the set-up with the choice so far. A tap opens the choices under it, and only one line is open at a time. st.open: which. draw(key) draws the page again */
+const foldRow=(st,k,name,now,draw,kids)=>{const x=document.createElement('button'),v=document.createElement('span'),on=st.open==k;v.textContent=now;x.append(name,v);x.className='fold';x.dataset.k=k;x.setAttribute('aria-expanded',on);x.onclick=()=>{st.open=on?'':k;draw(k)};if(!on)return [x];const d=document.createElement('div');d.className='under';d.append(...kids());return [x,d]};
+/* after drawing again: stay on the same button, and show a line that has just opened with its choices */
+const foldAt=(box,st,k)=>{const x=k&&[...box.querySelectorAll('button')].find(e=>e.dataset.k==k);if(!x)return;spot=null;x.focus({preventScroll:true});x.scrollIntoView({block:st.open==k?'start':'nearest'})};
+const threeOf=(...x)=>{const d=document.createElement('div');d.className='three';d.append(...x);return d},headOf=t=>{const e=document.createElement('h2');e.textContent=t;return e};
+/* the grounds to choose from. The little picture is the shape of the rope. at: the one chosen, or -1 for a surprise */
+const groundBtns=(at,set)=>[optBtn(at<0,'Surprise me',()=>set(-1),'gd-1','any'),...GROUNDS.map((q,i)=>{const x=optBtn(at==i,q.n,()=>set(i),'gd'+i,'opt gd'+lone(i)),k=document.createElement('i'),s=document.createElement('small');k.className='rope';k.style.cssText=`width:${q.a*.38}px;height:${q.b*.38}px`;s.textContent=`${q.d}. ${Math.round(toRope(0,q))} m straight, ${Math.round(toRope(Math.PI/2,q))} m square`;x.prepend(k);x.append(s);return x})];
+const groundName=i=>i<0?'Surprise me':GROUNDS[i].n,teamName=i=>OPPS[i]+(isW(i)?", women's":'');
+/* a surprise ground: any but the last one played on */
+const anyGround=()=>pick(GROUNDS.map((q,i)=>i).filter(i=>i!=save.gl));
+/* f: this is a single match, and its format is kept in save.mf. ser: this is a series, with its format in save.sf.
+   own: a match with choices of its own instead of the format. fmt() says which format's times and Test lines to show, top(draw,st) gives what goes above the level, and back() is where Back goes */
+function pickTeams(title,go,solo,f,ser,own){const st={open:''},box=$('pick');const T=key=>{const k=own?own.fmt():ser?save.sf:f?save.mf:'',test=k=='test',all=league(save.team),
+   set=(fn,to)=>()=>{fn();if(to)st.open='';T(to)},opt=(on,t,fn,key,to)=>optBtn(on,t,()=>{fn();if(to)st.open='';T(to||key)},key),team=(i,on,off,fn,to)=>{const x=teamBtn(i,on,off,set(fn,to));x.dataset.k=to+i;return x},
+   swap=w=>{if(isW(save.team)==w)return;const to=w?OLD+SIDES:OLD;save.team=like(save.team,to);if(save.vs>=OLD)save.vs=like(save.vs,to)};
+  if(save.vs==save.team)save.vs=-1;const tod=f&&!ser?timeOf(k):'';
+  box.replaceChildren(
+   ...own?own.top(T,st):k?[headOf('Format'),threeOf(...[['t20','T20'],['odi','50 over'],['test','Test']].map(([q,n])=>opt(k==q,n,()=>{if(ser)save.sf=q;else save.mf=q;if(st.open!='tm'&&st.open!='vs'&&st.open!='gd')st.open=''},'f'+q)))]:[],
+   ...ser?[headOf('Matches'),...[3,5].map(n=>opt(save.sn==n,n+' matches',()=>save.sn=n,'n'+n))]:[],
+   headOf('Level'),threeOf(...LEVELS.map(i=>opt(save.diff==i,DIFFS[i].n,()=>save.diff=i,'d'+i))),
+   headOf(solo||ser?'Teams':'Match'),
+   ...foldRow(st,'tm','Your team',teamName(save.team),T,()=>[...[["Men's",false],["Women's",true]].map(([t,w])=>opt(isW(save.team)==w,t,()=>swap(w),'w'+w)),...all.map(i=>team(i,i==save.team,false,()=>save.team=i,'tm'))]),
+   ...solo?[]:foldRow(st,'vs','Opposition',save.vs<0?'Surprise me':OPPS[save.vs],T,()=>[optBtn(save.vs<0,'Surprise me',set(()=>save.vs=-1,'vs'),'vs-1','any'),...all.map(i=>team(i,i==save.vs,i==save.team,()=>save.vs=i,'vs'))]),
+   ...f&&!ser?[...foldRow(st,'gd','Ground',groundName(save.gd),T,()=>groundBtns(save.gd,i=>set(()=>save.gd=i,'gd')())),...foldRow(st,'tod','Time',TIMES[k].find(q=>q[0]==tod)[1],T,()=>TIMES[k].map(([q,t])=>opt(tod==q,t,()=>save.tod={...save.tod,[k]:q},'t'+q,'tod')))]:[],
+   ...test?[...foldRow(st,'len','Length',save.len=='full'?'Full: 30 overs a session':'Quick: 10 overs a session',T,()=>[opt(save.len!='full','Quick: 10 overs a session',()=>save.len='quick','lq','len'),opt(save.len=='full','Full: 30 overs a session',()=>save.len='full','lf','len')]),
+    ...foldRow(st,'wear','Wearing pitch',save.wear===false?'Off':'On',T,()=>[opt(save.wear!==false,'On: harder on days 3 to 5',()=>save.wear=true,'wy','wear'),opt(save.wear===false,'Off: same every day',()=>save.wear=false,'wn','wear')])]:[]);
+  if(key)keep();foldAt(box,st,key)};
+ /* a single match takes the place of one already under way, so that asks first. A series or tournament asks when its first match starts */
+ const start=()=>{keep();go(save.team,save.vs<0?rival(save.team):save.vs)},drop=()=>f&&!ser&&!own?[M&&M.ph!='done',save.hold].filter(Boolean).length:0;
+ panel(title,solo||ser||'',[[solo?'Make the draw':ser?'Start the series':'Start',()=>{const n=drop();n?sure($('act0'),n>1?'Tap again to drop both matches':'Tap again to drop your current match',start):start()}],[solo||ser||own?'Back':'Main menu',()=>own?own.back():solo||ser?cupsPage():menu(),1]]);box.hidden=false;T()}
 /* ---------- series screens ---------- */
 const serTitle=c=>({t20:'T20',odi:'One-day',test:'Test'})[c.f]+' series';
 function serStart(){if(!TIMES[save.sf])save.sf='t20';if(![3,5].includes(save.sn))save.sn=3;
  pickTeams('Series',(tm,opp)=>{const f=save.sf;if(save.hold&&save.hold.ser)save.hold=null;if(M&&M.ser){M=null;G=null}save.ser={...newSer(f,save.sn,tm,opp,save.diff,TIMES[f].map(x=>x[0])),id:1+Math.floor(Math.random()*1e9),...(f=='test'?{len:save.len=='full'?'full':'quick',wear:save.wear!==false}:{})};keep();serPage()},
-  null,null,'One team, match after match, moving from ground to ground by day and by night. You play on '+DIFFS[save.diff].n+' level.')}
+  null,null,'One team, match after match, moving from ground to ground by day and by night.')}
 /* your next match: back to one already under way, or a new one */
 function serPlay(x){const c=save.ser,i=c.x.length,on=q=>q&&q.ser==c.id&&q.ph!='done';
  if(on(M)){G=null;return flow()}if(on(save.hold))return M&&M.ph!='done'?sure(x,'Tap again to drop your '+(M.live?'live match':'challenge'),()=>{leave();flow()}):(leave(),flow());
@@ -2398,7 +2439,7 @@ function serPage(){const c=save.ser;if(!c)return serStart();const q=serTally(c),
  box.replaceChildren(...parts);box.hidden=false;if(q.won=='you'&&!still)party(90)}
 /* ---------- tournament screens ---------- */
 const CUP_SVG='<svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><path d="M30 22H12c0 24 10 36 26 38M90 22h18c0 24-10 36-26 38" fill="none" stroke="#e0a92e" stroke-width="7"/><path d="M28 12h64c0 40-8 60-32 64C36 72 28 52 28 12z" fill="#ffd84d"/><path d="M40 18c0 28 4 42 14 50-14-6-20-24-20-50z" fill="#fff3b8"/><path d="M54 74h12l3 18H51z" fill="#e0a92e"/><path d="M38 92h44v14H38z" fill="#a07a4c"/></svg>';
-function cupStart(){pickTeams('Tournament',tm=>{const go=()=>{if(save.hold&&save.hold.cup)save.hold=null;if(M&&M.cup){M=null;G=null}save.cup={...newCup(tm,save.diff),id:1+Math.floor(Math.random()*1e9)};cupOn(save.cup);keep();cupPage()};go()},'Eight teams in two groups of four, all T20. The top two in each group play the semi-finals. Every round is at a different ground, with the final at the Colosseum under lights. You play on '+DIFFS[save.diff].n+' level.')}
+function cupStart(){pickTeams('Tournament',tm=>{const go=()=>{if(save.hold&&save.hold.cup)save.hold=null;if(M&&M.cup){M=null;G=null}save.cup={...newCup(tm,save.diff),id:1+Math.floor(Math.random()*1e9)};cupOn(save.cup);keep();cupPage()};go()},'Eight teams in two groups of four, all T20. The top two in each group play the semi-finals. Every round is at a different ground, with the final at the Colosseum under lights.')}
 /* your next match: back to one already under way, or a new one */
 function cupPlay(x){const c=save.cup,on=q=>q&&q.cup==c.id&&q.ph!='done',m=cupMine(c);
  if(on(M)){G=null;return flow()}if(on(save.hold))return M&&M.ph!='done'?sure(x,'Tap again to drop your '+(M.live?'live match':'challenge'),()=>{leave();flow()}):(leave(),flow());
@@ -2455,7 +2496,7 @@ function readLink(){const m=/^#c=([\w-]+)$/.exec(location.hash);if(!m)return fal
  if(!c&&MP)return true;if(!c){panel('That link did not work','It may have been cut short when it was sent. Ask your friend to send it again.',[['Main menu',()=>menu()]]);return true}
  if(!c.b)save.inv=c;keep();if(MP)return true;settle();invite(c);return true}
 addEventListener('hashchange',()=>readLink()||invited());
-$('chal').onclick=()=>{wake();showFriends()};
+$('chal').onclick=()=>{wake();friendsPage()};
 $('inv').onclick=()=>save.inv&&invite(save.inv);
 /* ---------- live matches ----------
  Two phones, one batting at a time. The other sees every ball. The phones talk straight to each other over WebRTC, the way Super Awesome Golf does it: PeerJS's free public server only introduces them, and its relays help when they can't reach each other.
@@ -2486,7 +2527,7 @@ function peerLine(post,open,hear,gone){let id='dc_'+uid();const send=(t,q)=>post
 /* ---- the host's side ---- */
 const quietNow=()=>{if(G){G=null;ph='idle';shot=res=null;note=''}settle()};
 function hostGame(old){quietNow();opening(old);MP={met:!old||!old.M&&old.met!==false,M:old&&old.M,host:true,k:0,code:old?old.code:gameCode(),token:old?old.token:uid(),lines:new Map(),line:null,up:false,ready:false,S:old?old.S:null,view:old&&old.S?'':'room',
-  room:old?old.room:{o:5,wear:1,d:save.diff,gd:save.gd||0,tod:timeOf('t20'),p:[{n:save.name||'Host',tm:save.team}]}};MP.quiet=Date.now();touched();awake();listen();keep();liveFlow()}
+  room:old?old.room:{o:5,wear:1,d:save.diff,gd:save.gd<0?0:save.gd,any:save.gd<0?1:0,tod:timeOf('t20'),p:[{n:save.name||'Host',tm:save.team}]}};MP.quiet=Date.now();touched();awake();listen();keep();liveFlow()}
 function listen(){const X=MP;let br;try{br=broker(NET.name+X.code,X.token,(type,src,p)=>{if(MP!=X||X.br!=br)return;
   if(type=='READY'){X.ready=true;return changed()}
   if(type=='SHUT'||type=='ERROR'||type=='ID-TAKEN'){X.br=null;X.ready=false;X.again=Date.now()+3000;if(type=='ID-TAKEN'&&!X.S&&!X.room.p[1]){X.code=gameCode();X.again=0;keep()}return changed()}
@@ -2503,7 +2544,7 @@ function hostHears(L,m){const X=MP;if(!X||!X.host)return;const r=X.room;
   const old=X.line;X.line=L;linked(X);if(old&&old!=L)old.end();const was=p&&p.id==id?p:null;if(!was&&X.S){X.S=null;X.view='room'}
   r.p[1]={id,n:tidy(m.n)||'Guest',tm:was?was.tm:anyTeam(m.tm,r.p[0].tm)};take(m.S);tellRoom();return changed()}
  if(X.line!=L)return;if(m.t=='me'&&r.p[1]){if(m.tm!=r.p[0].tm)r.p[1].tm=anyTeam(m.tm,r.p[0].tm);tellRoom();return changed()}hears(m)}
-function startLive(){const X=MP;if(!X.up||!X.room.p[1])return;X.S=liveNew(X.room,X.room.p);X.view='';touched();tellRoom();liveFlow()}
+function startLive(){const X=MP;if(!X.up||!X.room.p[1])return;if(X.room.any)X.room.gd=anyGround();save.gl=X.room.gd;X.S=liveNew(X.room,X.room.p);X.view='';touched();tellRoom();liveFlow()}
 /* ---- the guest's side ---- */
 function joinGame(code,old){quietNow();opening(old);MP={met:!old||!old.M&&old.met!==false,M:old&&old.M,host:false,k:1,code,room:old?old.room:null,S:old?old.S:null,view:old&&old.S?'':'room',tries:0,up:false,line:null};MP.quiet=Date.now();touched();awake();dial();liveFlow()}
 function dial(){const X=MP;X.since=Date.now();X.tries++;X.first=X.first||X.since;X.far=0; /* how far this try got: 1 reached the broker, 2 heard back from the host */
@@ -2516,7 +2557,7 @@ function dial(){const X=MP;X.since=Date.now();X.tries++;X.first=X.first||X.since
   else if(type=='SHUT'||type=='ERROR'||type=='ID-TAKEN')L?L.end():lost()})}catch(e){X.again=Date.now()+5000}X.br=br}
 function guestHears(L,m){const X=MP;if(!X||X.line!=L)return;if(m.t=='no')return leaveLive(String(m.why).slice(0,120));
  if(m.t=='room'){const r=m.room,ok=(v,a)=>a.includes(v);if(!r||!Array.isArray(r.p)||r.p.length!=2||!ok(r.o,LIVE.overs)||!DIFFS[r.d]||!GROUNDS[r.gd]||!r.p.every(p=>p&&TEAMS[p.tm-OLD])||isW(r.p[0].tm)!=isW(r.p[1].tm))return;
-  X.room={o:r.o,wear:r.wear?1:0,d:r.d,gd:r.gd,tod:todOf(r.o,r.tod),p:r.p.map((p,i)=>({n:tidy(p.n)||'Player '+(i+1),tm:p.tm}))};take(m.S);keep();return changed()}
+  X.room={o:r.o,wear:r.wear?1:0,d:r.d,gd:r.gd,any:r.any?1:0,tod:todOf(r.o,r.tod),p:r.p.map((p,i)=>({n:tidy(p.n)||'Player '+(i+1),tm:p.tm}))};take(m.S);keep();return changed()}
  hears(m)}
 /* ---- both ---- */
 function hears(m){const X=MP;X.quiet=Date.now();if(m.t=='ping'){X.idle=clamp(+m.idle||0,0,3600);const e=X.eyes;X.eyes=!!m.see;if(X.eyes&&!e)showAgain();if(!!m.can!=!!X.can){X.can=!!m.can;changed()}}else if(m.t=='v')viewHears(m);else if(m.t=='s'){X.idle=0;take(m.S);keep()}
@@ -2657,10 +2698,16 @@ function showRoom(){const X=MP,r=X.room;if(!r)return panel('Joining game '+X.cod
  if(X.host)$('act0').disabled=!X.up||!p;const parts=[];
  if(X.host){const c=el('div',null,'code'),x=el('button','Send invite');x.onclick=()=>inviteTo(X.code);c.append(el('b',X.code),x);parts.push(c)}
  for(const k of [0,1]){const q=r.p[k],d=el('div',null,'who');d.append(el('span',q?(k==X.k?'You':q.n):'Waiting for your friend'),el('span',q?OPPS[q.tm]:''));parts.push(d)}
- if(!X.host)parts.push(el('p',`${isW(me.tm)?"Women's teams. ":''}${isT(r)?`${liveName(r.o)} with two innings each`:r.o+' overs each'} on ${DIFFS[r.d].n} level, ${r.tod=='dn'?'day into night':'a '+r.tod+' game'}${atGround(r.gd)}.`+(isT(r)?` ${r.o=='quick'?10:30} overs a session, for five days. ${r.wear?'The pitch wears.':''}`:'')));$('stats').replaceChildren(...parts);$('stats').hidden=false;
- const box=$('pick');box.replaceChildren(el('h2','Your team'),...league(me.tm).map(i=>teamBtn(i,i==me.tm,!!other&&i==other.tm,()=>{save.team=me.tm=i;if(X.host)tellRoom();else{keep();if(X.line)X.line.say({t:'me',tm:i})}changed()})));
- if(X.host)box.prepend(el('h2','Teams'),...[["Men's",OLD],["Women's",OLD+SIDES]].map(([t,to])=>opt(isW(me.tm)==isW(to),t,()=>{for(const q of r.p)q.tm=like(q.tm,to);save.team=me.tm;tellRoom();changed()})));
- if(X.host)box.append(el('h2','Match'),...LIVE.overs.map(n=>opt(r.o==n,liveName(n),()=>{r.o=n;r.tod=todOf(n,r.tod);tellRoom();changed()})),...isT(r)?[el('h2','Wearing pitch'),opt(r.wear,'On',set('wear',1)),opt(!r.wear,'Off',set('wear',0))]:[],el('h2','Level'),...LEVELS.map(i=>opt(r.d==i,DIFFS[i].n,set('d',i))),el('h2','Ground'),...GROUNDS.map((q,i)=>{const x=opt(r.gd==i,q.n,set('gd',i));x.className+=lone(i);return x}),el('h2','Time'),opt(r.tod=='day','Day',set('tod','day')),opt(r.tod!='day',isT(r)?'Day into night':'Night',set('tod',todOf(r.o,'night'))));
+ if(!X.host)parts.push(el('p',`${isW(me.tm)?"Women's teams. ":''}${isT(r)?`${liveName(r.o)} with two innings each`:r.o+' overs each'} on ${DIFFS[r.d].n} level, ${r.tod=='dn'?'day into night':'a '+r.tod+' game'}${r.any?' at a surprise ground':atGround(r.gd)}.`+(isT(r)?` ${r.o=='quick'?10:30} overs a session, for five days. ${r.wear?'The pitch wears.':''}`:'')));$('stats').replaceChildren(...parts);$('stats').hidden=false;
+ const box=$('pick'),st=X.fold=X.fold||{open:''},draw=k=>{const y=$('menu').scrollTop;liveFlow();$('menu').scrollTop=y;foldAt(box,st,k)},teams=()=>league(me.tm).map(i=>teamBtn(i,i==me.tm,!!other&&i==other.tm,()=>{save.team=me.tm=i;if(X.host)tellRoom();else{keep();if(X.line)X.line.say({t:'me',tm:i})}st.open='';changed()}));
+ if(!X.host)box.replaceChildren(headOf('Your team'),...teams());
+ else{const put=(fn,to)=>()=>{fn();if(to)st.open='';tellRoom();draw(to)},o=(on,t,fn,to)=>optBtn(on,t,put(fn,to),to+t);
+  box.replaceChildren(headOf('Level'),threeOf(...LEVELS.map(i=>optBtn(r.d==i,DIFFS[i].n,()=>{r.d=i;tellRoom();draw('d'+i)},'d'+i))),headOf('Match'),
+   ...foldRow(st,'o','Length',isT(r)?liveName(r.o):r.o+' overs each',draw,()=>LIVE.overs.map(n=>o(r.o==n,liveName(n),()=>{r.o=n;r.tod=todOf(n,r.tod)},'o'))),
+   ...foldRow(st,'tm','Your team',teamName(me.tm),draw,()=>[...[["Men's",OLD],["Women's",OLD+SIDES]].map(([t,to])=>optBtn(isW(me.tm)==isW(to),t,()=>{for(const q of r.p)q.tm=like(q.tm,to);save.team=me.tm;tellRoom();draw('w'+to)},'w'+to)),...teams()]),
+   ...foldRow(st,'gd','Ground',groundName(r.any?-1:r.gd),draw,()=>groundBtns(r.any?-1:r.gd,i=>put(()=>{r.any=i<0?1:0;if(i>=0)r.gd=i},'gd')())),
+   ...foldRow(st,'tod','Time',r.tod=='day'?'Day':isT(r)?'Day into night':'Night',draw,()=>[o(r.tod=='day','Day',()=>r.tod='day','tod'),o(r.tod!='day',isT(r)?'Day into night':'Night',()=>r.tod=todOf(r.o,'night'),'tod')]),
+   ...isT(r)?foldRow(st,'wear','Wearing pitch',r.wear?'On':'Off',draw,()=>[o(r.wear,'On',()=>r.wear=1,'wear'),o(!r.wear,'Off',()=>r.wear=0,'wear')]):[])}
  box.hidden=false}
 async function inviteTo(code){const text='Play me live at Super Awesome Cricket. Game code: '+code,url=location.href.split('#')[0]+'#join='+code,say=x=>{$('fnote').textContent=x;$('fnote').hidden=false;$('fnote').scrollIntoView({block:'nearest'})};
  if(navigator.share)try{await navigator.share({title:'Super Awesome Cricket',text,url});return}catch(e){if(e&&e.name=='AbortError')return}
@@ -2677,16 +2724,16 @@ function shelve(){if(MP||!M||!M.live)return;const o=mpOld();if(o&&o.S&&o.S.g==M.
 function opening(old){const g=old&&old.S&&old.S.g;if(M&&M.live&&M.live!=g){shelve();M=save.hold||null;save.hold=null}if(g)save.later=laters().filter(o=>o.S.g!=g)}
 const goBack=o=>o.host?hostGame(o):joinGame(o.code,o);
 function rejoin(){const o=mpOld();if(!o||!o.S){save.mp=null;return leave()}goBack(o)}
-function showFriends(msg){panel('Play a friend live',msg||'One of you hosts and sends the code. You take turns to bat. While the other player bats, watch them play or follow the ball by ball commentary.',[]);$('acts').hidden=true;$('fr').hidden=false;askName();
+function showFriends(msg){panel('Play a friend online',msg||'One of you hosts and sends the code. You take turns to bat. While the other player bats, watch them play or follow the ball by ball commentary.',[]);$('acts').hidden=true;$('fr').hidden=false;askName();
  const o=mpOld(),him=o=>o.room&&o.room.p[1-o.k]?' with '+o.room.p[1-o.k].n:'';$('again2').replaceChildren(...[...o?[[o,'Go back to game '+o.code]]:[],...laters().map(o=>[o,'Carry on your Test'+him(o)])].map(([o,t])=>{const x=el('button',t,'quiet');x.onclick=()=>{wake();if(named()){if(save.full)goFull();goBack(o)}};return x}));$('again2').hidden=!$('again2').children.length}
 const frSay=x=>{$('fnote').textContent=x;$('fnote').hidden=false},named=()=>{if(myName())return true;frSay('Type your name first, so your friend knows who you are.');$('name').focus();return false};
 $('hostb').onclick=()=>{wake();if(named()){if(save.full)goFull();hostGame()}};
 $('joinb').onclick=()=>{wake();const k=codeOf($('jc').value),o=[mpOld(),...laters()].find(o=>o&&o.code==k);if(!named())return;if(k.length<4){frSay('Game codes have 4 letters or numbers.');$('jc').focus();return}if(save.full)goFull();o?goBack(o):joinGame(k)};
-$('jc').onkeydown=e=>{if(e.key=='Enter')$('joinb').onclick()};$('frb').onclick=()=>menu();
+$('jc').onkeydown=e=>{if(e.key=='Enter')$('joinb').onclick()};$('frb').onclick=()=>friendsPage();
 /* an invite link that somebody shared */
 function invited(){const m=/^#join=([a-z0-9]{4})$/i.exec(location.hash);if(!m)return false;history.replaceState(null,'',location.pathname+location.search);if(MP)return true;if(!paused)$('pause').onclick();settle();showFriends('You have been invited to game '+codeOf(m[1])+'. Check your name, then tap Join.');$('jc').value=codeOf(m[1]);return true}
-function newMatch(f){pickTeams(FMT[f].n,(tm,opp)=>startMatch(f,tm,opp,{gd:save.gd||0,tod:timeOf(f)}),null,f)}
-function startMatch(f,tm,opp,more){shelve();save.hold=save.mp=null;G=null;ph='idle';shot=res=null;M={f,d:save.diff,tm,opp,...(f=='test'?{len:save.len=='full'?'full':'quick',wear:save.wear!==false}:{}),...more,out:[twelfth(tm),twelfth(opp)],won:Math.random()<.5,pick:Math.random()<.5?'bat':'bowl',first:null,inn:[],ph:'toss'};keep();flow()}
+function newMatch(f){if(TIMES[f])save.mf=f;if(!TIMES[save.mf])save.mf='t20';pickTeams('Play a match',(tm,opp)=>startMatch(save.mf,tm,opp,{gd:save.gd<0?anyGround():save.gd,tod:timeOf(save.mf)}),null,1)}
+function startMatch(f,tm,opp,more){shelve();if(more&&more.gd!=null)save.gl=more.gd;save.hold=save.mp=null;G=null;ph='idle';shot=res=null;M={f,d:save.diff,tm,opp,...(f=='test'?{len:save.len=='full'?'full':'quick',wear:save.wear!==false}:{}),...more,out:[twelfth(tm),twelfth(opp)],won:Math.random()<.5,pick:Math.random()<.5?'bat':'bowl',first:null,inn:[],ph:'toss'};keep();flow()}
 function flow(){if(M.live)return MP?liveFlow():rejoin();if(M.ch&&M.ph!='bat')return flowCh();const again=M.inn.some(x=>x.b)?[['Scorecard',()=>scorePage(flow),1]]:[],full=(...q)=>{panel(...q);scoreTabs(M)};const o=OPPS[M.opp],f=FMT[M.f],name=called(M),cap=x=>x[0].toUpperCase()+x.slice(1),where=atGround(M.gd),off=M.tm==null?'':` ${squad(M.tm)[M.out[0]].n} ${squad(M.tm)[M.out[0]].s} is 12th ${isW(M.tm)?'player':'man'} for ${OPPS[M.tm]}.`,toss=who=>()=>{M.first=who;nextInn()};
  if(M.ph=='toss')return M.won?panel('You won the toss',`${cap(name)} against ${o}${where}. What will you do?`+off,[['Bat first',toss('you')],['Bowl first',toss('ai')]]):panel(o+' won the toss',`They chose to ${M.pick} first in ${M.ser?'the':'this'} ${name}${where}.`+off,[['Continue',toss(M.pick=='bat'?'ai':'you')]]);
  if(M.ph=='bat'){G=M.inn[M.inn.length-1];if(!end())go();return}
@@ -2720,25 +2767,23 @@ const flab=()=>{$('full').textContent=isFull()?'Exit full screen':'Go full scree
 for(const x of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(x,flab);
 $('full').onclick=()=>{save.full=!isFull();keep();if(save.full)goFull(true);else{$('fnote').hidden=true;(document.exitFullscreen||document.webkitExitFullscreen).call(document)}};
 function go(){wake();if(save.full)goFull();paused=false;$('menu').hidden=true;bits=[];/* paused after a ball: carry on from its result */if(!(stay&&stay==G&&(ph=='over'||ph=='mile')))next();stay=null;hud();keep()}
-$('levels').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;const f=x.id.slice(2);wake();if(f=='nets'){const tm=save.team,opp=rival(tm);G={nets:1,tm,opp,out:[twelfth(tm),twelfth(opp)],r:0,w:0,b:0};go();return}if(save.full)goFull();if(M)sure(x,save.hold?'Tap again to drop both matches':'Tap again to drop your current match',()=>newMatch(f));else newMatch(f)});
-$('resume').onclick=()=>G?go():flow();$('cont').onclick=()=>{if(M&&M.ch&&save.hold)return M.ph=='done'?leave():sure($('cont'),'Tap again to drop your '+(M.live?'live match':'challenge'),leave);G=null;flow()};
+$('play').onclick=()=>{wake();if(save.full)goFull();newMatch()};$('cups').onclick=()=>{wake();cupsPage()};
+$('nets').onclick=()=>{const tm=save.team,opp=rival(tm);wake();G={nets:1,tm,opp,out:[twelfth(tm),twelfth(opp)],r:0,w:0,b:0};go()};
+$('resume').onclick=()=>G?go():flow();$('cont').onclick=()=>M.ph=='done'?leave():sure($('cont'),'Tap again to drop your '+(M.live?'live match':'challenge'),leave);
 $('board').onclick=proceed;
 $('sheet').onclick=e=>{e.stopPropagation();if(ph=='card'&&!paused&&t>.4)scorePage(()=>{$('menu').hidden=true;$('board').hidden=false;paused=false})};
 $('career').onclick=()=>statsPage();
-$('cup').onclick=()=>{wake();if(save.full)goFull();save.cup&&save.cup.won==null?cupPage():cupStart()};
-$('series').onclick=()=>{wake();if(save.full)goFull();save.ser&&save.ser.x.length<save.ser.n?serPage():serStart()};
-$('dec').onclick=()=>sure($('dec'),'Tap again to declare',()=>{G.dec=true;finish()});
 /* in the nets the level can always be changed, and it leaves any match alone. A match keeps the level it began on. Tournament matches and challenges can't change it at all, and any other match has to start again */
-const playing=()=>M&&M.ph!='done'&&!(G&&G.nets)?M:null,locked=()=>{const q=playing();return !!(q&&(q.cup||q.ser||q.ch||q.live))},diffLab=()=>DIFFS[playing()?M.d:save.diff].n+(locked()?' level, locked':' level');
+const playing=()=>M&&M.ph!='done'&&!(G&&G.nets)?M:null,locked=()=>{const q=playing();return !!(q&&(q.cup||q.ser||q.ch||q.live))},diffLab=()=>'Level: '+DIFFS[playing()?M.d:save.diff].n+(locked()?', locked':''),nextLevel=()=>{save.diff=LEVELS[(LEVELS.indexOf(save.diff)+1)%LEVELS.length];keep()};
 $('diff').onclick=()=>{const q=playing(),say=x=>{$('fnote').textContent=x;$('fnote').hidden=false;$('fnote').scrollIntoView({block:'nearest'})};
- if(!q){save.diff=LEVELS[(LEVELS.indexOf(save.diff)+1)%LEVELS.length];$('diff').textContent=diffLab();keep();if(M&&M.ph!='done'&&!M.cup&&!M.ser)say('This is for the nets and your next match. Your '+(M.ch?'challenge':M.live?'live match':FMT[M.f].n)+' stays on '+DIFFS[M.d].n+'.');else if(save.cup&&save.cup.won==null)say('This is for your other matches. Your tournament stays on '+DIFFS[save.cup.d].n+'.');else if(save.ser&&save.ser.x.length<save.ser.n)say('This is for your other matches. Your series stays on '+DIFFS[save.ser.d].n+'.');return}
+ if(!q){nextLevel();$('diff').textContent=diffLab();if(M&&M.ph!='done'&&!M.cup&&!M.ser)say('This is for the nets and your next match. Your '+(M.ch?'challenge':M.live?'live match':FMT[M.f].n)+' stays on '+DIFFS[M.d].n+'.');else if(save.cup&&save.cup.won==null)say('This is for your other matches. Your tournament stays on '+DIFFS[save.cup.d].n+'.');else if(save.ser&&save.ser.x.length<save.ser.n)say('This is for your other matches. Your series stays on '+DIFFS[save.ser.d].n+'.');return}
  if(locked())return say(q.cup?'Your tournament stays on '+DIFFS[q.d].n+' level, which was set when the draw was made.':q.ser?'Your series stays on '+DIFFS[q.d].n+' level, which was set when it began.':'This '+(q.live?'live match':'challenge')+' stays on '+DIFFS[q.d].n+' level, so you and your friend get the same game.');
  const begun=q.inn.some(x=>x.b),back=()=>{if(G&&!G.nets)go();else menu()};panel('Change the level?',`This ${FMT[q.f].n} is on ${DIFFS[q.d].n} level. To change it, the match has to start again${begun?', and you will lose your score so far':''}.`,[['Keep playing on '+DIFFS[q.d].n,back],...DIFFS.map((x,i)=>[i,x.n]).filter(([i])=>i!=q.d&&LEVELS.includes(i)).map(([i,n])=>['Restart on '+n,()=>{save.diff=i;q.tm==null?newMatch(q.f):startMatch(q.f,q.tm,q.opp,{gd:q.gd||0,tod:q.tod||'day',...(q.f=='test'?{len:q.len||'full',wear:!!q.wear}:{})})},1])])};
 /* the innings that was stopped, so it carries on from the same place */
 let stay=null;
 /* a ball that has been hit, missed or has reached the bat counts, so nobody gets out of a catch by stopping the game. It is played out at once. A ball still on its way is bowled again, the same one (same) */
 function playOut(){const on=()=>ph=='fly'?shot||t>=b.T:['hit','field','edge','head'].includes(ph);if(!G||G.nets||G.view||!on())return false;for(let i=0;i<2000&&on();i++)step(.02);return true}
-$('pause').onclick=()=>{if(paused)return;if(G&&G.view)return viewOnly(0);const counted=playOut();if((ph=='over'||ph=='mile'||ph=='card')&&end())return;settle();stay=G;keep();const said=counted?'That ball counted: '+[note,sub].filter(Boolean).map(x=>/[.!?]$/.test(x)?x:x+'.').join(' '):'';menu('Paused');if(said&&!MP){$('blurb').textContent=said;$('blurb').hidden=false}};
+$('pause').onclick=()=>{if(paused)return;if(G&&G.view)return viewOnly(0);const counted=playOut();if((ph=='over'||ph=='mile'||ph=='card')&&end())return;settle();stay=G;keep();const said=counted?'That ball counted: '+[note,sub].filter(Boolean).map(x=>/[.!?]$/.test(x)?x:x+'.').join(' '):'';G?pauseMenu(said):menu()};
 const lab=()=>$('snd').textContent=save.sound?'Sound on':'Sound off';$('snd').onclick=()=>{save.sound=!save.sound;if(!save.sound)settle();wake();lab();keep()};lab();
 const crlab=()=>{$('crowd').textContent=save.crowd?'Crowd on':'Crowd off'};$('crowd').onclick=()=>{save.crowd=!save.crowd;if(!save.crowd)settle();crlab();keep();wake()};
 const fxlab=()=>$('fx').textContent=still?'Effects off':'Effects on: confetti and movement';$('fx').onclick=()=>{still=!still;save.fx=!still;document.documentElement.classList.toggle('still',still);if(still)bits=[];fxlab();keep()};fxlab();
@@ -2747,7 +2792,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){settle(.05
 /* closing or reloading the page */
 addEventListener('pagehide',()=>away());
 const ro=new ResizeObserver(size);ro.observe(cv);size();
-{const m=save.m;if(m&&FMT[m.f]&&DIFFS[m.d]&&Array.isArray(m.inn))M=m;if(!GROUNDS[save.gd])save.gd=0;/* lv: 1 once a choice saved before the levels moved along one has moved with them, so Hard stays Hard */if(!save.lv){save.lv=1;if(had)save.diff++}if(!LEVELS.includes(save.diff))save.diff=LEVELS[0];if(!TEAMS[save.team-OLD])save.team=OLD;if(save.vs!=-1&&!TEAMS[save.vs-OLD])save.vs=-1;delete save.comm;delete save.hand;crlab();if(!save.seed)save.seed=100+Math.floor(Math.random()*1e5);delete save.game;delete save.open;if(save.cup&&!(Array.isArray(save.cup.x)&&TEAMS[save.cup.tm-OLD]&&(save.cup.won!=null||cupMine(save.cup))))save.cup=null;if(save.ser){const c=save.ser;if(!(TIMES[c.f]&&DIFFS[c.d]&&TEAMS[c.tm-OLD]&&TEAMS[c.opp-OLD]&&Array.isArray(c.x)&&Array.isArray(c.at)&&c.at.length==c.n&&c.at.every(a=>GROUNDS[a.gd])))save.ser=null}}
+{const m=save.m;if(m&&FMT[m.f]&&DIFFS[m.d]&&Array.isArray(m.inn))M=m;if(save.gd!==-1&&!GROUNDS[save.gd])save.gd=0;/* lv: 1 once a choice saved before the levels moved along one has moved with them, so Hard stays Hard */if(!save.lv){save.lv=1;if(had)save.diff++}if(!LEVELS.includes(save.diff))save.diff=LEVELS[0];if(!TEAMS[save.team-OLD])save.team=OLD;if(save.vs!=-1&&!TEAMS[save.vs-OLD])save.vs=-1;delete save.comm;delete save.hand;crlab();if(!save.seed)save.seed=100+Math.floor(Math.random()*1e5);delete save.game;delete save.open;if(save.cup&&!(Array.isArray(save.cup.x)&&TEAMS[save.cup.tm-OLD]&&(save.cup.won!=null||cupMine(save.cup))))save.cup=null;if(save.ser){const c=save.ser;if(!(TIMES[c.f]&&DIFFS[c.d]&&TEAMS[c.tm-OLD]&&TEAMS[c.opp-OLD]&&Array.isArray(c.x)&&Array.isArray(c.at)&&c.at.length==c.n&&c.at.every(a=>GROUNDS[a.gd])))save.ser=null}}
 /* the first time this version opens: count what can still be known, the matches in the saved tournament and series and the one on screen (keep does that one) */
 if(!save.me){save.me={};if(save.careers||save.stats)save.me.old=1;const c=save.cup,r=save.ser;if(c)for(const m of c.x)if(m.s&&(m.a==c.tm||m.b==c.tm)){const d=m.s[0][0]-m.s[1][0];myBook('t20')[!d?'n':d>0==(m.a==c.tm)?'w':'l']++}
  if(r){for(const m of r.x)myBook(r.f)[m.w=='you'?'w':m.w?'l':'n']++;if(serTally(r).won=='you'){r.kept=1;save.me.ser=1}}
