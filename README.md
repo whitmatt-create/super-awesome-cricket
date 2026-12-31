@@ -164,7 +164,7 @@ The bowler has no cap on (`bare`). The keeper wears gloves and pads (`keep`). Wh
 
 ## Teams
 
-There are eight teams, listed at the top of `TEAMS` with their colours and squads of 12. You pick your team and the opposition before each match or challenge. One player from each side, never the keeper, sits out at random. In coloured kit, the fielding side changes shirts if the two teams look alike.
+There are eight teams, listed at the top of `TEAMS` with their colours and squads of 13. You pick your team and the opposition before each match or challenge. Two players from each side sit out at random (`resting`), never the keeper or two batters, and always leaving five who can bowl. The 13th player in each squad is a batter who was added later. He is last in the list, so that player stats keep their places, and the number after his name says how many of the squad bat before him. Matches and challenge links from before then leave him out. In coloured kit, the fielding side changes shirts if the two teams look alike.
 
 The first six names in `OPPS` are from before there were teams. They stay so that old matches and challenge links still work, so add new teams at the end of `TEAMS`.
 
