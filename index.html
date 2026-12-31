@@ -1719,7 +1719,7 @@ function reverseView(){bg2=bg2||reverse();V={...REV,x:REV.x*side,fk:REV.fk*side}
  for(const f of field.filter(f=>f[1]<-11).sort((a,b)=>a[1]-b[1]))man([f[0],f[1]],FACING,as(bowlKit(),yours(field.indexOf(f)),ph=='mile'?0:4),1,1,YK,field.indexOf(f));
  const q=keepPose(v),ball=()=>{if(v<FLY){const n=[];for(let j=0;j<=8;j++){const e=edgeBall(Math.max(NICK*.5,v-.12+.015*j)),o=P(e.x,e.y,e.z);n.push(o)}for(let j=1;j<n.length;j++)limb(g,[n[j-1],n[j]],n[j][2]*.05*j/8,`rgba(255,255,255,${.5*j/8})`);drawBall(p)}};
  hugs(v);man([0,KEEP_Z],q,kit,0,side,YK,8);FIG.flush();if(v>=FLY&&res.dropped)drawBall(spilt(v-FLY));else if(v>=FLY){const T=tossing(res)&&tossTimes(res),w=T?v-FLY-T.up:0,at=w>0?keepPose(FLY+T.up):q,up=clamp((Math.min(v,FLY+(T?T.up:9))-FLY-.35)/.2),m=mix3(mix3(at.L,at.R,.5),at.R,up);let h=m[1]+.05+.05*up,x=m[0]*side,z=KEEP_Z+m[2]+.05;
-  /* flung up, away from the batter and behind him */if(w>0){const [d,y]=flung(T,h,w);x-=side*d;h=Math.max(.05,y);z-=d*.8}const o=P(x,h,z),r=Math.max(3.2,o[2]*.05);if(w>0){const s=P(x,0,z);oval(g,s[0],s[1],s[2]*.08,s[2]*.026,'rgba(60,40,10,.4)')}sphere(o[0],o[1],r,w>0?w*9:.7)}
+  /* flung up, away from the batter and behind him */if(w>0){const [d,y]=flung(T,h,w);x-=side*d;h=Math.max(.05,y);z-=d*.8}const o=P(x,h,z),r=Math.max(3.2,o[2]*.05);if(w>0){const s=P(x,0,z);oval(g,s[0],s[1],s[2]*.08,s[2]*.026,'rgba(60,40,10,.4)')}sphere(o[0],o[1],r,w>0?w*9:.7,'loose')}
  if(p.z<=.76)ball();stumpShade(0);stumps(0);batter();if(p.z>.76)ball()}finally{V=CAM}}
 /* the person at place k of your side, and of theirs: 0 to 8 in the field, 9 the keeper, 10 the bowler, the same way howOut counts them */
 const mine=k=>side0()||G?ours()[k%11]:null,yours=j=>{if(!side0())return null;const y=theirs(),B=bw.i,K=y.findIndex(x=>x.keep);return j==10?y[B]:j==9?y[K]:y[[...y.keys()].filter(i=>i!=B&&i!=K)[j]]},
@@ -1954,6 +1954,9 @@ function drawShed(r,v){const q=shed(r);if(!q||v<q.at)return;const u=Math.min(1,(
  if(FIG.on)return FIG.mitt([x,z],y,q.w+.9+2*u,TAU*u,2.1);const o=O(x,z),k=K*1.55;oval(g,o[0]+k*.08,o[1]+k*.1,k*.17,k*.13,'rgba(15,45,12,.35)');oval(g,o[0],o[1]-y*K*.5,k*.17,k*.2,'#f0a21e')}
 /* the fastest a fielder can turn round, in radians a second, so nobody spins on the spot as the ball goes past him */
 const TURN=11;
+/* how far the ball has turned over, seen from above: it goes by how far it has travelled, so it wobbles quickly in a throw, slows as it rolls to a stop and is still in the hand */
+let turned=null;
+function tumble(p){const q=turned;if(!q||q.r!=res)return (turned={r:res,p,a:0}).a;q.a+=Math.min(.5,.38*Math.hypot(p[0]-q.p[0],p[1]-q.p[1],p[2]-q.p[2]));q.p=p;return q.a}
 function fieldView(){const over=ph=='over',v=over?playEnd(res)+(res.runs>=4?t:0):t,i=Math.min(res.end,Math.floor(v/.04)),held=res.bike&&v>=res.tf,s=2*WR*K;let p=held?inHand(res,v):ballPos(res,v),bp;
  g.fillStyle=ROUND[GROUNDS.indexOf(GR)][1];g.fillRect(0,0,W,H);const c=O(0,GR.c);g.drawImage(ov,c[0]-s/2,c[1]-s/2,s,s);
  /* from the other end everything outside the rope is turned half way round, and the field itself stays */
@@ -1968,7 +1971,7 @@ function fieldView(){const over=ph=='over',v=over?playEnd(res)+(res.runs>=4?t:0)
  for(const [x,q,e] of [[-1.7,w,1],[1.7,1-w,-1]])top(x,1+q*18,(up?-1:1)*e>0?Math.PI:0,go?lt*15:0,as(batKit(),mine(over&&react&&e>0?react.k:G.at[e>0?0:1]),over?batMood():0),1,null,e+4);
  drawShed(res,v);FIG.flush(true);
  if(!held)oval(g,bp[0]+p[2]*K*.12,bp[1],K*.4,K*.29,'rgba(15,40,10,.45)');const r=K*(held?.36:.41)+p[2]*.24,by=bp[1]-(held?0:p[2]*K*.9);
- if(res.fire&&!held&&v<=res.tf+.02&&!(over&&res.out)){const q=[],e=Math.min(v,res.end*.04),n=Math.min(e,.64);for(let j=16;j>=0;j--){const h=along(res,e-n*j/16),o=O(h[0],h[1]);q.push([o[0],o[1]-h[2]*K*.9,K*.44+h[2]*.24])}comet(q,res.loft)}else sphere(bp[0],by,r,(over&&!tossing(res)?v:v+(over?t:0))*9)
+ if(res.fire&&!held&&v<=res.tf+.02&&!(over&&res.out)){const q=[],e=Math.min(v,res.end*.04),n=Math.min(e,.64);for(let j=16;j>=0;j--){const h=along(res,e-n*j/16),o=O(h[0],h[1]);q.push([o[0],o[1]-h[2]*K*.9,K*.44+h[2]*.24])}comet(q,res.loft)}else sphere(bp[0],by,r,tumble(p),'loose')
  /* whole ground in the corner */
  const m=Math.min(46*UI,W*.12),mx=W-m-10,my=H-m-14,R=Math.max(GR.a,GR.b),put=(x,z)=>[mx+x/R*m*.94,my-(z-GR.c)/R*m*.94];g.globalAlpha=.85;oval(g,mx,my,m*(.06+.94*GR.a/R),m*(.06+.94*GR.b/R),'#12382c');g.globalAlpha=1;mapRing(put,1);g.fillStyle='#e8d09a';const a=put(-1.6,21);g.fillRect(a[0],a[1],3.2/R*m,22/R*m);res.all.forEach((f,j)=>{const q=put(...whereAt(res,j,v+(over&&res.out?t:0)));oval(g,q[0],q[1],2.4*UI,2.4*UI,'#ffd84d')});const e=put(p[0],p[1]);oval(g,e[0],e[1],3.4*UI,3.4*UI,'#ff6b4a')}
 
@@ -1999,16 +2002,19 @@ function comet(pts,air){const n=pts.length,e=pts[n-1];if(n<2)return;const C=air?
 
 /* a white ball for everything but Tests and nets, and a pink one for Tests that run into the night: [colour, shine, edge] */
 const RED=['#d9213b','#ff8d9a','','#74301f','#ffe6c8'],WHITE=['#f6f6f1','#ffffff','#2b3a35','#b3a488','#2f6b4f'],PINK=['#ff4a9c','#ffd0e6','#4d1433','#a04a68','#2a1030'],ballCol=()=>!M||G&&G.nets?RED:M.f!='test'?WHITE:M.tod=='dn'?PINK:RED;
-/* the ball gets older through an innings, and in a Test there is a new one after so many balls (fresh). life: the balls it would take to look completely worn. A 50 over innings has two balls in use, one from each end.
+/* the ball gets older through an innings, and in a Test there is a new one after so many balls (fresh: 80 overs, or 27 in a Quick Test, whose sessions are a third as long). life: the balls it would take to look completely worn. A 50 over innings has two balls in use, one from each end.
  In a Test a new ball swings more and an old one spins more: swing and turn are how much, new and old, against the usual. drift: the little a new ball swings for a fast bowler */
-const BALL={fresh:480,life:{odi:600,rest:300},swing:[1.2,.85],turn:[.92,1.12],drift:.16},
- ballAge=(n=G&&M&&!G.nets?Math.max(0,G.b-(ph=='over'||ph=='mile'?1:0)):0)=>!M||G&&G.nets?0:M.f=='test'?n%BALL.fresh/BALL.fresh:clamp(n/(BALL.life[M.f]||BALL.life.rest));
+const BALL={fresh:{full:480,quick:162},life:{odi:600,rest:300},swing:[1.2,.85],turn:[.92,1.12],drift:.16},
+ newBallAt=()=>BALL.fresh[M.len=='quick'?'quick':'full'],
+ ballAge=(n=G&&M&&!G.nets?Math.max(0,G.b-(ph=='over'||ph=='mile'?1:0)):0)=>!M||G&&G.nets?0:M.f=='test'?n%newBallAt()/newBallAt():clamp(n/(BALL.life[M.f]||BALL.life.rest));
 function aged(b,a){b.cur*=BALL.swing[0]+(BALL.swing[1]-BALL.swing[0])*a;b.dev*=BALL.turn[0]+(BALL.turn[1]-BALL.turn[0])*a;if(b.k=='pace'&&a<.25)b.cur=pick([-1,1])*rnd(.3,1)*BALL.drift*(1-a*4);return b}
 /* scuffs on the leather, as places on a ball of radius 1: [along the seam's axis, angle round it, size] */
 const SCUFF=Array.from({length:26},(_,i)=>{const q=n=>{const v=Math.sin(i*12.9+n*78.2)*4375.5;return v-Math.floor(v)};return [(i%2?1:-1)*(.28+.6*q(1)),TAU*q(2),.035+.085*q(3)**2]}),
  blends={},blend=(a,b,u)=>{const k=a+b+Math.round(u*24);return blends[k]=blends[k]||'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-u)+parseInt(b.slice(i,i+2),16)*u).toString(16).padStart(2,'0')).join('')};
-/* turn: how far the ball has spun, and type: a spinner's seam tumbles, a seamer's stays upright. Up close the seam has its six rows of stitches, and from further off it is one band. As the ball ages it gets duller and scuffed and the seam stands out */
-function sphere(x,y,r,turn=.7,type){const [c,s,e,dull,thread]=ballCol(),w=ballAge()**.7,spin=type=='spin',tilt=spin?.9:.28,n=[Math.cos(tilt)*(spin?Math.cos(turn):1),Math.sin(tilt),spin?Math.cos(tilt)*Math.sin(turn):.3],l=Math.hypot(...n),[a,b,d]=n.map(v=>v/l),h=Math.hypot(a,b)||1,u=[-b/h,a/h,0],q=[-d*u[1],d*u[0],a*u[1]-b*u[0]];
+/* which way the seam's axis points once the ball has spun by turn. A spinner's seam wobbles round as it comes down, and so does that of a ball that has been hit or thrown ('loose'), every way up. Anyone else's stays upright, with only a slight sway */
+const seamAxis=(turn,type)=>{if(type=='spin'){const k=.85+.22*Math.sin(turn*.6);return [Math.cos(k)*Math.cos(turn),Math.sin(k),Math.cos(k)*Math.sin(turn)]}if(type=='loose'){const k=.9+.5*Math.sin(turn*.37);return [Math.sin(k)*Math.cos(turn),Math.cos(k),Math.sin(k)*Math.sin(turn)]}const k=.2+.07*Math.sin(turn*.45);return [Math.cos(k),Math.sin(k),.3]};
+/* turn: how far the ball has spun, and type: how, as in seamAxis. Up close the seam has its six rows of stitches, and from further off it is one band. As the ball ages it gets duller and scuffed and the seam stands out */
+function sphere(x,y,r,turn=.7,type){const [c,s,e,dull,thread]=ballCol(),w=ballAge()**.7,spin=type=='spin'||type=='loose',n=seamAxis(turn,type),l=Math.hypot(...n),[a,b,d]=n.map(v=>v/l),h=Math.hypot(a,b)||1,u=[-b/h,a/h,0],q=[-d*u[1],d*u[0],a*u[1]-b*u[0]];
  if(e)oval(g,x,y,r+Math.max(.9,r*.14),r+Math.max(.9,r*.14),e);oval(g,x,y,r,r,blend(c,dull,w*.45));
  if(w>.06)for(let i=0;i<SCUFF.length;i++){const [k,o,z]=SCUFF[i],m=Math.sqrt(1-k*k),C=Math.cos(o+(spin?0:turn))*m,S=Math.sin(o+(spin?0:turn))*m,D=q[2]*S+d*k;if(D<.2)continue;const X=u[0]*C+q[0]*S+a*k,Y=u[1]*C+q[1]*S+b*k,R=r*z*(.6+.7*w);g.globalAlpha=Math.min(1,w*1.1)*Math.min(1,D*1.4);g.beginPath();g.ellipse(x+X*r*.92,y+Y*r*.92,R*Math.max(.35,D),R,Math.atan2(Y,X),0,TAU);g.fillStyle=blend(dull,'#1c140e',i%3?.12:.5);g.fill();g.globalAlpha=1}
  /* a line round the ball, k away from the middle of the seam */
@@ -2017,7 +2023,8 @@ function sphere(x,y,r,turn=.7,type){const [c,s,e,dull,thread]=ballCol(),w=ballAg
  else{g.save();g.beginPath();g.arc(x,y,r,0,TAU);g.clip();g.strokeStyle=blend(c,dull,.35+.5*w);g.lineWidth=r*.4;ring(0);g.strokeStyle=thread;g.lineWidth=Math.max(.8,r*(.05+.018*w));g.setLineDash([r*.11,r*.06]);for(const k of [-.17,-.105,-.04,.04,.105,.17]){g.lineDashOffset=still||spin?0:-turn*r;ring(k)}g.restore()}
  if(r>3){const f=g.createRadialGradient(x-r*.35,y-r*.4,r*.2,x,y,r);f.addColorStop(0,'rgba(0,0,0,0)');f.addColorStop(.6,'rgba(0,0,0,.04)');f.addColorStop(1,'rgba(0,0,20,.32)');oval(g,x,y,r,r,f)}
  g.globalAlpha=1-.7*w;oval(g,x-r*.34,y-r*.38,r*.27,r*.27,s);g.globalAlpha=1}
-function drawBall(p,seam){const q=P(p.x,p.y,p.z),s=P(p.x,0,p.z);oval(g,s[0],s[1],s[2]*.09,s[2]*.03,'rgba(60,40,10,.45)');const r=Math.max(3.2,q[2]*.062);sphere(q[0],q[1],r,p.z*(bw&&bw.type=='spin'?2.6:5),seam&&bw&&bw.type)}
+/* type: who bowled it, or 'loose' once it has been hit */
+function drawBall(p,type='loose'){const q=P(p.x,p.y,p.z),s=P(p.x,0,p.z);oval(g,s[0],s[1],s[2]*.09,s[2]*.03,'rgba(60,40,10,.45)');const r=Math.max(3.2,q[2]*.062);sphere(q[0],q[1],r,p.z*(type=='loose'?.9:type=='spin'?1.25:5),type)}
 function mini(){/* large and central while the field is set, then shrinks into the corner */
  const R=Math.max(GR.a,GR.b),u=ph!='set'?0:still?1:Math.min(1,Math.max(0,(wait-t)/.35)),mix=(a,b)=>a+(b-a)*u,r0=Math.min(42*UI,W*.11),r=mix(r0,Math.min(W*.42,H*.27)),x=mix(W-r0-10,W/2),y=mix(H*.28+r0*1.5,H*.5),dot=Math.max(2.4,r*.042);
  g.globalAlpha=.88;oval(g,x,y,r*(.1+.9*GR.a/R),r*(.1+.9*GR.b/R),'#12382c');g.globalAlpha=1;mapRing((X,Z)=>[x+X/R*r*.9,y-(Z-8)/R*r*.85],u?2:1);g.fillStyle='#e8d09a';g.fillRect(x-r*.035,y-r*.17,r*.07,r*.32);for(const f of field)oval(g,x+f[0]/R*r*.9,y-(f[1]-8)/R*r*.85,f[2]?dot*1.5:dot,f[2]?dot*1.5:dot,f[2]?'#ff6b4a':'#ffd84d');
@@ -2038,7 +2045,7 @@ function draw(){if(!W)return;
  else if(!nets&&res&&res.k&&(ph=='over'||ph=='edge'&&t>=CUT))reverseView();
  else{g.save();jolt();g.drawImage(nets?bg3=bg3||netScene():bg,0,0,W,H);crowdShow(1);screen();passing();if(!nets)others();if(!FIG.on)stumps(20);bowler();drawDust();stumpShade(0);
   const from=v=>{if(nets)return netBall(res,v);const q=ballPos(res,v);return {x:q[0]+shot.c[0]*side,y:Math.max(.05,q[2]+(shot.c[1]-q[2])*Math.max(0,1-v*6)),z:q[1]+HIT}},hit=ph=='hit'||nets&&ph=='over'&&!!res,ht=ph=='over'?frozen+t:t,hd=shot&&shot.r.head&&shot.hd,near=hd?hd[2]-.1:HIT,p=hd?headBall():ph=='edge'?edgeBall(t):hit?from(ht):(ph=='fly'||(ph=='over'&&!res?.path))&&b?bowled&&ph=='over'?throughBall(still?9:t):ballAt(b,Math.min(ht,b.T*1.5)):null; /* a ball that beats the bat and the stumps carries on through to the keeper */
-  const show=()=>{if(!(hit&&res.fire)||nets&&ht>res.hitAt+.12)return drawBall(p,1);const q=[];for(let j=0;j<=10;j++){const m=from(ht*j/10);if(m.z>-4.5){const o=P(m.x,m.y,m.z);q.push([o[0],o[1],Math.max(4,o[2]*.075)])}}comet(q,res.loft)};
+  const show=()=>{if(!(hit&&res.fire)||nets&&ht>res.hitAt+.12)return drawBall(p,hit?'loose':bw&&bw.type||'fast');const q=[];for(let j=0;j<=10;j++){const m=from(ht*j/10);if(m.z>-4.5){const o=P(m.x,m.y,m.z);q.push([o[0],o[1],Math.max(4,o[2]*.075)])}}comet(q,res.loft)};
   if(p&&p.z>=near)show();batter();if(p&&p.z<near&&p.z>.1)show();stumps(0);if(p&&p.z<=.1&&p.z>-4.5)show();if(ph=='hit'&&res.fire)flash(from(0));g.restore();
   if(G&&G.nets&&ph=='fly'&&!shot){/* where the ball will reach the bat, and a ring that closes as it gets there */const q=P(b.x1,b.hb,HIT),k=Math.max(0,1-t/b.T);g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(q[0],q[1],14+k*90,0,TAU);g.stroke();g.strokeStyle='#ffd84d';g.beginPath();g.arc(q[0],q[1],14,0,TAU);g.stroke()}
   if(!nets){mini();if(!note)eyeBar(easy()&&(W/UI-meterW())/2<162?68:12)/* beside the timing bar if there is room, otherwise under it */}}
@@ -2184,7 +2191,7 @@ function next(){react=stay=null;if(G.nets){venue(0,0);$('board').hidden=true;ret
  let news=null;if(isTest()){const u=testUsed(),w=wearAt(M,u),k=breakAt(M,u),c=clock(M,u);
   if(k&&G.b&&G.brk!=G.b){G.brk=G.b;G.ses=[G.r,G.w,G.b];for(const j of G.at)if(G.eye&&G.eye[j])G.eye[j]=Math.max(Math.min(G.eye[j],EYE.fresh),G.eye[j]*(1-TEST.rest));const turn=c.s==0&&w>wearAt(M,u-1);
    news=[c.s==0?'Day '+c.day:c.s==1?'After lunch':'After tea',turn?(w<.5?'The pitch is starting to wear':'The pitch is wearing. Watch the spin'):'Batters need to get their eye in again'];keep()}
-  if(G.b&&G.b%BALL.fresh==0)news=['New ball',(news?news[0]+'. ':'')+'It will swing a little more'];
+  if(G.b&&G.b%newBallAt()==0)news=['New ball',(news?news[0]+'. ':'')+'It will swing a little more'];
   if(!G.b&&!G.ses)G.ses=[0,0,0]}
  /* the light changes between overs */
  const was=LT;venue(isTest()?wearAt(M,testUsed()):0,darkness(M,Math.floor(G.b/6)*6));const lamps=G.b&&was<LAMPS&&lit()&&M.tod=='dn';
