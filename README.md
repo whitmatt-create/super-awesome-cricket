@@ -146,6 +146,14 @@ The connection works as in Super Awesome Golf: the phones talk to each other dir
 
 A normal match in progress is put aside (`save.hold`) and comes back afterwards. Live matches don't count in player stats.
 
+## Offline matches
+
+**Play a friend**, then **Play a friend offline** (`showOffline`), is a match of 5, 10 or 20 overs played in turns, so the two never need to be playing at once. One player sets it up, and picks both teams. After the toss, whoever bats first plays their innings and sends a link through the phone's share sheet. The friend opens it, sees the score and scorecard, bats, and sends a link back. If the friend wins the toss, the first link asks them to choose. There is no server and the game sends no alerts of its own: the message carrying the link is the notification.
+
+The link (`#turn=`) holds the whole match, so it opens on any phone (`packMail`, `unpackMail`). A finished T20 is about 700 characters. Raise `MAIL.v` if the way it is packed changes. Adding a team or a ground at the end of its list is fine, but changing the order of teams, players or grounds breaks links already sent. Everything in a link goes through `liveTidy`, and only whole innings are accepted.
+
+It uses `MP` and the live match's `S`, with `mail` set and no connection. `mailFlow` draws every screen. Matches are kept in `save.mail`, up to 12, for 60 days after they were last touched, and an innings can be left part way through. An innings already on the phone is never replaced (`mailMerge`), so opening a link again doesn't give a second go. Nothing stops someone opening it in another browser. These matches don't count in player stats.
+
 ## Old challenges
 
 Live matches replaced the 5 over challenge, where one player batted and sent a link holding their score and the seed for the balls. New ones can't be made, but links already sent still open, and a result can still be sent back. `pack` and `unpack` in index.html write and read the links.
