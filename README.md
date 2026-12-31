@@ -242,7 +242,16 @@ In matches between two computer teams, sides given a 60% chance won about 60% of
 
 Five days of three sessions, with 10 overs a session (Quick) or 30 (Full). The numbers are in `TEST`. `clock` works out the day and session, and `breakAt` finds lunch, tea and stumps. A part over at the end of an innings counts as a whole one, so breaks always fall between overs. Batters lose a fifth of their eye in over a break. If time runs out the match is drawn, and a computer team that can't reach its target in time blocks for the draw.
 
-With the wearing pitch on, spin turns further from day 3 and the odd ball keeps low or jumps (`roughen`). The ground is redrawn with more cracks and dust (`wearPitch`). It makes the computer's batters easier to get out too.
+With the wearing pitch on, spin turns further from day 3 and the odd ball keeps low or jumps (`roughen`). The clay also gets paler and dustier. It makes the computer's batters easier to get out too.
+
+### How the pitch looks
+
+Cracks and bowlers' footmarks are only drawn, and change nothing about the play. `pitchLook` works both out after each over from how far the match has gone, with the numbers in `LOOK`, and `paintWear` draws them over the grass (`wearAbove` from above).
+
+- **Cracks** (`CRACKS`) come only in Tests with the wearing pitch on. There are none for two days, a few on day 3 and the most on day 5.
+- **Footmarks** (`TREAD`, `BARE`, `CRUMBS`) come in every match, at both ends: on the grass of the run up, on the creases and where the bowler follows through. They are faint by the end of a T20, a little clearer by the end of a 50 over match, noticeable from day 2 of a Test and strongest at the end.
+
+They belong to the ground, so they turn round with it when play changes ends. Nets and old challenges have neither. To try it out, open the game with `#day1` to `#day5` on the end of the address, and Tests look as they do at the end of that day.
 
 ## Player stats
 

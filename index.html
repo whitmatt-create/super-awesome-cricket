@@ -471,6 +471,12 @@ function clock(M,used){const S=sess(M),n=Math.min(14,Math.floor(used/S));return 
 /* the break that has just been reached, or null */
 const breakAt=(M,used)=>{const S=sess(M),n=used/S;return used>0&&used%S==0&&n<15?{name:BREAKS[(n-1)%3],day:Math.ceil(n/3),s:(n-1)%3+1}:null};
 const wearAt=(M,used)=>M.f=='test'&&M.wear?TEST.wear[clock(M,used).day-1]:0;
+/* how the pitch looks, which changes nothing about the play: [how cracked, how trodden by the bowlers' boots], each 0 to 1, b balls into the innings. Worked out once an over.
+ Cracks only come in a Test with a wearing pitch: none for two days, a few on day 3 and most on day 5. Footmarks come in every match and build up from the first over. See LOOK */
+const LOOK={cracks:[0,0,.24,.5,.76,1],/* at the start of each day, and at the end of the last */feet:1,/* at the end of a Test. It grows evenly */over:.0036/* for each over of a shorter match, so about a third by the end of a 50 over match */};
+/* to try it out, open the game with #day1 to #day5 on the end of the address: Tests then look as they do at the end of that day */
+const dayTest=()=>{const m=/^#day([1-5])$/.exec(location.hash);return m?+m[1]:0};
+function pitchLook(M,b){if(!M||M.ch)return [0,0];const n=usedBy(M,Math.max(0,M.inn.length-1))+Math.floor(b/6)*6;if(M.f!='test')return [0,n/6*LOOK.over];const d=Math.min(5,dayTest()||n/sess(M)/3),i=Math.min(4,Math.floor(d));return [M.wear?LOOK.cracks[i]+(LOOK.cracks[i+1]-LOOK.cracks[i])*(d-i):0,LOOK.feet*d/5]}
 /* ---------- night games ---------- */
 /* how dark it is, from 0 (daylight) through about .5 (sunset) to 1 (night), b balls into the innings. M.tod: 'day' or missing, 'night', or 'dn' for a match that starts in the day and ends under lights.
  A 50 over match reaches sunset at the end of the first innings, and the whole second innings is at night. In a Test every day starts in the light, the sun goes down in the second session, and the third is at night */
@@ -868,14 +874,38 @@ const soft=(x,y)=>{const i=x|0,j=y|0,u=x-i,v=y-j,a=nz(i,j),b=nz(i+1,j),c=nz(i,j+
 /* mown stripes, 5 m wide with soft edges: -1 dark, 1 light */
 const mow=z=>Math.max(-1,Math.min(1,Math.sin(z*Math.PI/5)*5));
 /* the pitch: rolled clay with thin grass, a dusty strip down the middle, and dark scuffs where bowlers land and batters stand. Returns [brightness, how grassy 0 to 1, how scuffed 0 to 1] */
-let WORN=0;
+let WORN=0,CRACKED=0,TROD=0;
 function clay(x,z,near){const X=x+400,Z=z+400,a=Math.abs(x),g=(v,m,s)=>Math.exp(-(((v-m)/s)**2)),mot=soft(X*6,Z*2.4),streak=soft(X*24+9,Z*.8+70),grit=soft(X*70,Z*34)*near,speck=soft(X*31+5,Z*17+8);
- const ends=Math.max(g(z,1.5,.75),g(z,18.4,.95)),sc=clamp(ends*g(a,.42,.42)*(.75+soft(X*9,Z*6)*.7)),good=(g(z,5.8,2.2)+g(z,14.2,2.2))*.5,mark=Math.max(0,soft(X*5+31,Z*3+77)-.55)*good;
+ const ends=Math.max(g(z,1.5,.75),g(z,18.4,.95)),sc=.6*clamp(ends*g(a,.42,.42)*(.75+soft(X*9,Z*6)*.7)),good=(g(z,5.8,2.2)+g(z,14.2,2.2))*.5,mark=Math.max(0,soft(X*5+31,Z*3+77)-.55)*good;
  const gr=clamp((soft(X*4+200,Z*1.1+90)*.8+streak*.5+(a-.55)*.5)*(1-sc));
  const dust=WORN*clamp((g(z,4.2,1.7)+g(z,15.6,1.9))*g(a,.45,.45)*(.7+soft(X*7+50,Z*4)*.8));
  return [WORN*7+dust*10+mot*11+streak*9+grit*7+(speck>.5?-34*Math.min(.45,speck-.5)*near:0)-mark*34+g(a,0,.5)*8,gr*(1-.75*WORN),clamp(sc*(1+.5*WORN)+dust*.42)]}
-/* fine cracks in the clay, as lines of [x, z] */
-const CRACKS=(()=>{let n=2027;const rand=()=>(n=n*16807%2147483647)/2147483647,o=[];const run=(x,z,d,k,w)=>{const l=[[x,z]];for(let i=0;i<k;i++){d+=(rand()-.5)*1.3;x+=Math.sin(d)*.075;z+=Math.cos(d)*.17;if(Math.abs(x)>1.4)break;l.push([x,z]);if(w>.6&&rand()<.2)run(x,z,d+(rand()<.5?1.3:-1.3),2+rand()*4|0,.5)}if(l.length>1)o.push({l,w})};for(let i=0;i<34;i++)run((rand()*2-1)*1.3,2.4+rand()*15.5,rand()*6.28,4+rand()*8|0,.6+rand()*.4);return o})();
+/* fine cracks in the clay, as lines of [x, z]. w: how wide, at: how cracked the pitch is when it first shows. Side cracks open after the one they come from */
+const CRACKS=(()=>{let n=2027;const rand=()=>(n=n*16807%2147483647)/2147483647,o=[];const run=(x,z,d,k,w,at)=>{const l=[[x,z]];for(let i=0;i<k;i++){d+=(rand()-.5)*1.3;x+=Math.sin(d)*.075;z+=Math.cos(d)*.17;if(Math.abs(x)>1.4)break;l.push([x,z]);if(w>.6&&rand()<.2)run(x,z,d+(rand()<.5?1.3:-1.3),2+rand()*4|0,.5,Math.min(.75,at+.2))}if(l.length>1)o.push({l,w,at})};for(let i=0;i<34;i++)run((rand()*2-1)*1.3,2.4+rand()*15.5,rand()*6.28,4+rand()*8|0,.6+rand()*.4,i/34*.72);return o})();
+/* where the bowlers' boots land, in metres. Each is {x, z, a the way it points, l length, w width, at how trodden the pitch is when it first shows, s how strong}. This is for bowling from z = 20, and TREAD has both ends.
+ Most bowl from one side of the stumps. The run up is on the grass, longer for the fast bowlers, so it is most worn near the crease. Then the back foot, the front foot on the crease, and the follow through, which runs off to the side of the pitch */
+const TREAD=(()=>{let n=6151;const rand=()=>(n=n*16807%2147483647)/2147483647,bell=()=>rand()+rand()+rand()-1.5,o=[],one=(x,z,a,s,k=1)=>{const at=rand()**.8*.85;for(const e of [0,20])o.push({x:e?x:-x,z:e?z:20-z,a,l:.13*k,w:.047*k,at,s,pale:rand()<.3})};
+ for(const [m,share] of [[1,1],[-1,.5]]){
+  for(let i=0;i<230*share;i++){const u=rand()**1.35,step=Math.round(u*9),foot=step%2?1:-1;one(m*(.75+.02*step)+foot*.1+bell()*.14,21+step*1.15+bell()*.3,bell()*.35,.75-.35*u)}
+  for(let i=0;i<34*share;i++)one(m*.72+bell()*.2,20.05+bell()*.3,.9+bell()*.5,.8);
+  for(let i=0;i<64*share;i++)one(m*.62+bell()*.2,18.62+bell()*.36,bell()*.5,1,1.1);
+  for(let i=0;i<60*share;i++){const u=rand();one(m*(.68+.62*u)+bell()*.18,17.9-3.6*u+bell()*.3,-m*.25+bell()*.4,.8-.35*u)}}
+ return o.sort((a,b)=>b.z-a.z)})();
+const CRUMBS=(()=>{let n=907;const rand=()=>(n=n*16807%2147483647)/2147483647,bell=()=>rand()+rand()+rand()-1.5,o=[];for(let i=0;i<520;i++){const m=rand()<.66?1:-1,back=rand()<.25,x=m*(back?.72:.64)+bell()*.3,z=(back?20.05:18.5)+bell()*.55,at=.12+.85*rand(),f={r:.006+.009*rand(),at,pale:rand()<.45};o.push({...f,x,z},{...f,x:-x,z:20-z})}return o})();
+/* the ground worn away under them: [x, z, half width, half length, how strong], again from z = 20 */
+const BARE=[[.75,22.6,.42,1.9,1.25],[.78,25.4,.4,2.3,1],[.82,29,.38,2.8,.65],[.72,20.05,.3,.42,.5],[.62,18.6,.33,.62,.85],[.85,17,.32,1,.45]].flatMap(([x,z,a,b,s])=>[[x,z,a,b,s],[-x,z,a,b,s*.5]]).flatMap(([x,z,a,b,s])=>[[x,z,a,b,s],[-x,20-z,a,b,s]]);
+/* draws the cracks and footmarks over the grass and the painted lines. put: turns metres into [x, y, pixels in a metre] on the canvas, or null if it is out of sight. They belong to the ground, so they turn round when play changes ends */
+function paintWear(c,put,least=.35){const at=(x,z)=>END?put(-x,20-z):put(x,z),/* on the grass */off=z=>{const v=END?20-z:z;return v>22||v<-3.5};c.save();c.lineCap=c.lineJoin='round';
+ if(CRACKED)for(const k of CRACKS){const u=clamp((CRACKED-k.at)/.28);if(!u)continue;const n=1+(k.l.length-1)*u;for(let i=1;i<n;i++){const e=Math.min(1,n-i),[x0,z0]=k.l[i-1],[x1,z1]=k.l[i],p=at(x0,z0),q=at(x0+(x1-x0)*e,z0+(z1-z0)*e);if(!p||!q)continue;const w=q[2]*.018*(.45+.75*CRACKED)*k.w*(1-.6*i/k.l.length);c.lineWidth=Math.max(least,w);c.strokeStyle=`rgba(78,54,32,${(.3+.34*CRACKED)*Math.min(1,w/least)})`;c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(q[0],q[1]);c.stroke()}}
+ if(TROD){for(const [x,z,a,b,s] of BARE){const p=at(x,z),q=at(x,z-b),r=at(x,z+b);if(!p||!q||!r)continue;const h=Math.abs(q[1]-r[1])/2,y=(q[1]+r[1])/2,g2=c.createRadialGradient(0,0,0,0,0,1),k=s*TROD**1.15,col=off(z)?'150,116,62':'124,88,52';g2.addColorStop(0,`rgba(${col},${.5*k})`);g2.addColorStop(.5,`rgba(${col},${.34*k})`);g2.addColorStop(1,`rgba(${col},0)`);c.save();c.translate(p[0],y);c.scale(a*1.35*p[2],h*1.2);c.fillStyle=g2;c.fillRect(-1,-1,2,2);c.restore()}
+  for(const f of TREAD){const u=clamp((TROD-f.at)/.3);if(!u)continue;const s=Math.sin(f.a),k=Math.cos(f.a),o=at(f.x,f.z);if(!o)continue;c.fillStyle=`rgba(${off(f.z)?f.pale?'176,150,88':'98,78,36':f.pale?'250,226,176':'96,66,38'},${(f.pale?.3:.25)*u*f.s*(.5+.5*TROD)})`;
+   /* a sole and a heel up close, and one shape from further off */
+   for(const [m,l,w] of o[2]>45?[[.3,.68,1],[-.72,.27,.8]]:[[0,1,1]]){let out=0;c.beginPath();for(let j=0;j<10;j++){const a=j*.628,x=Math.cos(a)*w*f.w,z=(m+Math.sin(a)*l)*f.l,q=at(f.x+s*z+k*x,f.z+k*z-s*x);if(!q){out=1;break}j?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])}if(!out)c.fill()}}
+  /* loose crumbs of clay, and little holes, where the front foot comes down */
+  for(const f of CRUMBS){if(TROD<f.at)continue;const p=at(f.x,f.z);if(p&&p[2]>45)oval(c,p[0],p[1],p[2]*f.r,p[2]*f.r*.6,f.pale?'rgba(246,222,170,.55)':'rgba(84,58,34,.42)')}}
+ c.restore()}
+/* the same from above, on a picture of its own so that the ground doesn't have to be drawn again every over */
+let treadPic=null;function wearAbove(){if(!CRACKED&&!TROD)return;const m=26,x=1.9,z=11.5+10.5,key=[CRACKED,TROD,END].join();if(!treadPic||treadPic.key!=key){const o=treadPic||document.createElement('canvas');o.width=2*x*m;o.height=2*z*m;o.key=key;paintWear(o.getContext('2d'),(a,b)=>[(a+x)*m,(10+z-b)*m,m],1.1);treadPic=o}const p=O(-x,10+z);g.drawImage(treadPic,p[0],p[1],2*x*K,2*z*K)}
 /* the ground from behind the stumps, worked out for every pixel so the texture shrinks with distance */
 function turf(c,by){const w=c.canvas.width,h=c.canvas.height,d=h/H,y0=Math.ceil(by*d),im=c.createImageData(w,h-y0),a=im.data;let i=0;
  for(let y=y0;y<h;y++){const f=(y/d-H*V.hz)/V.h,z=V.s*(H*V.f/f-V.o),fp=f*d,st=mow(z),near=Math.min(1,f/90),far=Math.max(0,1-f/22);
@@ -889,7 +919,6 @@ function turf(c,by){const w=c.canvas.width,h=c.canvas.height,d=h/H,y0=Math.ceil(
    if(wear){const [e0,gr,sc]=clay(X-400,z,Math.min(1,f/55)),e=e0+grain*7,q=wear;R0+=(213+e-gr*34-sc*46-R0)*q;G0+=(188+e-gr*9-sc*49-G0)*q;B0+=(136+e*.85-gr*30-sc*42-B0)*q}
    a[i]=R0;a[i+1]=G0;a[i+2]=B0;a[i+3]=255}}
  c.putImageData(im,0,y0);
- c.lineCap=c.lineJoin='round';for(const k of CRACKS)for(let i=1;i<k.l.length;i++){const [a,m]=k.l[i-1],[e,o]=k.l[i];if(V.s*m+V.o<2||V.s*o+V.o<2)continue;const p=P(a,0,m),q=P(e,0,o),w=q[2]*.013*(1+1.5*WORN)*k.w*(1-.6*i/k.l.length);if(w<.12)continue;c.lineWidth=w;c.strokeStyle=`rgba(${92-30*WORN},${66-22*WORN},38,${.5+.35*WORN})`;c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(q[0],q[1]);c.stroke()}
  /* single blades close to the camera */
  let n=99;const rand=()=>(n=n*16807%2147483647)/2147483647,cols=['rgba(36,92,28,.5)','rgba(58,120,38,.5)','rgba(150,196,92,.5)','rgba(186,214,120,.38)'];c.lineCap='round';
  for(let k=0;k<4;k++){c.strokeStyle=cols[k];c.lineWidth=k>1?.8:1;c.beginPath();for(let j=0;j<1500;j++){const D=V.near+8.5*rand()**1.7,z=V.s*(D-V.o),f=H*V.f/D,half=W/2/f,x=V.x+(rand()*2-1)*half;if(Math.abs(x)<1.47+.06*rand())continue;const q=P(x,0,z),l=q[2]*(.018+.022*rand());c.moveTo(q[0],q[1]);c.lineTo(q[0]+(rand()-.5)*l,q[1]-l)}c.stroke()}}
@@ -913,7 +942,7 @@ let LT=0,lawns={};
 /* play changes ends after every over, as in real cricket. Everything about a ball is measured from the batter, so nothing in the play changes except the slope at Regent's, only what stands round the ground:
  it is turned half way round behind the players. The pitch and the grass look the same from both ends, so they aren't worked out again. otherWay: whether this view looks at what is behind the batter in the first over */
 const endOf=()=>G&&!G.nets?Math.floor(G.b/6)%2:0,otherWay=()=>(V.s<0)!=(END==1),spun=()=>END*Math.PI;
-function venue(wear,dark){const gr=GROUNDS[M&&!M.ch&&!(G&&G.nets)&&M.gd||0]||GROUNDS[0],lt=Math.round(dark*16)/16,all=wear!=WORN||gr!=GR,end=endOf();if(!all&&lt==LT&&end==END)return;WORN=wear;LT=lt;GR=gr;END=end;if(W)paint(!all)}
+function venue(wear,dark){if(wear!=null&&dayTest()&&isTest()&&M.wear)wear=TEST.wear[dayTest()-1];const gr=GROUNDS[M&&!M.ch&&!(G&&G.nets)&&M.gd||0]||GROUNDS[0],lt=Math.round(dark*16)/16,all=wear!=WORN||gr!=GR,end=endOf(),[cr,tr]=G&&!G.nets?pitchLook(M,G.b):[0,0];if(!all&&lt==LT&&end==END&&cr==CRACKED&&tr==TROD)return;WORN=wear;CRACKED=cr;TROD=tr;LT=lt;GR=gr;END=end;if(W)paint(!all)}
 /* the colour at v along a list of [v, r, g, b], and a hump from 0 to 1 and back */
 const tone=(l,v)=>{let i=1;while(i<l.length-1&&v>l[i][0])i++;const a=l[i-1],b=l[i],u=clamp((v-a[0])/(b[0]-a[0]));return `rgb(${[1,2,3].map(k=>Math.round(a[k]+(b[k]-a[k])*u))})`},hump=(v,m,w)=>Math.max(0,1-Math.abs(v-m)/w);
 const SKY_TOP=[[0,53,169,221],[.3,63,140,205],[.5,70,88,160],[.7,30,36,88],[1,7,12,34]],SKY_LOW=[[0,191,234,242],[.3,255,224,164],[.5,255,150,92],[.7,170,82,120],[1,30,44,84]],HILLS=[[0,111,174,146],[.5,120,96,104],[1,16,28,44]];
@@ -1316,6 +1345,7 @@ const scene=at=>layer(c=>{const hz=H*V.hz,back=otherWay(),by=P(0,0,V.s<0?GR.c-GR
   for(const [z,w] of [[1.25,1.35],[0,1.35],[18.8,1.35],[20,1.35]])if(V.s*z+V.o>1)poly(c,[P(-w,0,z+.05),P(w,0,z+.05),P(w,0,z),P(-w,0,z)],'rgba(255,255,255,.93)')}),0,0,W,H);
   /* up the slope the furthest strip of grass is stretched to reach the boards, a column at a time, so the grass and its stripes carry on all the way */
   if(tilt){const o=lawns[V.s],d=o.height/H,y=Math.ceil(by*d)+1,h=Math.round(W*tilt*3*d);for(let x=0;x<o.width;x+=2){const up=rise((x+1)/d);c.drawImage(o,x,y,2,h,x/d,by-up,2/d,(y+h)/d-by+up)}}
+  if((CRACKED||TROD)&&!(at&&at[1]<=P(0,0,V.s<0?-12:32)[1]*cv.height/H))paintWear(c,(x,z)=>V.s*z+V.o<1.2?null:P(x,0,z));
   if(LT)for(const q of sh[1]){c.fillStyle=q;field();c.fill()}
   /* under lights the middle is brightest */
   if(lit()){const k=clamp((LT-LAMPS)/.4),y=P(0,0,V.s<0?2:10)[1];c.save();field();c.clip();c.translate(W/2,y);c.scale(1,.75);const l=c.createRadialGradient(0,0,0,0,0,H*.55);l.addColorStop(0,`rgba(236,246,255,${.15*k})`);l.addColorStop(.45,`rgba(236,246,255,${.05*k})`);l.addColorStop(.7,'rgba(2,8,26,0)');l.addColorStop(1,`rgba(2,8,26,${.16*k})`);c.fillStyle=l;c.fillRect(-W,(by-rise(back?0:W)-y)/.75,W*2,H*2);c.restore()}
@@ -1962,7 +1992,7 @@ function stadium(){K=Math.min(W/54,H/72);const gi=GROUNDS.indexOf(GR),A=GR.a,B=G
  if(gi==3){ring(0,TAU,3.3,3.7,'#dfe5da');for(let i=0;i<260;i++)ring(i/260*TAU,(i+.6)/260*TAU,3,4.1,'#fff')}else for(let i=0;i<48;i++)ring(i/48*TAU,(i+1)/48*TAU-.012,3,4.1,['#ff6b4a','#12382c','#ffd84d','#1d7ea6','#fff'][i%5]);
  c.save();c.beginPath();c.ellipse(0,0,A+1.4,B+1.4,0,0,TAU);c.clip();const spread=(m,rot,al)=>{const q=c.createPattern(fleck(),'repeat');q.setTransform(new DOMMatrix().rotate(rot).scale(m/TN));c.globalAlpha=al;c.fillStyle=q;c.fillRect(-A-2,-B-2,2*A+4,2*B+4);c.globalAlpha=1};
  for(let y=-B-2;y<B+2;y+=.25){const v=mow(GR.c-y);c.fillStyle=`rgb(${84+v*6},${146+v*8},${58+v*4})`;c.fillRect(-A-2,y,2*A+4,.3)}
- const Y=z=>GR.c-z;c.fillStyle='rgba(172,190,104,.42)';c.fillRect(-7,Y(27),14,34);spread(21,8,.75);spread(83,31,.45);{const m=20,q=document.createElement('canvas');q.width=3.4*m;q.height=23.2*m;const e=q.getContext('2d'),im=e.createImageData(q.width,q.height);for(let y=0,i=0;y<q.height;y++)for(let x=0;x<q.width;x++,i+=4){const [v,gr,sc]=clay(x/m-1.7,21.6-y/m,.5),d=v*1.15,ed=clamp(Math.min(x,q.width-1-x)/2+.3+nz(x*3,y*2)*.4);im.data.set([213+d-gr*34-sc*46,190+d-gr*9-sc*49,138+d*.85-gr*30-sc*42,255*ed],i)}e.putImageData(im,0,0);c.drawImage(q,-1.7,Y(21.6),3.4,23.2);c.lineCap='round';c.strokeStyle=`rgba(${92-30*WORN},${66-22*WORN},38,${.4+.4*WORN})`;for(const k of CRACKS)if(k.w>.6){c.lineWidth=.05+.05*WORN;c.beginPath();k.l.forEach(([x,z],i)=>i?c.lineTo(x,Y(z)):c.moveTo(x,Y(z)));c.stroke()}}c.restore();c.strokeStyle='#fff';c.lineWidth=.7;c.beginPath();c.ellipse(0,0,A,B,0,0,TAU);c.stroke();paintRing((q,col)=>poly(c,q.map(([x,z])=>[x,Y(z)]),col),.72,.16,8);c.fillStyle='#fff';for(const z of [0,1.25,18.8,20])c.fillRect(-1.6,Y(z),3.2,.14);
+ const Y=z=>GR.c-z;c.fillStyle='rgba(172,190,104,.42)';c.fillRect(-7,Y(27),14,34);spread(21,8,.75);spread(83,31,.45);{const m=20,q=document.createElement('canvas');q.width=3.4*m;q.height=23.2*m;const e=q.getContext('2d'),im=e.createImageData(q.width,q.height);for(let y=0,i=0;y<q.height;y++)for(let x=0;x<q.width;x++,i+=4){const [v,gr,sc]=clay(x/m-1.7,21.6-y/m,.5),d=v*1.15,ed=clamp(Math.min(x,q.width-1-x)/2+.3+nz(x*3,y*2)*.4);im.data.set([213+d-gr*34-sc*46,190+d-gr*9-sc*49,138+d*.85-gr*30-sc*42,255*ed],i)}e.putImageData(im,0,0);c.drawImage(q,-1.7,Y(21.6),3.4,23.2);}c.restore();c.strokeStyle='#fff';c.lineWidth=.7;c.beginPath();c.ellipse(0,0,A,B,0,0,TAU);c.stroke();paintRing((q,col)=>poly(c,q.map(([x,z])=>[x,Y(z)]),col),.72,.16,8);c.fillStyle='#fff';for(const z of [0,1.25,18.8,20])c.fillRect(-1.6,Y(z),3.2,.14);
  for(const z of [0,20])for(const x of [-.35,0,.35])oval(c,x,Y(z),.16,.16,'#7a4b1c');
  return o}
 /* a player from above: d is the way they face, m is 0 when still or the running phase */
@@ -2098,6 +2128,7 @@ function fieldView(){const over=ph=='over',v=over?playEnd(res)+(res.runs>=4?t:0)
  /* from the other end everything outside the rope is turned half way round, and the field itself stays */
  if(END){g.save();g.beginPath();g.rect(0,0,W,H);g.ellipse(c[0],c[1],(GR.a+1.2)*K,(GR.b+1.2)*K,0,0,TAU);g.clip('evenodd');g.translate(c[0],c[1]);g.scale(-1,-1);g.drawImage(ov,-s/2,-s/2,s,s);g.restore()}const way=END?-K:K;
  if(over&&(res.runs>=4||res.out)||res.runs==6&&v>res.tf*.75){const now=still?0:t*13;for(let j=0;j<seats.length;j++){const q=seats[j],x=c[0]+q[0]*way,y=c[1]+q[1]*way;if(x<-9||x>W+9||y<-9||y>H+9)continue;const h=Math.abs(Math.sin(now+j*1.7))*K*.9;oval(g,x,y-h,K*.72,K*.72,q[2]);limb(g,[[x-K*.6,y-h-K*.9],[x-K*.3,y-h],[x+K*.3,y-h],[x+K*.6,y-h-K*.9]],K*.25,'#c98d63')}}
+ wearAbove();
  /* the grass is lighter up the hill and darker down it */
  if(GR.slope){const A=(GR.a+1.2)*K,d=downhill(),q=g.createLinearGradient(c[0]-d*A,0,c[0]+d*A,0);q.addColorStop(0,'rgba(236,246,150,.24)');q.addColorStop(.5,'rgba(236,246,150,0)');q.addColorStop(.5,'rgba(4,40,20,0)');q.addColorStop(1,'rgba(4,40,20,.3)');g.fillStyle=q;g.beginPath();g.ellipse(c[0],c[1],A,(GR.b+1.2)*K,0,0,TAU);g.fill()}
  if(basin())traffic(res,v);if(LT)dusk(c);if(basin()&&lit())traffic(res,v,1);if(nightGame()||GR==GROUNDS[1]||GR==GROUNDS[2])poles(c);
