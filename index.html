@@ -704,22 +704,24 @@ function liveTidy(S){const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<b;try{const
  return {g:S.g,o:S.o,wear:S.wear?1:0,d:S.d,gd:S.gd,tod:todOf(S.o,S.tod),p:S.p.map((x,i)=>({n:tidy(x.n)||'Player '+(i+1),tm:x.tm})),out:[...S.out],toss:S.toss?1:0,first:who(S.first),inn,quit:who(S.quit)}}catch(e){return null}}
 /* ---------- matches by link: the live match above, sent as a link after each turn, so the two never need to be playing at once ----------
  The link holds the whole match, so it opens on any phone, whether or not that phone has seen the match before. from: which player sent it.
- An innings is packed as one letter for the bowler and three for the balls of each over, then how each batter got out, with players' names as numbers. Raise MAIL.v if that changes */
-const MAIL={v:1,overs:[5,10,20],abc:'0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_',runs:'012346W',most:12,keep:5184e6};
+ It is the details, then each innings after a dot, then a check. An innings is one letter for the bowler and three for the balls of each over. How each batter got out is in the details, with players' names as numbers. Raise MAIL.v if that changes */
+const MAIL={v:2,abc:'0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_',runs:'012346W',most:12,keep:5184e6};
 /* the names of the side bowling in innings i, longest first so that one name inside another is left alone */
 const mailNames=(S,i)=>{const k=1-liveBat(S,i);return eleven(S.p[k].tm,S.out[k]).map((x,j)=>[x.d,j]).sort((a,b)=>b[0].length-a[0].length)};
-function packMail(S,from){const inn=S.first==null?[]:S.inn.filter(q=>q.l.length).map((q,i)=>{let t='';for(let b=0;b<q.l.length;b+=6){t+=q.l[b][1].toString(36);for(let j=0;j<6;j+=2){const [x,y]=[0,1].map(n=>q.l[b+j+n]&&b+j+n<b+6?MAIL.runs.indexOf(q.l[b+j+n][0]):7);t+=MAIL.abc[x*8+y]}}
-  const names=mailNames(S,i);return [t,q.l.filter(x=>x[0]=='W').map(x=>names.reduce((h,[n,j])=>h.split(n).join('#'+j.toString(36)),x[2]||''))]});
- const j=JSON.stringify([MAIL.v,from,S.g,S.o,S.d,S.gd,S.tod,S.p.map(x=>[x.n,x.tm]),S.out,S.toss,S.first,inn]),x=btoa(String.fromCharCode(...new TextEncoder().encode(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');return x+sumOf(x)}
+function packMail(S,from){const inn=S.first==null?[]:S.inn.filter(q=>q.l.length),balls=inn.map(q=>{let t='';for(let b=0;b<q.l.length;b+=6){t+=q.l[b][1].toString(36);for(let j=0;j<6;j+=2){const [x,y]=[0,1].map(n=>q.l[b+j+n]?MAIL.runs.indexOf(q.l[b+j+n][0]):7);t+=MAIL.abc[x*8+y]}}return t}),
+  how=inn.map((q,i)=>{const names=mailNames(S,i);return q.l.filter(x=>x[0]=='W').map(x=>names.reduce((h,[n,j])=>h.split(n).join('#'+j.toString(36)),x[2]||''))});
+ const j=JSON.stringify([MAIL.v,from,S.g,S.o,S.wear,S.d,S.gd,S.tod,S.p.map(x=>[x.n,x.tm]),S.out,S.toss,S.first,how,inn.map(q=>q.end=='dec'?1:0)]),x=[btoa(String.fromCharCode(...new TextEncoder().encode(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),...balls].join('.');return x+sumOf(x)}
 /* gives {S, from}, or null if the link is damaged or makes no sense */
-function unpackMail(x){try{const c=x.slice(0,-4);if(sumOf(c)!=x.slice(-4))return null;const [v,from,g,o,d,gd,tod,p,out,toss,first,inn]=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,'+').replace(/_/g,'/')),q=>q.charCodeAt(0))));
- if(v!=MAIL.v||from!==0&&from!==1||!MAIL.overs.includes(o)||!Array.isArray(inn)||inn.length>2||first==null&&inn.length)return null;
- const S={g,o,wear:0,d,gd,tod,p:p.map(q=>({n:q[0],tm:q[1]})),out,toss,first,inn:[0,1].map(()=>({go:0,end:'',l:[]})),quit:null};if(!liveTidy(S))return null;
- inn.forEach(([t,how],i)=>{const names=mailNames(S,i),l=S.inn[i].l;let w=0;for(let b=0;b<t.length;b+=4){const bw=parseInt(t[b],36);for(const c of t.slice(b+1,b+4)){const n=MAIL.abc.indexOf(c);for(const k of [n>>3,n&7])if(k!=7)l.push(MAIL.runs[k]=='W'?['W',bw,String(how[w++]||'').replace(/#([0-9a])/g,(m,j)=>(names.find(q=>q[1]==parseInt(j,36))||[m])[0])]:[MAIL.runs[k],bw])}}S.inn[i].go=1});
+function unpackMail(x){try{const c=x.slice(0,-4);if(sumOf(c)!=x.slice(-4))return null;const [head,...balls]=c.split('.'),[v,from,g,o,wear,d,gd,tod,p,out,toss,first,how,dec]=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(head.replace(/-/g,'+').replace(/_/g,'/')),q=>q.charCodeAt(0))));
+ const most=typeof o=='string'?4:2;if(v!=MAIL.v||from!==0&&from!==1||balls.length>most||first==null&&balls.length)return null;
+ const S={g,o,wear,d,gd,tod,p:p.map(q=>({n:q[0],tm:q[1]})),out,toss,first,inn:Array.from({length:most},()=>({go:0,end:'',l:[]})),quit:null};if(!liveTidy(S))return null;
+ balls.forEach((t,i)=>{const names=mailNames(S,i),l=S.inn[i].l;let w=0;for(let b=0;b<t.length;b+=4){const bw=parseInt(t[b],36);for(const c of t.slice(b+1,b+4)){const n=MAIL.abc.indexOf(c);for(const k of [n>>3,n&7])if(k!=7)l.push(MAIL.runs[k]=='W'?['W',bw,String(how[i][w++]||'').replace(/#([0-9a])/g,(m,j)=>(names.find(q=>q[1]==parseInt(j,36))||[m])[0])]:[MAIL.runs[k],bw])}}S.inn[i].go=1;if(dec[i])S.inn[i].end='dec'});
  /* only whole innings are ever sent */
- const T=liveTidy(S);if(!T||T.inn.some((q,i)=>i<inn.length&&(q.l.length!=S.inn[i].l.length||!liveShut(T,i))))return null;T.p.forEach((q,i)=>q.n=tidy(p[i][0]));return {S:T,from}}catch(e){return null}}
+ const T=liveTidy(S);if(!T||T.inn.some((q,i)=>i<balls.length&&(!q.l.length||q.l.length!=S.inn[i].l.length||!liveShut(T,i))))return null;T.p.forEach((q,i)=>q.n=tidy(p[i][0]));return {S:T,from}}catch(e){return null}}
 /* what this phone knows, S, with what came in a link, T. An innings that is already here is never replaced, so nobody can have a second go */
 function mailMerge(S,T,me){if(!S)return T;const o={...S,first:S.first??T.first,p:S.p.map((x,i)=>i!=me&&T.p[i].n?{...x,n:T.p[i].n}:x)};if(T.first!==o.first)return o;o.inn=S.inn.map((q,i)=>q.l.length||q.go?q:T.inn[i]);return o}
+/* who batted last, and so has the result to send */
+const mailLast=S=>liveBat(S,Math.max(0,S.inn.findLastIndex(q=>q.l.length)));
 /* whose go it is, 0 or 1, or null when the match is over */
 const mailTurn=S=>S.first==null?S.toss:liveOver(S)?null:liveBat(S,liveAt(S));
 /*END*/
@@ -2608,7 +2610,7 @@ function pickTeams(title,go,solo,f,ser,own){const st={open:''},box=$('pick');con
    ...foldRow(st,'tm','Your team',teamName(save.team),T,()=>[...[["Men's",false],["Women's",true]].map(([t,w])=>opt(isW(save.team)==w,t,()=>swap(w),'w'+w)),...all.map(i=>team(i,i==save.team,false,()=>save.team=i,'tm'))]),
    ...solo?[]:withDie(foldRow(st,'vs','Opposition',save.vs<0?'Surprise me':OPPS[save.vs],T,()=>[anyBtn(save.vs<0,set(()=>save.vs=-1,'vs'),'vs-1'),...all.map(i=>team(i,i==save.vs,i==save.team,()=>save.vs=i,'vs'))]),'opposition',save.vs<0,()=>{save.vs=-1;st.open='';T('dieopposition')}),
    ...f&&!ser?[...withDie(foldRow(st,'gd','Ground',groundName(save.gd),T,()=>groundBtns(save.gd,i=>set(()=>save.gd=i,'gd')())),'ground',save.gd<0,()=>{save.gd=-1;st.open='';T('dieground')}),...foldRow(st,'tod','Time',TIMES[k].find(q=>q[0]==tod)[1],T,()=>TIMES[k].map(([q,t])=>opt(tod==q,t,()=>save.tod={...save.tod,[k]:q},'t'+q,'tod')))]:[],
-   ...test?[...foldRow(st,'len','Length',save.len=='full'?'Full: 30 overs a session':'Quick: 10 overs a session',T,()=>[opt(save.len!='full','Quick: 10 overs a session',()=>save.len='quick','lq','len'),opt(save.len=='full','Full: 30 overs a session',()=>save.len='full','lf','len')]),
+   ...test?[...own?[]:foldRow(st,'len','Length',save.len=='full'?'Full: 30 overs a session':'Quick: 10 overs a session',T,()=>[opt(save.len!='full','Quick: 10 overs a session',()=>save.len='quick','lq','len'),opt(save.len=='full','Full: 30 overs a session',()=>save.len='full','lf','len')]),
     ...foldRow(st,'wear','Wearing pitch',save.wear===false?'Off':'On',T,()=>[opt(save.wear!==false,'On: harder on days 3 to 5',()=>save.wear=true,'wy','wear'),opt(save.wear===false,'Off: same every day',()=>save.wear=false,'wn','wear')])]:[]);
   if(key)keep();foldAt(box,st,key)};
  /* a single match takes the place of one already under way, so that asks first. A series or tournament asks when its first match starts */
@@ -2939,38 +2941,41 @@ function mailOpen(o){quietNow();const l=save.mp;if(l&&l.S&&isT(l.S))opening();el
 /* back to the rest of the game, with the match kept as it is */
 function mailShut(){if(!MP||!MP.mail)return;keep();MP=null;G=null;ph='idle';shot=res=null;note='';bits=[];if(M&&M.live){M=save.hold||null;save.hold=null}keep()}
 const mailHome=()=>{mailShut();menu()};
-function mailStart(){const set=save.mset=save.mset||{o:10};if(!MAIL.overs.includes(set.o))set.o=10;
- pickTeams('Play a friend offline',(tm,opp)=>{const gd=save.gd<0?save.gl=anyGround():save.gd||0;mailOpen({k:0,S:liveNew({o:set.o,d:save.diff,gd,tod:timeOf('t20')},[{n:save.name,tm},{n:'',tm:opp}])})},null,1,null,{fmt:()=>'t20',back:()=>showOffline(),
-  top:draw=>[headOf('Overs each'),threeOf(...MAIL.overs.map(n=>optBtn(set.o==n,n+' overs',()=>{set.o=n;draw('o'+n)},'o'+n)))]})}
+function mailStart(){const set=save.mset=save.mset||{o:10};if(!LIVE.overs.includes(set.o))set.o=10;const fmt=()=>isT(set)?'test':'t20';
+ pickTeams('Play a friend offline',(tm,opp)=>{const gd=save.gd<0?save.gl=anyGround():save.gd||0;mailOpen({k:0,S:liveNew({o:set.o,wear:isT(set)&&save.wear!==false,d:save.diff,gd,tod:timeOf(fmt())},[{n:save.name,tm},{n:'',tm:opp}])})},null,1,null,{fmt,back:()=>showOffline(),
+  top:(draw,st)=>{const mk=o=>optBtn(set.o==o,liveName(o),()=>{set.o=o;if(st.open=='tod'||st.open=='wear')st.open='';draw('o'+o)},'o'+o,isT({o})?'opt last':'opt'),q=LIVE.overs.map(mk);return [headOf('Format'),threeOf(...q.slice(0,3)),...q.slice(3).map(x=>{x.style.cssText='grid-column:auto';return x})]}})}
+/* an innings in words, for a title or a message */
+const mailMade=x=>x.r+(x.w>=10?' all out':'/'+x.w+(x.dec?' declared':''));
 /* the message that goes with the link, from the sender's side */
-function mailText(){const {S,k}=MP,i=S.first==null?-1:liveAt(S),end='Super Awesome Cricket';
+function mailText(){const {S,k}=MP,i=S.first==null?-1:liveAt(S),end='Super Awesome Cricket',last=M.inn.findLast(x=>x.b);
  if(i<0)return `Play me at ${end}. You won the toss, so choose whether to bat or bowl.`;
- if(liveOver(S)){const x=result(M),me=liveSum(S.inn[1]),by=x.t.split(' won by ')[1];return `I made ${me.r}/${me.w} at ${end}. `+(x.w=='you'?'I won by '+by:x.w?'You won by '+by:'It\u2019s a tie!')}
- if(!i)return `Your turn at ${end}. You bat first.`;
- const q=liveSum(S.inn[0]);return `I made ${q.r}/${q.w} at ${end}. You need ${q.r+1} to win from ${S.o} overs. Your turn!`}
+ if(!last)return `Your turn at ${end}. You bat first.`;const made=`I made ${mailMade(last)} at ${end}. `;
+ if(liveOver(S)){const x=result(M),by=x.t.split(' won by ')[1];return made+(x.w=='you'?'I won by '+by:x.w?'You won by '+by:/tied/.test(x.t)?'It\u2019s a tie!':'The Test is a draw.')}
+ const tg=target(M,i),d=M.inn.reduce((s,x)=>s+(x.who=='you'?x.r:-x.r),0);
+ return made+(tg?`You need ${tg} to win${isT(S)?'':` from ${S.o} overs`}.`:i==1?'':d?`I ${d>0?'lead':'trail'} by ${Math.abs(d)}.`:'The scores are level.').trim()+(tg||i>1?' ':'')+'Your turn!'}
 async function mailSend(){const X=MP;if(!myName()){$('fnote').textContent='Type your name first, so your friend knows who you are.';$('fnote').hidden=false;$('name').focus();return}
  X.S.p[X.k].n=save.name;const text=mailText(),url=location.href.split('#')[0]+'#turn='+packMail(X.S,X.k),sent=x=>{if(MP!=X)return;X.sent=mailAt(X.S);keep();mailFlow();if(x){$('fnote').textContent=x;$('fnote').hidden=false}};
  if(navigator.share)try{await navigator.share({title:'Super Awesome Cricket',text,url});return sent()}catch(e){if(e&&e.name=='AbortError')return}
  try{await navigator.clipboard.writeText(text+' '+url);sent('Link copied. Paste it into a message to your friend.')}catch(e){if(MP!=X)return;$('fnote').textContent='Copy this link and send it to your friend: '+url;$('fnote').style.cssText='user-select:text;-webkit-user-select:text;overflow-wrap:anywhere';$('fnote').hidden=false}}
 function mailFlow(){viewStop();const X=MP,S=X.S,k=X.k,n=S.p[1-k].n||'your friend',N=S.p[1-k].n||'Your friend',home=['Main menu',mailHome,1],drop=['Delete this match',()=>sure($('acts').lastChild,'Tap again to delete it',()=>{const g=S.g;mailShut();save.mail=mails().filter(o=>o.S.g!=g);keep();menu()}),1];
- syncM();M.foe=M.names.ai=N;const sheet=['Full scorecard',()=>scorePage(()=>mailFlow()),1],turn=mailTurn(S),i=S.first==null?-1:liveAt(S),done=turn==null,sent=X.sent==mailAt(S);
- if(G&&!G.nets)return panel('Paused','Your innings is saved after every ball, so you can come back to it later.',[['Resume innings',()=>go()],sheet,['Settings',()=>$('sets').onclick(),1],home]);
- if(turn===k){if(i<0){const call=who=>()=>{S.first=who;keep();mailFlow()};return panel('You won the toss',`${S.o} overs each${atGround(S.gd)} against ${n}, on ${DIFFS[S.d].n} level. You are ${OPPS[S.p[k].tm]}. What will you do?`,[['Bat first',call(k)],['Bowl first',call(1-k)],home,drop])}
+ syncM();M.foe=M.names.ai=N;const sheet=['Full scorecard',()=>scorePage(()=>mailFlow()),1],turn=mailTurn(S),i=S.first==null?-1:liveAt(S),done=turn==null,sent=X.sent==mailAt(S),test=isT(S),was=i>0?M.inn[i-1]:null;
+ if(G&&!G.nets)return panel('Paused','Your innings is saved after every ball, so you can come back to it later.',[['Resume innings',()=>go()],sheet,...test&&M.inn.length<4&&G.b?[['Declare innings',()=>sure([...$('acts').children].find(x=>x.textContent=='Declare innings'||x.dataset.a),'Tap again to declare',declareLive),1]]:[],['Settings',()=>$('sets').onclick(),1],home]);
+ if(turn===k){if(i<0){const call=who=>()=>{S.first=who;keep();mailFlow()};return panel('You won the toss',`${test?liveName(S.o)+' with two innings each':S.o+' overs each'}${atGround(S.gd)} against ${n}, on ${DIFFS[S.d].n} level. You are ${OPPS[S.p[k].tm]}. What will you do?`,[['Bat first',call(k)],['Bowl first',call(1-k)],home,drop])}
   const q=S.inn[i],tg=target(M,i);if(q.go){const I=M.inn[i];return panel('Your innings',`You are ${I.r}/${I.w} after ${overs(I.b)} overs.`,[['Resume innings',()=>{G=I;go()}],sheet,home,drop])}
-  if(i)winReady();panel(i?N+' made '+score(M.inn[0]):'Your innings',(i?`You need ${tg} to win from ${S.o} overs.`:`You have ${S.o} overs and 10 wickets.`)+` You are ${OPPS[S.p[k].tm]}${atGround(S.gd)}, on ${DIFFS[S.d].n} level. You can stop part way and come back later.`,[['Start batting',()=>{q.go=1;syncM();G=M.inn[i];keep();go()}],home,drop]);if(i)scoreTabs(M);return}
+  if(i)winReady();panel(was?N+' made '+score(was):'Your innings',(test?liveTest(i,tg)+(i<3?' You can declare from the menu.':''):i?`You need ${tg} to win from ${S.o} overs.`:`You have ${S.o} overs and 10 wickets.`)+` You are ${OPPS[S.p[k].tm]}${atGround(S.gd)}, on ${DIFFS[S.d].n} level. You can stop part way and come back later.`,[['Start batting',()=>{q.go=1;syncM();G=M.inn[i];keep();go()}],home,drop]);if(i)scoreTabs(M);return}
  /* the last to bat has the result first, and sends it on */
- if(done){const x=result(M),mine=liveBat(S,1)==k;panel(x.w=='you'?'You won!':x.w=='ai'?'You lost':'Match tied',x.t+(mine?sent?` Sent to ${n}.`:` Send it to ${n} so they can see the scorecard.`:''),[...mine?[[sent?'Send it again':'Send the result',mailSend,sent?1:0]]:[],['Play another',()=>{mailShut();mailStart()},mine&&!sent?1:0],home,drop]);scoreTabs(M);if(mine)askName();return}
- const made=i==1?M.inn[0]:null;panel(sent?'Waiting for '+n:made?'You made '+score(made):i<0?N+' won the toss':N+' bats first',
-  sent?`It is their turn. When they send you a link back, open it to carry on.`:made?`Now send it to ${n}. They will see your scorecard, then chase ${made.r+1} from ${S.o} overs.`:i<0?`Send them the match. They choose whether to bat or bowl, and play from there.`:`Send them the match so they can play their innings.`,[[sent?'Send it again':'Send to '+n,mailSend,sent?1:0],home,drop]);if(made)scoreTabs(M);askName()}
+ if(done){const x=result(M),mine=mailLast(S)==k;panel(x.w=='you'?'You won!':x.w=='ai'?'You lost':/tied/.test(x.t)?'Match tied':'Match drawn',x.t+(mine?sent?` Sent to ${n}.`:` Send it to ${n} so they can see the scorecard.`:''),[...mine?[[sent?'Send it again':'Send the result',mailSend,sent?1:0]]:[],['Play another',()=>{mailShut();mailStart()},mine&&!sent?1:0],home,drop]);scoreTabs(M);if(mine)askName();return}
+ const made=was;panel(sent?'Waiting for '+n:made?'You made '+score(made):i<0?N+' won the toss':N+' bats first',
+  sent?`It is their turn. When they send you a link back, open it to carry on.`:made?`Now send it to ${n}. They will see your scorecard, then ${test?'bat':`chase ${made.r+1} from ${S.o} overs`}.${test?' '+liveTest(i,target(M,i)):''}`:i<0?`Send them the match. They choose whether to bat or bowl, and play from there.`:`Send them the match so they can play their innings.`,[[sent?'Send it again':'Send to '+n,mailSend,sent?1:0],home,drop]);if(made)scoreTabs(M);askName()}
 /* a link that somebody sent */
-function mailed(){const m=/^#turn=([\w-]+)$/.exec(location.hash);if(!m)return false;history.replaceState(null,'',location.pathname+location.search);const c=unpackMail(m[1]);
+function mailed(){const m=/^#turn=([\w.-]+)$/.exec(location.hash);if(!m)return false;history.replaceState(null,'',location.pathname+location.search);const c=unpackMail(m[1]);
  if(MP&&!MP.mail){/* in a live match: keep it for later */if(c)mailTake(c);keep();return true}
  if(!paused)$('pause').onclick();settle();mailShut();if(!c){panel('That link did not work','It may have been cut short when it was sent, or come from a newer version of the game. Close the game, open the link again, and if that fails ask your friend to send it again.',[['Main menu',()=>menu()]]);return true}
  G=null;ph='idle';mailOpen(mailTake(c));return true}
 /* a phone that hasn't seen the match belongs to whoever didn't send the link */
 function mailTake({S,from}){const o=mailFind(S.g),k=o?o.k:1-from,q={...o,k,S:mailMerge(o&&o.S,S,k),t:Date.now()};mailPut(q);return q}
 /* the matches still going, or not sent on yet. mailMine: how many are waiting for this player */
-const mailLeft=()=>mails().filter(o=>mailTurn(o.S)!=null||liveBat(o.S,1)==o.k&&o.sent!=mailAt(o.S)),mailMine=()=>mailLeft().filter(o=>mailTurn(o.S)===o.k||o.sent!=mailAt(o.S)).length;
+const mailLeft=()=>mails().filter(o=>mailTurn(o.S)!=null||mailLast(o.S)==o.k&&o.sent!=mailAt(o.S)),mailMine=()=>mailLeft().filter(o=>mailTurn(o.S)===o.k||o.sent!=mailAt(o.S)).length;
 /* the way in: matches under way, or a new one */
 function showOffline(){const l=mailLeft().map(o=>{const t=mailTurn(o.S),n=mailOf(o);return [t===o.k?'Your turn against '+n:t==null?'Send your result to '+n:(o.sent==mailAt(o.S)?'Waiting for ':'Send your turn to ')+n,()=>{wake();mailOpen(o)},t!=null&&t!==o.k&&o.sent==mailAt(o.S)?1:0]});
  panel('Play a friend offline','Bat whenever it suits you, then send your friend a link by WhatsApp or text. They see your score and scorecard, play their innings, and send it back.',[...l,['New match',()=>{wake();if(named())mailStart()},l.length?1:0],['Back',()=>friendsPage(),1]]);askName()}
