@@ -9,6 +9,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Super Awesome Cricket">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!-- the card that messages show for a link. No og:url, because some apps would open that and lose the match in the link -->
+<meta property="og:type" content="website"><meta property="og:title" content="Super Awesome Cricket"><meta property="og:description" content="Tap to play. Bat for your team, or take on a friend."><meta property="og:image" content="https://whitmatt-create.github.io/super-awesome-cricket/card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="apple-touch-icon" href="icon-192.png?v=2">
@@ -704,20 +706,47 @@ function liveTidy(S){const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<b;try{const
  return {g:S.g,o:S.o,wear:S.wear?1:0,d:S.d,gd:S.gd,tod:todOf(S.o,S.tod),p:S.p.map((x,i)=>({n:tidy(x.n)||'Player '+(i+1),tm:x.tm})),out:[...S.out],toss:S.toss?1:0,first:who(S.first),inn,quit:who(S.quit)}}catch(e){return null}}
 /* ---------- matches by link: the live match above, sent as a link after each turn, so the two never need to be playing at once ----------
  The link holds the whole match, so it opens on any phone, whether or not that phone has seen the match before. from: which player sent it.
- It is the details, then each innings after a dot, then a check. An innings is one letter for the bowler and three for the balls of each over. How each batter got out is in the details, with players' names as numbers. Raise MAIL.v if that changes */
-const MAIL={v:2,abc:'0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_',runs:'012346W',most:12,keep:5184e6};
-/* the names of the side bowling in innings i, longest first so that one name inside another is left alone */
-const mailNames=(S,i)=>{const k=1-liveBat(S,i);return eleven(S.p[k].tm,S.out[k]).map((x,j)=>[x.d,j]).sort((a,b)=>b[0].length-a[0].length)};
-function packMail(S,from){const inn=S.first==null?[]:S.inn.filter(q=>q.l.length),balls=inn.map(q=>{let t='';for(let b=0;b<q.l.length;b+=6){t+=q.l[b][1].toString(36);for(let j=0;j<6;j+=2){const [x,y]=[0,1].map(n=>q.l[b+j+n]?MAIL.runs.indexOf(q.l[b+j+n][0]):7);t+=MAIL.abc[x*8+y]}}return t}),
-  how=inn.map((q,i)=>{const names=mailNames(S,i);return q.l.filter(x=>x[0]=='W').map(x=>names.reduce((h,[n,j])=>h.split(n).join('#'+j.toString(36)),x[2]||''))});
- const j=JSON.stringify([MAIL.v,from,S.g,S.o,S.wear,S.d,S.gd,S.tod,S.p.map(x=>[x.n,x.tm]),S.out,S.toss,S.first,how,inn.map(q=>q.end=='dec'?1:0)]),x=[btoa(String.fromCharCode(...new TextEncoder().encode(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),...balls].join('.');return x+sumOf(x)}
+ Every choice in the match is squeezed into as few letters as it can be (mailCoder), and mailWalk lists them in order, for packing and unpacking alike, so the two can't drift apart.
+ Raise MAIL.v if anything in mailWalk or MAIL changes, and add to the end of o. Links from before this, which start WzIs, still open (oldMail) */
+const MAIL={v:3,abc:'0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_',runs:'012346W',most:12,keep:5184e6,o:[5,20,50,'quick','full',10],tod:['day','night','dn'],since:1764547200,
+ /* how likely each kind of ball is to begin with, in the order of runs, and each way of getting out: bowled, caught behind, caught and bowled, caught, anything else */
+ balls:[16,9,3,1,3,1,1],outs:[4,3,1,8,1],text:"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ .'-0123456789"};
+/* an arithmetic coder: something likely takes up less room than something unlikely. Only whole numbers, so that every phone gets the same answer.
+ With text it reads a link, and without it writes one. even(v, n): one of n equally likely things. odds(v, w): one of w.length things with weights w, which learn as they go if step is given. Both give back the value, whichever way it is going */
+function mailCoder(text){const TOP=2**32,HALF=2**31,QUARTER=2**30;let lo=0,hi=TOP-1,wait=0,out=[],at=0,code=0;
+ const bit=()=>{const c=at<text.length*6?MAIL.abc.indexOf(text[Math.floor(at/6)]):0,v=c>>(5-at%6)&1;at++;return v},put=v=>{out.push(v);for(;wait;wait--)out.push(1-v)};if(text!=null)for(let i=0;i<32;i++)code=code*2+bit();
+ const step=(a,n,all)=>{const R=hi-lo+1;hi=lo+Math.floor(R*(a+n)/all)-1;lo+=Math.floor(R*a/all);for(;;){let off=0;if(hi<HALF){if(text==null)put(0)}else if(lo>=HALF){if(text==null)put(1);off=HALF}else if(lo>=QUARTER&&hi<HALF+QUARTER){if(text==null)wait++;off=QUARTER}else break;lo=(lo-off)*2;hi=(hi-off)*2+1;if(text!=null)code=(code-off)*2+bit()}},
+  spot=all=>Math.floor(((code-lo+1)*all-1)/(hi-lo+1));
+ return {reading:text!=null,even(v,n){if(text!=null)v=spot(n);else if(!Number.isInteger(v)||v<0||v>=n)throw 0;step(v,1,n);return v},
+  odds(v,w,learn){const all=w.reduce((x,y)=>x+y,0);if(text!=null){const q=spot(all);let x=0;v=0;while(x+w[v]<=q)x+=w[v++]}else if(!(w[v]>0))throw 0;step(w.slice(0,v).reduce((x,y)=>x+y,0),w[v],all);if(learn){w[v]+=learn;if(all>4000)w.forEach((x,i)=>w[i]=Math.ceil(x/2))}return v},
+  end(){wait++;put(lo<QUARTER?0:1);while(out.length%6)out.push(0);let t='';for(let i=0;i<out.length;i+=6)t+=MAIL.abc[parseInt(out.slice(i,i+6).join(''),2)];return t.replace(/0+$/,'')}}}
+/* goes through a match in order, writing S or reading one. Gives {S, from} */
+function mailWalk(c,S,from){const is=(l,v)=>l[c.even(l.indexOf(v),l.length)],I=c.reading?null:S,word=(t,most)=>{const n=c.even(c.reading?0:t.length,most+1),k=MAIL.text.length;let o='';for(let i=0;i<n;i++){const q=c.reading?0:MAIL.text.indexOf(t[i]),j=c.even(q<0?k:q,k+1);if(j<k)o+=MAIL.text[j];else{const u=c.reading?0:t.charCodeAt(i);o+=String.fromCharCode(c.even(u>>8,256)*256+c.even(u&255,256))}}return o};
+ if(c.even(MAIL.v,16)!=MAIL.v)throw 0;from=c.even(from,2);const T={quit:null},sec=I?Math.floor(I.g/1000)-MAIL.since:0,ms=I?I.g%1000:0;
+ T.g=(c.even(sec>>15,32768)*32768+c.even(sec&32767,32768)+MAIL.since)*1000;if(c.even(ms?1:0,2))T.g+=c.even(ms,1000);
+ {const q=c.even(I?MAIL.o.indexOf(I.o):0,16);T.o=MAIL.o[q]}T.wear=c.even(I&&I.wear?1:0,2);T.d=c.even(I?I.d:0,8);T.gd=c.even(I?I.gd:0,32);T.tod=is(MAIL.tod,I&&I.tod);
+ T.p=[0,1].map(i=>({tm:c.even(I?I.p[i].tm:0,64),n:word(I?I.p[i].n:'',16)}));T.out=[0,1].map(i=>{const o=I&&I.out[i];return c.even(Array.isArray(o)?1:0,2)?[0,1].map(j=>c.even(o?o[j]:0,13)):c.even(o||0,13)});
+ T.toss=c.even(I&&I.toss?1:0,2);T.first=is([null,0,1],I&&I.first);const many=isT(T)?4:2,done=I&&I.first!=null?I.inn.filter(q=>q.l.length):[];T.inn=Array.from({length:many},()=>({go:0,end:'',l:[]}));
+ const names=T.p.map(q=>q.n);if(!liveTidy(T))throw 0;const n=T.first==null?0:c.even(done.length,many+1),balls=[...MAIL.balls],outs=[...MAIL.outs];
+ for(let i=0;i<n;i++){const q=I&&done[i],o=T.inn[i],all=c.even(q?q.l.length:0,4096),k=1-liveBat(T,i),us=eleven(T.p[k].tm,T.out[k]).map(x=>x.d),keep=eleven(T.p[k].tm,T.out[k]).findIndex(x=>x.keep),seen=Array(11).fill(1);o.go=1;o.end=c.even(q&&q.end=='dec'?1:0,2)?'dec':'';
+  /* nobody bowls two overs running, so that is given next to no room. Somebody who has bowled is likely to bowl again */
+  for(let b=0,bw=-1;b<all;b++){const x=q&&q.l[b];if(b%6==0){const w=seen.map((v,j)=>j==bw?1:v*16);bw=c.odds(x?x[1]:0,w);if(seen[bw]<12)seen[bw]+=3}else if(x&&x[1]!=bw)throw 0;
+   const v=MAIL.runs[c.odds(x?MAIL.runs.indexOf(x[0]):0,balls,2)];if(v!='W'){o.l.push([v,bw]);continue}
+   const t=x?x[2]||'':'',B=us[bw],kinds=[()=>'b '+B,()=>'c \u2020'+us[keep]+' b '+B,()=>'c & b '+B],f=x?us.findIndex((u,j)=>t=='c '+u+' b '+B):0;let h=x?kinds.findIndex(z=>z()==t):0;if(h<0)h=f<0?4:3;h=c.odds(h,outs,2);o.l.push(['W',bw,h<3?kinds[h]():h==3?'c '+us[c.even(f,11)]+' b '+B:word(t.slice(0,60),60)])}}
+ T.p.forEach((q,i)=>q.n=names[i]);return {S:T,from}}
+function packMail(S,from){const c=mailCoder();mailWalk(c,S,from);const x=c.end();return x+sumOf(x)}
 /* gives {S, from}, or null if the link is damaged or makes no sense */
-function unpackMail(x){try{const c=x.slice(0,-4);if(sumOf(c)!=x.slice(-4))return null;const [head,...balls]=c.split('.'),[v,from,g,o,wear,d,gd,tod,p,out,toss,first,how,dec]=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(head.replace(/-/g,'+').replace(/_/g,'/')),q=>q.charCodeAt(0))));
- const most=typeof o=='string'?4:2;if(v!=MAIL.v||from!==0&&from!==1||balls.length>most||first==null&&balls.length)return null;
+function unpackMail(x){try{const c=x.slice(0,-4);if(sumOf(c)!=x.slice(-4))return null;return c.startsWith('WzIs')&&oldMail(c)||mailSafe(mailWalk(mailCoder(c)))}catch(e){return null}}
+/* only whole innings are ever sent */
+function mailSafe({S,from}){const T=liveTidy(S);if(!T||T.inn.some((q,i)=>S.inn[i].go&&(!q.l.length||q.l.length!=S.inn[i].l.length||!liveShut(T,i))))return null;T.p.forEach((q,i)=>q.n=tidy(S.p[i].n));return {S:T,from}}
+/* for the old links: the names of the side bowling in innings i */
+const mailNames=(S,i)=>{const k=1-liveBat(S,i);return eleven(S.p[k].tm,S.out[k]).map((x,j)=>[x.d,j]).sort((a,b)=>b[0].length-a[0].length)};
+/* links from the first version: the details in base64, then each innings after a dot, as a letter for the bowler and three for the balls of each over */
+function oldMail(c){try{const [head,...balls]=c.split('.'),[v,from,g,o,wear,d,gd,tod,p,out,toss,first,how,dec]=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(head.replace(/-/g,'+').replace(/_/g,'/')),q=>q.charCodeAt(0))));
+ const most=typeof o=='string'?4:2;if(v!=2||from!==0&&from!==1||balls.length>most||first==null&&balls.length)return null;
  const S={g,o,wear,d,gd,tod,p:p.map(q=>({n:q[0],tm:q[1]})),out,toss,first,inn:Array.from({length:most},()=>({go:0,end:'',l:[]})),quit:null};if(!liveTidy(S))return null;
  balls.forEach((t,i)=>{const names=mailNames(S,i),l=S.inn[i].l;let w=0;for(let b=0;b<t.length;b+=4){const bw=parseInt(t[b],36);for(const c of t.slice(b+1,b+4)){const n=MAIL.abc.indexOf(c);for(const k of [n>>3,n&7])if(k!=7)l.push(MAIL.runs[k]=='W'?['W',bw,String(how[i][w++]||'').replace(/#([0-9a])/g,(m,j)=>(names.find(q=>q[1]==parseInt(j,36))||[m])[0])]:[MAIL.runs[k],bw])}}S.inn[i].go=1;if(dec[i])S.inn[i].end='dec'});
- /* only whole innings are ever sent */
- const T=liveTidy(S);if(!T||T.inn.some((q,i)=>i<balls.length&&(!q.l.length||q.l.length!=S.inn[i].l.length||!liveShut(T,i))))return null;T.p.forEach((q,i)=>q.n=tidy(p[i][0]));return {S:T,from}}catch(e){return null}}
+ return mailSafe({S,from})}catch(e){return null}}
 /* what this phone knows, S, with what came in a link, T. An innings that is already here is never replaced, so nobody can have a second go */
 function mailMerge(S,T,me){if(!S)return T;const o={...S,first:S.first??T.first,p:S.p.map((x,i)=>i!=me&&T.p[i].n?{...x,n:T.p[i].n}:x)};if(T.first!==o.first)return o;o.inn=S.inn.map((q,i)=>q.l.length||q.go?q:T.inn[i]);return o}
 /* who batted last, and so has the result to send */
@@ -2963,21 +2992,21 @@ function mailOpen(o){quietNow();const l=save.mp;if(l&&l.S&&long(l.S))opening();e
 function mailShut(){if(!MP||!MP.mail)return;keep();MP=null;G=null;ph='idle';shot=res=null;note='';bits=[];if(M&&M.live){M=save.hold||null;save.hold=null}keep()}
 const mailHome=()=>{mailShut();menu()};
 function mailStart(){const set=save.mset=save.mset||{o:20};if(!LIVE.overs.includes(set.o))set.o=20;const fmt=()=>isT(set)?'test':long(set)?'odi':'t20';
- pickTeams('Play a friend offline',(tm,opp)=>{const gd=save.gd<0?save.gl=anyGround():save.gd||0;mailOpen({k:0,S:liveNew({o:set.o,wear:isT(set)&&save.wear!==false,d:save.diff,gd,tod:timeOf(fmt())},[{n:save.name,tm},{n:'',tm:opp}])})},null,1,null,{fmt,back:()=>showOffline(),
+ pickTeams('Play a friend offline',(tm,opp)=>{const gd=save.gd<0?save.gl=anyGround():save.gd||0;const S=liveNew({o:set.o,wear:isT(set)&&save.wear!==false,d:save.diff,gd,tod:timeOf(fmt())},[{n:save.name,tm},{n:'',tm:opp}]);S.g-=S.g%1000;/* whole seconds make a shorter link */mailOpen({k:0,S})},null,1,null,{fmt,back:()=>showOffline(),
   top:(draw,st)=>{const mk=o=>optBtn(set.o==o,liveName(o),()=>{set.o=o;if(st.open=='tod'||st.open=='wear')st.open='';draw('o'+o)},'o'+o,isT({o})?'opt last':'opt'),q=LIVE.overs.map(mk);return [headOf('Format'),threeOf(...q.slice(0,3)),...q.slice(3).map(x=>{x.style.cssText='grid-column:auto';return x})]}})}
-/* an innings in words, for a title or a message */
-const mailMade=x=>x.r+(x.w>=10?' all out':'/'+x.w+(x.dec?' declared':''));
-/* the message that goes with the link, from the sender's side */
-function mailText(){const {S,k}=MP,i=S.first==null?-1:liveAt(S),end='Super Awesome Cricket',last=M.inn.findLast(x=>x.b);
- if(i<0)return `Play me at ${end}. You won the toss, so choose whether to bat or bowl.`;
- if(!last)return `Your turn at ${end}. You bat first.`;const made=`I made ${mailMade(last)} at ${end}. `;
- if(liveOver(S)){const x=result(M),by=x.t.split(' won by ')[1];return made+(x.w=='you'?'I won by '+by:x.w?'You won by '+by:/tied/.test(x.t)?'It\u2019s a tie!':'The Test is a draw.')}
- const tg=target(M,i),d=M.inn.reduce((s,x)=>s+(x.who=='you'?x.r:-x.r),0);
- return made+(tg?`You need ${tg} to win${isT(S)?'':` from ${S.o} overs`}.`:i==1?'':d?`I ${d>0?'lead':'trail'} by ${Math.abs(d)}.`:'The scores are level.').trim()+(tg||i>1?' ':'')+'Your turn!'}
+/* the message that goes with the link: which match, the score, and what happens next, all from the sender's side. Neither WhatsApp nor a text can hide a link under words, so these say what it is */
+function mailText(){const {S,k}=MP,i=S.first==null?-1:liveAt(S),him=S.p[1-k].n,tot=x=>x.r+(x.w>=10?'':'/'+x.w)+(x.dec?' dec':''),top=`Super Awesome Cricket: ${S.p[k].n} v ${him||'you'}, ${liveName(S.o)}`;
+ if(i<0)return top+'\nYou won the toss. Bat or bowl?';
+ const sides=[S.first,1-S.first].map(w=>[w==k?S.p[k].n:him||'You',M.inn.filter(x=>x.b&&(x.who=='you')==(w==k))]).filter(x=>x[1].length).map(([n,l])=>n+' '+l.map(tot).join(' & ')+(isT(S)?'':' ('+overs(l[0].b)+')'));
+ if(!sides.length)return top+'\nYou bat first. Your turn!';
+ const x=liveOver(S)&&result(M),by=x&&x.t.split(' won by ')[1],tg=x?0:target(M,i),d=M.inn.reduce((q,y)=>q+(y.who=='you'?y.r:-y.r),0);
+ return [top,...sides,x?x.w=='you'?S.p[k].n+' won by '+by:x.w?'You won by '+by:/tied/.test(x.t)?'Match tied!':'Match drawn.':(tg?`You need ${tg} to win. `:i==1?'':d?`You ${d>0?'trail':'lead'} by ${Math.abs(d)}. `:'Scores are level. ')+'Your turn!'].join('\n')}
+/* the link, as short as the address of the game allows */
+const mailLink=()=>location.href.split(/[?#]/)[0].replace(/(github\.io\/.*)index\.html$/,'$1')+'#turn='+packMail(MP.S,MP.k);
 async function mailSend(){const X=MP;if(!myName()){$('fnote').textContent='Type your name first, so your friend knows who you are.';$('fnote').hidden=false;$('name').focus();return}
- X.S.p[X.k].n=save.name;const text=mailText(),url=location.href.split('#')[0]+'#turn='+packMail(X.S,X.k),sent=x=>{if(MP!=X)return;X.sent=mailAt(X.S);keep();mailFlow();if(x){$('fnote').textContent=x;$('fnote').hidden=false}};
+ X.S.p[X.k].n=save.name;const text=mailText(),url=mailLink(),sent=x=>{if(MP!=X)return;X.sent=mailAt(X.S);keep();mailFlow();if(x){$('fnote').textContent=x;$('fnote').hidden=false}};
  if(navigator.share)try{await navigator.share({title:'Super Awesome Cricket',text,url});return sent()}catch(e){if(e&&e.name=='AbortError')return}
- try{await navigator.clipboard.writeText(text+' '+url);sent('Link copied. Paste it into a message to your friend.')}catch(e){if(MP!=X)return;$('fnote').textContent='Copy this link and send it to your friend: '+url;$('fnote').style.cssText='user-select:text;-webkit-user-select:text;overflow-wrap:anywhere';$('fnote').hidden=false}}
+ try{await navigator.clipboard.writeText(text+'\n'+url);sent('Link copied. Paste it into a message to your friend.')}catch(e){if(MP!=X)return;$('fnote').textContent='Copy this link and send it to your friend: '+url;$('fnote').style.cssText='user-select:text;-webkit-user-select:text;overflow-wrap:anywhere';$('fnote').hidden=false}}
 function mailFlow(){viewStop();const X=MP,S=X.S,k=X.k,n=S.p[1-k].n||'your friend',N=S.p[1-k].n||'Your friend',home=['Main menu',mailHome,1],drop=['Delete this match',()=>sure($('acts').lastChild,'Tap again to delete it',()=>{const g=S.g;mailShut();save.mail=mails().filter(o=>o.S.g!=g);keep();menu()}),1];
  syncM();M.foe=M.names.ai=N;const sheet=['Full scorecard',()=>scorePage(()=>mailFlow()),1],turn=mailTurn(S),i=S.first==null?-1:liveAt(S),done=turn==null,sent=X.sent==mailAt(S),test=isT(S),was=i>0?M.inn[i-1]:null;
  if(G&&!G.nets)return panel('Paused','Your innings is saved after every ball, so you can come back to it later.',[['Resume innings',()=>go()],sheet,...test&&M.inn.length<4&&G.b?[['Declare innings',()=>sure([...$('acts').children].find(x=>x.textContent=='Declare innings'||x.dataset.a),'Tap again to declare',declareLive),1]]:[],['Settings',()=>$('sets').onclick(),1],home]);
