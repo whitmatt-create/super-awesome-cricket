@@ -45,7 +45,7 @@ Easy, Medium and Hard. Medium is halfway between the other two on everything, so
 
 On Medium and Hard the bowlers bowl to their field (`plan`, `planned`). The fielders outside the circle decide it: with them square there are two or three short balls an over instead of the usual one every other over, and with them straight there are more full ones. A field packed on one side brings more balls on that side. It only changes the odds, so any ball can still turn up.
 
-In the power play of a T20 or a shorter live match, about three overs in four start with both boundary fielders straight, on every level, and on Medium and Hard the bowlers lean towards full balls whatever the field. The fields and numbers are in `OPENING`.
+In the power play of a 20 over match or a shorter live match, about three overs in four start with both boundary fielders straight, on every level, and on Medium and Hard the bowlers lean towards full balls whatever the field. The fields and numbers are in `OPENING`.
 
 Hitting a ball from outside off stump to the leg side can go wrong even with good timing, and more often with bad timing. The batter misses it, or gets a leading edge that goes up on the off side. The chance is `cross` in `DIFFS`: small on Easy, bigger on Medium and biggest on Hard. It grows with how wide the ball is and how far round the shot goes (`across`), and short balls are safer to pull. The other numbers are in `CROSS`. The nets leave out bowling to a field, as there isn't one, and old challenges leave out both.
 
@@ -75,7 +75,7 @@ Opening the menu, switching to another app, or closing or reloading the page can
 
 ## Nets
 
-Nets have their own venue (`netScene`) with only the batter and the bowler. The timing and the bowling are those of a T20 on the level chosen (`stg`), and the timing bar shows on every level, with that level's perfect band. Changing the level starts its marks and the counts again. There are no runs or wickets. After each ball the game says how early or late the swing was, and `meter` marks the last ten. The ball stops in the netting (`netBall`). The batter and bowler change every six balls.
+Nets have their own venue (`netScene`) with only the batter and the bowler. The timing and the bowling are those of a 20 over match on the level chosen (`stg`), and the timing bar shows on every level, with that level's perfect band. Changing the level starts its marks and the counts again. There are no runs or wickets. After each ball the game says how early or late the swing was, and `meter` marks the last ten. The ball stops in the netting (`netBall`). The batter and bowler change every six balls.
 
 ## Grounds
 
@@ -114,15 +114,15 @@ One motorbike rides among them (`BIKE`). About 1 in 40 sixes there comes down on
 
 ## Night games
 
-`M.tod` is `day`, `night` (T20s) or `dn`, day into night (50 over matches and Tests). `darkness` gives the light at each over from 0 to 1, and `venue` redraws the ground when it changes, only between overs. A 50 over match reaches sunset at the end of the first innings, and the second innings is all at night. In a Test the sun goes down in the second session of each day, and the third is all at night. The floodlights come on at `LAMPS`. They are on four poles outside everything else at each ground, except at Windy Basin, where they stand on the edge of the ground, inside the road: `mast` draws them from the pitch, and `poles` from above, `POLE` metres from the rope. Light changes how the game looks but not how it plays.
+`M.tod` is `day`, `night` (20 over matches) or `dn`, day into night (50 over matches and Tests). `darkness` gives the light at each over from 0 to 1, and `venue` redraws the ground when it changes, only between overs. A 50 over match reaches sunset at the end of the first innings, and the second innings is all at night. In a Test the sun goes down in the second session of each day, and the third is all at night. The floodlights come on at `LAMPS`. They are on four poles outside everything else at each ground, except at Windy Basin, where they stand on the edge of the ground, inside the road: `mast` draws them from the pitch, and `poles` from above, `POLE` metres from the rope. Light changes how the game looks but not how it plays.
 
 ## Tournament
 
-Eight teams play T20s in two groups of four. The top two in each group go into the semi-finals. A win is worth 2 points and a tie 1, and net run rate splits teams level on points. A tied knockout goes to the side with the better group record. The difficulty is fixed when the draw is made. The other matches are simulated when you finish yours (`cupOn`). It is saved in `save.cup`, separately from the match being played, and trophies are counted in `save.cups`.
+Eight teams play 20 over matches in two groups of four. The top two in each group go into the semi-finals. A win is worth 2 points and a tie 1, and net run rate splits teams level on points. A tied knockout goes to the side with the better group record. The difficulty is fixed when the draw is made. The other matches are simulated when you finish yours (`cupOn`). It is saved in `save.cup`, separately from the match being played, and trophies are counted in `save.cups`.
 
 ## Series
 
-Three or five matches against one team, all T20s, 50 over matches or Tests. You pick the opposition or leave it to **Surprise me**. `newSer` puts every ground in `GROUNDS` in a random order and works through it, so a new ground joins in by itself and none comes round again until all have been used. The time of day alternates through `TIMES`. The level, and a Test's length and pitch, are fixed when the series starts.
+Three or five matches against one team, all 20 over, 50 over matches or Tests. You pick the opposition or leave it to **Surprise me**. `newSer` puts every ground in `GROUNDS` in a random order and works through it, so a new ground joins in by itself and none comes round again until all have been used. The time of day alternates through `TIMES`. The level, and a Test's length and pitch, are fixed when the series starts.
 
 A tied or drawn match counts for neither side. Once a side can't be caught the series is won, and the matches left can be played or skipped (`serTally`). It is saved in `save.ser`, separately from the match being played and from the tournament, and `bookSer` adds each match as it ends. Series matches count in player stats.
 
@@ -132,15 +132,15 @@ Batters and keepers have a wider timing window than all-rounders, and bowlers a 
 
 ## Live matches
 
-Two people play each other, each on their own phone. One hosts and gets a four-character code, and the other joins with it or with a link ending in `#join=CODE`. Both pick a team. The host picks the match (5, 10 or 20 overs, or a Quick or Full Test), level, ground and time of day. After the toss they take turns to bat, and the one who isn't batting sees the score and every ball (`watchLive`), or taps **Watch the batting** to see it played.
+Two people play each other, each on their own phone. One hosts and gets a four-character code, and the other joins with it or with a link ending in `#join=CODE`. Both pick a team. The host picks the match (5, 20 or 50 overs, or a Quick or Full Test), level, ground and time of day. After the toss they take turns to bat, and the one who isn't batting sees the score and every ball (`watchLive`), or taps **Watch the batting** to see it played.
 
 `MP` holds the connection and `MP.S` is the match, the same on both phones: the toss and a list of balls for each innings. `syncM` turns it into the match the rest of the game knows. Each phone sends the whole of `S` after every ball, and `liveMerge` settles any differences. Balls are sent as results, and only the latest ones keep their descriptions. Anything from another phone goes through `liveTidy`.
 
 Watching is separate from the match itself, so it can't change a score. While the other player is watching (`see` in their ping), the batter's phone also sends each ball as it was played: `showSet`, `showBall` and `showOver`, about 2 KB a ball. `viewTidy` checks them, and `viewNext` and `viewStep` play them through the normal `step` and `draw` in a `G` with `view` set, a few seconds behind. A ball that goes missing is skipped, and the score is put right from `MP.S` at the next one. A phone with an older version doesn't send `can` in its ping, so the button isn't offered.
 
-A live Test follows the same rules as one against the computer (`liveCore` puts it in the shape `result`, `target` and `limit` use). There are up to four innings, with declarations, sessions, a wearing pitch and a draw if time runs out. A batter who walks away in the last innings loses, so nobody can escape with a draw that way. **Save for later** puts a Test aside on both phones (`save.later`, up to four, for 30 days), and it carries on when both open it again from **Play a friend online**. Until then the batter can play on alone and the 2 minute clock doesn't run.
+A live Test follows the same rules as one against the computer (`liveCore` puts it in the shape `result`, `target` and `limit` use). There are up to four innings, with declarations, sessions, a wearing pitch and a draw if time runs out. A batter who walks away in the last innings loses, so nobody can escape with a draw that way. **Save for later** puts a Test or 50 over match aside on both phones (`save.later`, up to four, for 30 days), and it carries on when both open it again from **Play a friend online**. Until then the batter can play on alone and the 2 minute clock doesn't run.
 
-A batter who doesn't touch the screen for 2 minutes (`LIVE.away`) has the innings closed where it is, after a warning for the last minute. The other player still gets to bat, or wins if it was the chase. If the phones lose each other, the batter can carry on and it catches up later. After 2 minutes without contact the other player can go on without them, or keep waiting. A phone that drops out keeps trying, and a closed page can rejoin with **Resume live match**, for 2 hours in a short match and 30 days in a Test (`LIVE.keep`). Leaving a match gives it to the other player.
+A batter who doesn't touch the screen for 2 minutes (`LIVE.away`) has the innings closed where it is, after a warning for the last minute. The other player still gets to bat, or wins if it was the chase. If the phones lose each other, the batter can carry on and it catches up later. After 2 minutes without contact the other player can go on without them, or keep waiting. A phone that drops out keeps trying, and a closed page can rejoin with **Resume live match**, for 2 hours in a short match and 30 days in a 50 over match or a Test (`LIVE.keep`). Leaving a match gives it to the other player.
 
 The connection works as in Super Awesome Golf: the phones talk to each other directly over WebRTC (`peerLine`), and PeerJS's free public server introduces them (`broker`). The addresses are in `NET`. That service has no guarantee, and its relays may not be running, so some pairs of devices can't connect: behind a VPN or a strict firewall, or on the same Wi-Fi when the router keeps its devices apart. Moving one to mobile data gets round that last one. `blocked` words the advice, and knows it is the same network when both phones have the same public address. A guest keeps looking for 20 seconds when the host can't be found, and the messages say how far the connection got. Raise `VER` when the messages, teams, grounds or levels change, because two phones only play together if it matches.
 
@@ -148,9 +148,9 @@ A normal match in progress is put aside (`save.hold`) and comes back afterwards.
 
 ## Offline matches
 
-**Play a friend**, then **Play a friend offline** (`showOffline`), has the same match types as online, 5, 10 or 20 overs and Quick or Full Tests (`LIVE.overs`), played in turns, so the two never need to be playing at once. One player sets it up, and picks both teams. After the toss, whoever bats first plays their innings and sends a link through the phone's share sheet. The friend opens it, sees the score and scorecard, bats, and sends a link back. If the friend wins the toss, the first link asks them to choose. A Test goes back and forth for up to four innings, with declarations, a wearing pitch and a draw if time runs out, as it does online. There is no server and the game sends no alerts of its own: the message carrying the link is the notification.
+**Play a friend**, then **Play a friend offline** (`showOffline`), has the same match types as online, 5, 20 or 50 overs and Quick or Full Tests (`LIVE.overs`), played in turns, so the two never need to be playing at once. One player sets it up, and picks both teams. After the toss, whoever bats first plays their innings and sends a link through the phone's share sheet. The friend opens it, sees the score and scorecard, bats, and sends a link back. If the friend wins the toss, the first link asks them to choose. A Test goes back and forth for up to four innings, with declarations, a wearing pitch and a draw if time runs out, as it does online. There is no server and the game sends no alerts of its own: the message carrying the link is the notification.
 
-The link (`#turn=`) holds the whole match, so it opens on any phone (`packMail`, `unpackMail`). A finished T20 is about 600 characters and a Full Test about 2,000 to 2,500. Raise `MAIL.v` if the way it is packed changes. Adding a team or a ground at the end of its list is fine, but changing the order of teams, players or grounds breaks links already sent. Everything in a link goes through `liveTidy`, and only whole innings are accepted.
+The link (`#turn=`) holds the whole match, so it opens on any phone (`packMail`, `unpackMail`). A finished 20 over match is about 600 characters and a Full Test about 2,000 to 2,500. Raise `MAIL.v` if the way it is packed changes. Adding a team or a ground at the end of its list is fine, but changing the order of teams, players or grounds breaks links already sent. Everything in a link goes through `liveTidy`, and only whole innings are accepted.
 
 It uses `MP` and the live match's `S`, with `mail` set and no connection. `mailFlow` draws every screen. Matches are kept in `save.mail`, up to 12, for 60 days after they were last touched, and an innings can be left part way through. An innings already on the phone is never replaced (`mailMerge`), so opening a link again doesn't give a second go. Nothing stops someone opening it in another browser. These matches don't count in player stats.
 
@@ -188,7 +188,7 @@ The women wear the same kit as the men, long trousers included. `fem` in `face` 
 
 ## Matches
 
-Play a T20, a 50 over match or a two-innings Test. You bat every ball of your innings. The other team's innings are simulated ball by ball, and it makes about the same total whether it bats first or chases (`AI`). Matches save after each ball.
+Play a 20 over match, a 50 over match or a two-innings Test. You bat every ball of your innings. The other team's innings are simulated ball by ball, and it makes about the same total whether it bats first or chases (`AI`). Matches save after each ball.
 
 The bowler changes every six balls. A short summary shows after each over (`overCard`): both batters, their partnership and the bowler who has just finished. It waits for a tap, and its **Full scorecard** button opens the whole match.
 
@@ -216,7 +216,7 @@ The batters run for fours, sixes and catches as well, at the pace they would if 
 
 A six needs a hard swing and close to perfect timing. A six flies its full distance into the crowd. The distance comes from the timing and power of the hit, and is measured from the bat to where the ball lands (`sail`).
 
-T20 and 50 over matches have the real fielding restrictions. In a T20 only 2 fielders can be outside the circle for the first 6 overs, then 5. In a 50 over match it is 2 for the first 10 overs, 4 up to the 40th and 5 for the last 10. There are never more than 5 on the leg side, or 2 behind square there. The limits are in `LIMITS` and the fields in `SETS`. The computer's innings follow the same shape (`AI.pace`). Tests and challenges have no limit and still use `FIELDS`, so challenge links already sent play the same. The field map says **Power play** during the powerplay and nothing about the limits after it.
+20 and 50 over matches have the real fielding restrictions. In a 20 over match only 2 fielders can be outside the circle for the first 6 overs, then 5. In a 50 over match it is 2 for the first 10 overs, 4 up to the 40th and 5 for the last 10. There are never more than 5 on the leg side, or 2 behind square there. The limits are in `LIMITS` and the fields in `SETS`. The computer's innings follow the same shape (`AI.pace`). Tests and challenges have no limit and still use `FIELDS`, so challenge links already sent play the same. The field map says **Power play** during the powerplay and nothing about the limits after it.
 
 The circle is a half circle 30 yards from the stumps at each end, joined by straight lines (`ringPt`), and is painted on the grass by `paintRing`.
 
@@ -257,7 +257,7 @@ With the wearing pitch on, spin turns further from day 3 and the odd ball keeps 
 Cracks and bowlers' footmarks are only drawn, and change nothing about the play. `pitchLook` works both out after each over from how far the match has gone, with the numbers in `LOOK`, and `paintWear` draws them over the grass (`wearAbove` from above).
 
 - **Cracks** (`CRACKS`) come only in Tests with the wearing pitch on. There are none for two days, a few on day 3 and the most on day 5.
-- **Footmarks** (`TREAD`, `BARE`, `CRUMBS`) come in every match, at both ends: on the grass of the run up, on the creases and where the bowler follows through. They are faint by the end of a T20, a little clearer by the end of a 50 over match, noticeable from day 2 of a Test and strongest at the end.
+- **Footmarks** (`TREAD`, `BARE`, `CRUMBS`) come in every match, at both ends: on the grass of the run up, on the creases and where the bowler follows through. They are faint by the end of a 20 over match, a little clearer by the end of a 50 over match, noticeable from day 2 of a Test and strongest at the end.
 
 They belong to the ground, so they turn round with it when play changes ends. Nets and old challenges have neither. To try it out, open the game with `#day1` to `#day5` on the end of the address, and Tests look as they do at the end of that day.
 
