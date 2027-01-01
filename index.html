@@ -110,7 +110,7 @@ header{display:flex;gap:6px 28px;padding:6px 16px;min-height:58px}#need{flex:1 1
 @media (min-aspect-ratio:11/10) and (min-height:480px) and (max-width:1100px){#ball i{display:none}header{gap:6px 18px}}
 @media (min-aspect-ratio:11/10) and (min-height:850px){#score{font-size:46px}#need,#pair,#ball{font-size:20px;line-height:28px;height:28px}#ball i{font-size:21px}#pair div:nth-child(n){line-height:28px}#card,#board{zoom:1.25}#lv{font-size:20px;max-width:640px}}
 /* the button a controller is on */
-.pad #menu :is(button,select,input):focus{outline:4px solid var(--sun);outline-offset:2px}
+.pad #menu :is(button,select,input):focus,.pad #board button:focus{outline:4px solid var(--sun);outline-offset:2px}
 </style></head><body>
 <main>
 <header><div id="score">0/0</div><div id="need" aria-live="polite">Pick a match to start</div><button id="pause" class="quiet">Menu</button><div id="pair"></div><div id="ball"></div></header>
@@ -2495,7 +2495,7 @@ addEventListener('keydown',e=>{if(G&&G.view)return;if(e.key==' '&&!paused&&e.tar
 /* a stick swings like a swipe. rest: how far from the middle still counts as let go, hit: how far out the swing happens. How fast it moves makes no difference, because that is hard to control on a stick: air is the power of a swing, and low the power with L1 held, which keeps the ball on the ground.
  Browsers number the buttons of a DualShock, DualSense or Xbox controller the same way: 0 cross, 1 circle, 2 square, 3 triangle, 4 L1, 9 options, 12 to 15 the d-pad */
 const PAD={rest:.3,hit:.72,air:1,low:.3,tick:4,swap:400,go:.7,stop:.4,loose:45,first:550,again:200},sticks=[0,1].map(()=>({out:true}));
-let padOn=0,held=[],go4=null,goAt=0,offAt=null,mainPad=null,quietAt=0;
+let padOn=0,held=[],go4=null,goAt=0,offAt=null,mainPad=null,quietAt=0,onCard=false;
 /* one controller can show up twice, for example a DualShock and the pretend Xbox controller that Steam makes from it, each a moment behind the other. Only one is listened to, until it has been still for PAD.swap milliseconds and another one is used */
 const busy=p=>p.buttons.some(q=>q.pressed)||p.axes.slice(0,p.mapping=='standard'?4:2).some(v=>Math.abs(v)>PAD.go);
 function pads(){if(document.hidden||!navigator.getGamepads)return null;let q;try{q=[...navigator.getGamepads()].filter(p=>p&&p.connected&&p.axes.length>1)}catch(e){return null}
@@ -2513,24 +2513,33 @@ const picks=()=>[...$('card').querySelectorAll('button,select,input')].filter(e=
 /* the button to start on: the main one on the page if there is one, otherwise the first */
 let spot=null; /* the button just pressed, so that choosing a team, which draws the page again, leaves you where you were */
 const padHome=()=>{const l=picks(),o=spot;spot=null;const e=o&&o.h==$('title').textContent&&o.n==l.length?l[o.i]:picks().find(e=>e.matches('#acts button:not(.quiet),#howok'))||picks()[0];if(e)e.focus({preventScroll:true})};
-function padMove(k){const l=picks(),a=document.activeElement;if(!l.includes(a))return padHome();
+function padMove(k){if(onCard)return cardPick(k=='up'||k=='left');const l=picks(),a=document.activeElement;if(!l.includes(a))return padHome();
  if(a.tagName=='SELECT'&&(k=='left'||k=='right')){const i=a.selectedIndex+(k=='right'?1:-1);if(a.options[i]){a.selectedIndex=i;a.dispatchEvent(new Event('change',{bubbles:true}))}return}
  const c=a.getBoundingClientRect(),up=k=='up'||k=='down',s=k=='down'||k=='right'?1:-1;let best=null,min=1e9;
  for(const e of l){if(e==a)continue;const r=e.getBoundingClientRect(),along=up?(s>0?r.top-c.bottom:c.top-r.bottom):(s>0?r.left-c.right:c.left-r.right);if(along<-4)continue;
   const over=up?Math.max(0,Math.max(r.left,c.left)-Math.min(r.right,c.right)):Math.max(0,Math.max(r.top,c.top)-Math.min(r.bottom,c.bottom));if(!up&&over)continue;const d=along+over*2+(up?Math.abs(r.left-c.left)*.01:0);if(d<min){min=d;best=e}}
  if(best){best.focus();best.scrollIntoView({block:'nearest'})}}
+/* the two buttons on the summary between overs. Next over is picked to begin with, so cross carries straight on. Up or left goes to the scorecard, down or right back again */
+const cardPick=sheet=>{const e=$(sheet||$('on').hidden?'sheet':'on');e.focus({preventScroll:true})};
 /* circle and options: out of a menu, back towards the game. Never presses a button that would end or drop anything */
 function padBack(){if(pz)return $('act0').click();for(const i of ['setok','howok','frb','resume'])if($(i).offsetParent)return $(i).click();const l=picks().filter(e=>e.closest('#acts'));const x=l.find(e=>e.textContent=='Back');if(x)x.click()}
 function padTick(){const p=pads();if(!p)return;const now=performance.now(),ax=p.axes,std=p.mapping=='standard',two=std?[[ax[0],ax[1]],[ax[2],ax[3]]]:[[ax[0],ax[1]]],b0=p.buttons.map(q=>q.pressed),fresh=i=>b0[i]&&!held[i],used=b0.some((v,i)=>v&&!held[i])||two.some(([x,y])=>Math.hypot(x,y)>PAD.hit);
  if(used){if(!padOn){padOn=1;document.documentElement.classList.add('pad');wake()}touched()}
- const title=$('splash'),menuUp=!$('menu').hidden,live=!menuUp&&!paused&&!title;
- two.forEach(([x=0,y=0],i)=>{const s=sticks[i],m=Math.hypot(x,y);if(m<PAD.rest)s.out=false;else if(!s.out&&m>=PAD.hit){s.out=true;if(live)padSwing(x,y,b0[4])}});
+ const title=$('splash'),menuUp=!$('menu').hidden,live=!menuUp&&!paused&&!title,card=live&&ph=='card',way=padWay(b0,...two[0]);
+ /* a stick still held from the last ball doesn't count until it is let go */
+ if(card&&!onCard){go4=way;goAt=Infinity;offAt=null}onCard=card;
+ two.forEach(([x=0,y=0],i)=>{const s=sticks[i],m=Math.hypot(x,y);if(m<PAD.rest)s.out=false;else if(!s.out&&m>=PAD.hit){s.out=true;if(live&&!card)padSwing(x,y,b0[4])}});
  if(title){if(b0.some((v,i)=>v&&!held[i]))title.click()}
  else if(menuUp){
-  padWalk(padWay(b0,...two[0]),now);
+  padWalk(way,now);
   if(two[1]&&Math.abs(two[1][1])>PAD.rest)$('menu').scrollTop+=two[1][1]*4;
   if(fresh(0)){const a=document.activeElement;const l=picks(),i=l.indexOf(a);if(i>=0){spot={h:$('title').textContent,i,n:l.length};a.click()}else padMove('down')}else if(fresh(1)||fresh(9))padBack()}
- else if(live){if(fresh(9))$('pause').click();else if(ph=='card'&&(fresh(2)||fresh(3)))$('sheet').click();else if(fresh(0))padTap()}
+ else if(live){if(fresh(9))$('pause').click();else if(card){
+   padWalk(way,now);if(two[1]&&Math.abs(two[1][1])>PAD.rest)$('board').scrollTop+=two[1][1]*4;
+   if(padOn&&!$('board').contains(document.activeElement))cardPick();
+   if(fresh(2)||fresh(3)||fresh(0)&&document.activeElement==$('sheet'))$('sheet').click();else if(fresh(0))padTap()}
+  else if(fresh(0))padTap()}
+ if(live)spot=null;
  held=b0;
  /* keep something picked, because each menu page replaces the buttons */
  if(padOn&&!$('menu').hidden&&!$('splash')){const a=document.activeElement;if(!a||a==document.body||!a.offsetParent||!$('menu').contains(a))padHome()}}
