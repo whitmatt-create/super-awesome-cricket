@@ -2,7 +2,7 @@
 <!-- Copyright (c) 2026 whitmatt-create. All rights reserved. Fonts and other work by others keep their own licences: see the LICENSE file. -->
 <html lang="en"><head><meta charset="utf-8">
 <title>Super Awesome Cricket</title>
-<meta name="description" content="A cricket batting game for phones, with T20, 50 over and Test matches. Swipe to hit each ball or tap to block: direction aims the shot, flick speed sets loft and power, and timing decides the contact.">
+<meta name="description" content="A cricket batting game for phones, with 20 over, 50 over and Test matches. Swipe to hit each ball or tap to block: direction aims the shot, flick speed sets loft and power, and timing decides the contact.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#12382c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -133,7 +133,7 @@ header{display:flex;gap:6px 28px;padding:6px 16px;min-height:58px}#need{flex:1 1
 <label><input type="checkbox" id="nohow"> Don't show this again</label><button id="howok">Got it</button></div>
 <div id="set" hidden><button id="diff" class="quiet">Level: Easy</button><button id="snd" class="quiet">Sound on</button><button id="crowd" class="quiet">Crowd on</button><button id="fx" class="quiet">Effects on</button><button id="full" class="quiet">Go full screen</button><button id="howto" class="quiet">How to play</button><button id="setok">Done</button></div>
 <div id="home"><div id="levels"><button id="resume" class="rw" hidden></button><button id="cont" class="rw quiet" hidden></button><button id="inv" class="rw quiet" hidden></button>
-<button id="play" class="rw"><span>Play a match</span><small>T20, 50 over or Test</small></button><button id="cups" class="rw quiet"></button><button id="chal" class="rw quiet"></button><button id="nets" class="rw quiet"><span>Nets</span><small>Practise your timing</small></button></div>
+<button id="play" class="rw"><span>Play a match</span><small>20 Over, 50 Over or Test</small></button><button id="cups" class="rw quiet"></button><button id="chal" class="rw quiet"></button><button id="nets" class="rw quiet"><span>Nets</span><small>Practise your timing</small></button></div>
 <div id="row"><button id="career" class="quiet">Player stats</button><button id="sets" class="quiet">Settings</button></div></div>
 <p id="fnote" role="status" hidden></p>
 </div></div><p id="lv" role="status" hidden></p></div>
@@ -206,11 +206,11 @@ const outs=o=>Array.isArray(o)?o:[o,12],mayRest=(tm,o)=>{const q=squad(tm),x=out
  twelfth=tm=>{const q=squad(tm).slice(0,12);return pick(q.map((x,i)=>i).filter(i=>!q[i].keep))};
 /* p: chance per ball of 1, 2, 4 and 6 in a simulated innings. wk: chance of a wicket. ease: bowling is tighter in longer formats, so your timing window shrinks. */
 const FMT={
- t20:{n:'T20',d:'20 overs each',o:20,ease:1,p:[.40,.07,.115,.055],wk:1/20},
- odi:{n:'50 over',d:'50 overs each',o:50,ease:0.97,p:[.33,.06,.085,.02],wk:1/36},
+ t20:{n:'20 over match',s:'20 Over',d:'20 overs each',o:20,ease:1,p:[.40,.07,.115,.055],wk:1/20},
+ odi:{n:'50 over match',s:'50 Over',d:'50 overs each',o:50,ease:0.97,p:[.33,.06,.085,.02],wk:1/36},
  ch:{n:'5 over challenge',o:5,ease:1,hide:1},
- /* live matches against a friend, by length */
- l5:{n:'5 over live match',o:5,ease:1,hide:1},l10:{n:'10 over live match',o:10,ease:1,hide:1},l20:{n:'20 over live match',o:20,ease:1,hide:1},
+ /* live matches against a friend, by length. 10 overs is no longer offered, but one already under way can be finished */
+ l5:{n:'5 over live match',o:5,ease:1,hide:1},l10:{n:'10 over live match',o:10,ease:1,hide:1},l20:{n:'20 over live match',o:20,ease:1,hide:1},l50:{n:'50 over live match',o:50,ease:.97,p:[.33,.06,.085,.02],wk:1/36,hide:1},
  test:{n:'Test match',d:'2 innings each, 5 days',ease:0.95,p:[.17,.045,.065,.005],wk:1/62}};
 const FIELDS=[
 [[26,14],[14,30],[-14,30],[-26,12],[-24,-16],[9,-9],[60,10],[-38,50],[30,-50]],
@@ -222,7 +222,7 @@ const CIRCLE=27.43,fromMid=(x,z)=>Math.hypot(x,z<0?z:z>20?z-20:0),isOut=p=>fromM
 /* the point s metres around the circle, moved o metres outwards */
 const ringPt=(s,o=0)=>{const A=Math.PI*CIRCLE,q=CIRCLE+o,at=(a,z)=>[Math.cos(a)*q,z+Math.sin(a)*q];return s<A?at(s/CIRCLE,20):s<A+20?[-q,20-(s-A)]:s<2*A+20?at((s-20)/CIRCLE,0):[q,s-2*A-20]},RING=2*Math.PI*CIRCLE+40;
 /* the most fielders allowed outside it, as [up to this over, how many]. Test matches and challenges have no limit */
-const LIMITS={t20:[[6,2],[20,5]],l5:[[1,2],[5,5]],l10:[[3,2],[10,5]],l20:[[6,2],[20,5]],odi:[[10,2],[40,4],[50,5]]};
+const LIMITS={t20:[[6,2],[20,5]],l5:[[1,2],[5,5]],l10:[[3,2],[10,5]],l20:[[6,2],[20,5]],l50:[[10,2],[40,4],[50,5]],odi:[[10,2],[40,4],[50,5]]};
 /* the stage of the innings after b balls: {n which stage, cap the limit, start its first ball}, or null */
 function stage(f,b){const L=LIMITS[f];if(!L)return null;let n=L.findIndex(q=>b<q[0]*6);if(n<0)n=L.length-1;return {n,cap:L[n][1],start:n?L[n-1][0]*6:0}}
 /* no more than 5 fielders on the leg side, and 2 of them behind square */
@@ -238,7 +238,7 @@ const SETS={
 5:[[[54,32],[-56,28],[58,-26],[-38,-46],[-16,64],[23,4],[20,22],[-23,8],[14,38]],
 [[28,60],[-28,60],[60,6],[-60,4],[-30,-52],[21,-9],[23,14],[-23,14],[8,42]],
 [[52,38],[56,-32],[-60,14],[-40,50],[20,64],[23,6],[-22,-7],[-12,38],[14,36]]]};
-/* the power play in T20s and the shorter live matches. Hitting over the infield is easiest then, so most overs start with a field that has both boundary fielders straight, and the bowlers lean towards full balls whatever the field.
+/* the power play in 20 over matches and the shorter live ones. Hitting over the infield is easiest then, so most overs start with a field that has both boundary fielders straight, and the bowlers lean towards full balls whatever the field.
  often: how many of the overs. fuller: how far they lean, added to pitch in fieldPlan */
 const OPENING={f:['t20','l5','l10','l20'],often:.75,fuller:.5,sets:[
 [[26,58],[-26,58],[9,-9],[23,2],[22,16],[13,37],[-13,37],[-23,14],[-22,-4]],
@@ -531,7 +531,7 @@ function newSer(f,n,tm,opp,d,tods){const q=GROUNDS.map((x,i)=>i);for(let i=q.len
  return {f,n,tm,opp,d,at:Array.from({length:n},(x,i)=>({gd:q[i%q.length],tod:tods[i%tods.length]})),x:[]}}
 /* wins each, matches left, and who has the series: 'you', 'ai', 'level' once they have all been played, or null while it is open */
 function serTally(c){const k=w=>c.x.filter(q=>q.w===w).length,you=k('you'),ai=k('ai'),left=c.n-c.x.length;return {you,ai,none:k(null),left,won:you-ai>left?'you':ai-you>left?'ai':left?null:'level'}}
-const serName=(f,i)=>['1st','2nd','3rd','4th','5th'][i]+' '+{t20:'T20',odi:'one-day match',test:'Test'}[f];
+const serName=(f,i)=>['1st','2nd','3rd','4th','5th'][i]+' '+{t20:'20 over match',odi:'50 over match',test:'Test'}[f];
 /* the state of the series in a sentence */
 function serSays(c,o){const q=serTally(c),hi=Math.max(q.you,q.ai),s=hi+'-'+Math.min(q.you,q.ai);if(!c.x.length)return '';
  if(q.won=='level')return 'The series is drawn '+s+'.';if(q.won)return (q.won=='you'?'You have':o+' have')+' won the series '+s+(q.left?' with '+q.left+' to play':'')+'.';
@@ -539,7 +539,7 @@ function serSays(c,o){const q=serTally(c),hi=Math.max(q.you,q.ai),s=hi+'-'+Math.
 /* the computer in limited overs. first: a lift when it sets the total. push and cap: how much harder it goes when a chase needs more than its normal rate. Kept small, so it makes about the same whichever way round it bats */
 const AI={first:1.03,push:.35,cap:1.1,wk:.92,
  /* how fast it scores through an innings, as [up to this share of the overs, rate]: quick in the powerplay, steadier in the middle, flat out at the end. Each averages 1 */
- pace:{t20:[[.3,1.1],[.8,.84],[1,1.25]],odi:[[.2,1.1],[.8,.88],[1,1.25]]}};
+ pace:{t20:[[.3,1.1],[.8,.84],[1,1.25]],odi:[[.2,1.1],[.8,.88],[1,1.25]]}};AI.pace.l50=AI.pace.odi;
 /* ball by ball innings for the computer. ov: running [runs, wickets] at the end of each over */
 /* bat and bowl: the two elevens. Without them (matches between two computer teams) only the score is kept. card: bat {place: [runs, balls, fours, sixes, how out]}, bowl {place: [balls, runs, wickets]}, fow [[score, place, balls bowled]] */
 const ORDER='bat bat bat bat all bat bowl bowl bowl bowl bowl'.split(' ');
@@ -673,8 +673,8 @@ function unpack(x){try{const p=x.slice(0,-4);if(sumOf(p)!=x.slice(-4))return nul
 /* ---------- live matches: the state both phones share ----------
  S: {g when it began, o overs each, or 'quick' or 'full' for a Test, wear: whether a Test pitch wears, d difficulty, gd ground, tod, p: two of {n name, tm team}, out: the two who miss out from each side, toss: who won it, first: who bats first (null until chosen), inn, quit: who left, or null}. The host is player 0.
  An innings: {go: the batter has started, end: '' or why it was closed early ('dec' declared, 'time' or 'lost' the batter walked away), l: balls}. A ball: [runs or 'W', the bowler's place, how out, what happened, more about it]. Only the last LIVE.told balls keep the words, so that a Test stays small enough to send */
-const LIVE={away:120,told:24,overs:[5,10,20,'quick','full'],keep:[72e5,2592e6]};
-const isT=S=>typeof S.o=='string',liveName=o=>typeof o=='string'?(o=='quick'?'Quick':'Full')+' Test':o+' overs';
+const LIVE={away:120,told:24,overs:[5,20,50,'quick','full'],old:[10],keep:[72e5,2592e6]};
+const isT=S=>typeof S.o=='string',long=S=>isT(S)||S.o>=50,liveName=o=>typeof o=='string'?(o=='quick'?'Quick':'Full')+' Test':o+' Over',mayLive=o=>LIVE.overs.includes(o)||LIVE.old.includes(o);
 const liveNew=(set,p)=>({g:Date.now(),o:set.o,wear:set.wear?1:0,d:set.d,gd:set.gd,tod:set.tod,p:p.map(x=>({n:x.n,tm:x.tm})),out:p.map(x=>resting(x.tm)),toss:Math.random()<.5?0:1,first:null,inn:(isT(set)?[0,1,2,3]:[0,1]).map(()=>({go:0,end:'',l:[]})),quit:null});
 /* a list of balls as an innings, in the shape the game keeps the one being played */
 /* wickets in consecutive balls for each bowler, which carry on into the bowler's next over. q: {place: how many}. Every third one makes a hat-trick */
@@ -695,10 +695,10 @@ const liveBat=(S,i)=>i%2?1-S.first:S.first,liveOver=S=>S.quit!=null||S.first!=nu
 function liveMerge(S,T,me){if(!S||T.g>S.g&&me==1)return T;if(T.g!=S.g)return S;const host=me?T:S,o={...S,first:host.first??(me?S:T).first,quit:S.quit??T.quit};if(o.first==null)return o;
  o.inn=S.inn.map((_,i)=>{const mine=liveBat(o,i)==me,[B,A,W]=mine?[S.inn[i],T.inn[i],T]:[T.inn[i],S.inn[i],S];return A.end&&(A.l.length>=B.l.length||i+1<S.inn.length&&W.inn[i+1].go)?A:B});return o}
 /* the time of day, made to suit the format */
-const todOf=(o,tod)=>tod&&tod!='day'?typeof o=='string'?'dn':'night':'day';
+const todOf=(o,tod)=>tod&&tod!='day'?long({o})?'dn':'night':'day';
 /* never trust what comes from another phone. Returns null if it makes no sense */
 function liveTidy(S){const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<b;try{const team=x=>int(x,OLD,OPPS.length);
- if(!S||!Number.isFinite(S.g)||!LIVE.overs.includes(S.o)||!int(S.d,1,DIFFS.length)||!int(S.gd,0,GROUNDS.length)||S.p.length!=2||!S.p.every(x=>team(x.tm))||S.p[0].tm==S.p[1].tm||isW(S.p[0].tm)!=isW(S.p[1].tm)||S.out.length!=2||!S.out.every((x,i)=>(Array.isArray(x)?x.every(y=>int(y,0,13)):int(x,0,12))&&mayRest(S.p[i].tm,x))||S.inn.length!=(isT(S)?4:2))return null;
+ if(!S||!Number.isFinite(S.g)||!mayLive(S.o)||!int(S.d,1,DIFFS.length)||!int(S.gd,0,GROUNDS.length)||S.p.length!=2||!S.p.every(x=>team(x.tm))||S.p[0].tm==S.p[1].tm||isW(S.p[0].tm)!=isW(S.p[1].tm)||S.out.length!=2||!S.out.every((x,i)=>(Array.isArray(x)?x.every(y=>int(y,0,13)):int(x,0,12))&&mayRest(S.p[i].tm,x))||S.inn.length!=(isT(S)?4:2))return null;
  const who=v=>v===0||v===1?v:null,text=(v,n)=>String(v??'').slice(0,n),most=limit(liveCore({...S,inn:[]},0),0);
  const inn=S.inn.map(q=>{let w=0;const l=[];for(const x of q.l.slice(0,most)){if(!/^[012346W]$/.test(x[0])||!int(x[1],0,11)||w>=10)throw 0;w+=x[0]=='W';l.push([x[0],x[1],...x.slice(2,5).map((v,i)=>text(v,[60,40,90][i]))])}return {go:q.go?1:0,end:['time','lost',...isT(S)?['dec']:[]].includes(q.end)?q.end:'',l}});
  return {g:S.g,o:S.o,wear:S.wear?1:0,d:S.d,gd:S.gd,tod:todOf(S.o,S.tod),p:S.p.map((x,i)=>({n:tidy(x.n)||'Player '+(i+1),tm:x.tm})),out:[...S.out],toss:S.toss?1:0,first:who(S.first),inn,quit:who(S.quit)}}catch(e){return null}}
@@ -772,7 +772,7 @@ function settleIn(runs){const k=G.at[0],o=shot&&shot.r,was=eye();let v=was+EYE.b
  G.eye=G.eye||{};G.eye[k]=clamp(v);G.run=[k,run];if(was<1&&v>=1)G.saw=k}
 /* the skill of the batter on strike */
 const skill=()=>SKILL[G&&G.at&&(ours()[G.at[0]%11]||{}).role||'all'];
-const stg=()=>{const k=(1+EYE.ease*eye())*(shot&&shot.block?1:raw(eye()));const own=!M||G&&G.nets,/* nets play like a T20 on the level last chosen */d=DIFFS[own?save.diff:M.d];return {...d,ease:(inCh()&&d.was||d).ease*FMT[own?'t20':M.f].ease*k*skill().ease*(ph=='fly'&&b&&b.tough||1),hot:hot(),keep:1,nicks:1,...(inCh()?{nicks:0,plan:0,cross:0,safe:0,keep:0,speed:1,fine:(d.was||d).fine}:{})}};
+const stg=()=>{const k=(1+EYE.ease*eye())*(shot&&shot.block?1:raw(eye()));const own=!M||G&&G.nets,/* nets play like a 20 over match on the level last chosen */d=DIFFS[own?save.diff:M.d];return {...d,ease:(inCh()&&d.was||d).ease*FMT[own?'t20':M.f].ease*k*skill().ease*(ph=='fly'&&b&&b.tough||1),hot:hot(),keep:1,nicks:1,...(inCh()?{nicks:0,plan:0,cross:0,safe:0,keep:0,speed:1,fine:(d.was||d).fine}:{})}};
 /* balls gone in a Test before and during this innings */
 const testUsed=()=>usedBy(M,M.inn.length-1)+(G?G.b:0),isTest=()=>!!(M&&M.f=='test'&&!(G&&G.nets));
 /* balls left on fire for batter k, 0 when he isn't */
@@ -2198,7 +2198,7 @@ function comet(pts,air){const n=pts.length,e=pts[n-1];if(n<2)return;const C=air?
 const RED=['#d9213b','#ff8d9a','','#74301f','#ffe6c8'],WHITE=['#f6f6f1','#ffffff','#2b3a35','#b3a488','#2f6b4f'],PINK=['#ff4a9c','#ffd0e6','#4d1433','#a04a68','#2a1030'],ballCol=()=>!M||G&&G.nets?RED:M.f!='test'?WHITE:M.tod=='dn'?PINK:RED;
 /* the ball gets older through an innings, and in a Test there is a new one after so many balls (fresh: 80 overs, or 27 in a Quick Test, whose sessions are a third as long). life: the balls it would take to look completely worn. A 50 over innings has two balls in use, one from each end.
  In a Test a new ball swings more and an old one spins more: swing and turn are how much, new and old, against the usual. drift: the little a new ball swings for a fast bowler */
-const BALL={fresh:{full:480,quick:162},life:{odi:600,rest:300},swing:[1.2,.85],turn:[.92,1.12],drift:.16},
+const BALL={fresh:{full:480,quick:162},life:{odi:600,l50:600,rest:300},swing:[1.2,.85],turn:[.92,1.12],drift:.16},
  newBallAt=()=>BALL.fresh[M.len=='quick'?'quick':'full'],
  ballAge=(n=G&&M&&!G.nets?Math.max(0,G.b-(ph=='over'||ph=='mile'?1:0)):0)=>!M||G&&G.nets?0:M.f=='test'?n%newBallAt()/newBallAt():clamp(n/(BALL.life[M.f]||BALL.life.rest));
 function aged(b,a){b.cur*=BALL.swing[0]+(BALL.swing[1]-BALL.swing[0])*a;b.dev*=BALL.turn[0]+(BALL.turn[1]-BALL.turn[0])*a;if(b.k=='pace'&&a<.25)b.cur=pick([-1,1])*rnd(.3,1)*BALL.drift*(1-a*4);return b}
@@ -2257,7 +2257,7 @@ function pair(){$('ball').style.setProperty('--ball',({[RED[0]]:'#e2394b',[PINK[
  const s=G.sl=G.sl||[...at].sort((a,b)=>a-b);for(const i of [0,1])if(!at.includes(s[i]))s[i]=at.find(k=>!s.includes(k));
  $('pair').replaceChildren(...s.map(k=>{const d=document.createElement('div'),n=document.createElement('span'),q=document.createElement('b');n.textContent=ours()[k%11].d;q.textContent=bats(k);const [name,col]=settled(k);d.style.color=col;d.setAttribute('aria-label',n.textContent+' '+q.textContent+(k==at[0]?', on strike':'')+', '+name.toLowerCase());if(k==at[0])d.className='on';if(hot(k))d.classList.add('hot');d.append(n,q);return d}))}
 function hud(){const n=$('need');$('pause').textContent=G&&G.view?'Commentary':'Menu';$('pause').style.padding=G&&G.view?'8px 10px':'';if(ph!='over')pair();if(!G&&MP&&M&&M.live){const i=M.inn.length-1,I=M.inn[i];$('score').textContent=I?I.r+'/'+I.w:'0/0';n.textContent=I?(I.who=='you'?'You':M.foe)+': '+(isT(MP.S)?'over '+overs(I.b):overs(I.b)+' of '+MP.S.o+' overs'):'v '+M.foe;return}
- if(!G){$('score').textContent=M?(M.ch?'5 overs':FMT[M.f].n):'0/0';n.textContent=M?'v '+foe():'Pick a match to start';return}
+ if(!G){$('score').textContent=M?(M.ch?'5 overs':FMT[M.f].s||FMT[M.f].n):'0/0';n.textContent=M?'v '+foe():'Pick a match to start';return}
  if(G.nets){$('score').textContent='Nets';n.textContent=G.b?plural(G.b,'ball')+'. '+(G.pf||0)+' perfect, '+(G.cl||0)+' close':'Swing as the ring closes';if(G.bw&&G.at){const q=(t,x)=>{const e=document.createElement(t);e.textContent=x;return e},w=G.bw;const d=document.createElement('div');d.className='on';d.append(q('span',(x=>x.n+' '+x.s)(ours()[G.at[0]%11])));$('pair').replaceChildren(d);$('ball').replaceChildren(q('span',opp(w.i)),q('i',(w.arm=='R'?'right':'left')+' arm '+w.type))}return}
  $('score').textContent=G.r+'/'+G.w;
  if(G.view)return n.textContent=viewNeed();
@@ -2428,7 +2428,7 @@ function career(f,tm){const from=(tm<0?save.stats:(save.careers||{})[tm])||{},o=
  for(const k in s.bowl||{}){const a=s.bowl[k],q=o.bowl[k];if(!q){o.bowl[k]=[...a];continue}for(let i=0;i<4;i++)q[i]+=a[i];if(a[4]>q[4]||a[4]==q[4]&&a[5]<q[5]){q[4]=a[4];q[5]=a[5]}}}return o}
 /* your stats across every team you have played as. least: innings a batter needs before his average counts as your best */
 const STATS={least:5,bat:10,bowl:5};
-function statsPage(f='all'){panel('Player stats','',[['Back',()=>menu()]]);const box=$('stats'),names=[['t20','T20'],['odi','One-day'],['test','Test']],per=(a,b,d=1)=>b?(a/b).toFixed(d):'-',top=(l,v)=>l.reduce((m,x)=>m&&v(m)>=v(x)?m:x,null),many=(n,one,more)=>n+' '+(n==1?one:more);
+function statsPage(f='all'){panel('Player stats','',[['Back',()=>menu()]]);const box=$('stats'),names=[['t20','20 Over'],['odi','50 Over'],['test','Test']],per=(a,b,d=1)=>b?(a/b).toFixed(d):'-',top=(l,v)=>l.reduce((m,x)=>m&&v(m)>=v(x)?m:x,null),many=(n,one,more)=>n+' '+(n==1?one:more);
  const tabs=el('div');tabs.id='fmts';for(const [k,n] of [['all','All'],...names]){const x=el('button',n);x.setAttribute('aria-pressed',k==f);x.onclick=()=>{statsPage(k);[...$('fmts').children].find(b=>b.getAttribute('aria-pressed')=='true').focus({preventScroll:true})};tabs.append(x)}
  /* the same place in two teams is two players */
  const teams=[...Object.keys(save.careers||{}).map(Number).filter(tm=>TEAMS[tm-OLD]),...(save.stats?[-1]:[])],B=[],W=[];
@@ -2583,7 +2583,7 @@ const cupNow=()=>save.cup&&save.cup.won==null?`Your ${cupName(cupMine(save.cup)|
 /* both ways to play a friend. turns: how many offline matches are waiting for this player */
 const offline=()=>typeof showOffline=='function',turns=()=>typeof mailMine=='function'?mailMine():0;
 function friendsPage(){const n=turns();panel('Play a friend','',[['Play a friend online',()=>showFriends(),0,'Both at once'],...offline()?[['Play a friend offline',()=>showOffline(),1,n?n==1?'Your turn':'Your turn in '+n:'Take turns by message']]:[],['Main menu',()=>menu(),1]])}
-function cupsPage(){const c=cupNow(),q=serNow();panel('Series and tournament','',[[q?'Series':'Start a series',()=>{wake();if(save.full)goFull();q?serPage():serStart()},!q&&c?1:0,q||'3 or 5 matches'],[c?'Tournament':'Start a tournament',()=>{wake();if(save.full)goFull();c?cupPage():cupStart()},!c&&q?1:0,c||'Eight teams, all T20'],['Main menu',()=>menu(),1]])}
+function cupsPage(){const c=cupNow(),q=serNow();panel('Series and tournament','',[[q?'Series':'Start a series',()=>{wake();if(save.full)goFull();q?serPage():serStart()},!q&&c?1:0,q||'3 or 5 matches'],[c?'Tournament':'Start a tournament',()=>{wake();if(save.full)goFull();c?cupPage():cupStart()},!c&&q?1:0,c||'Eight teams, 20 Over'],['Main menu',()=>menu(),1]])}
 /* the times of day each format can be played at, and the one last chosen */
 const TIMES={t20:[['day','Day'],['night','Night, under lights']],odi:[['day','Day'],['dn','Day into night']],test:[['day','Day, red ball'],['dn','Day into night, pink ball']]},timeOf=f=>(TIMES[f].find(x=>x[0]==(save.tod||{})[f])||TIMES[f][0])[0];
 /* choose the ground, the time and both teams, then start. go gets the two teams. The last choice is remembered */
@@ -2612,7 +2612,7 @@ function pickTeams(title,go,solo,f,ser,own){const st={open:''},box=$('pick');con
    swap=w=>{if(isW(save.team)==w)return;const to=w?OLD+SIDES:OLD;save.team=like(save.team,to);if(save.vs>=OLD)save.vs=like(save.vs,to)};
   if(save.vs==save.team)save.vs=-1;const tod=f&&!ser?timeOf(k):'';
   box.replaceChildren(
-   ...own?own.top(T,st):k?[headOf('Format'),threeOf(...[['t20','T20'],['odi','50 over'],['test','Test']].map(([q,n])=>opt(k==q,n,()=>{if(ser)save.sf=q;else save.mf=q;if(st.open!='tm'&&st.open!='vs'&&st.open!='gd')st.open=''},'f'+q)))]:[],
+   ...own?own.top(T,st):k?[headOf('Format'),threeOf(...[['t20','20 Over'],['odi','50 Over'],['test','Test']].map(([q,n])=>opt(k==q,n,()=>{if(ser)save.sf=q;else save.mf=q;if(st.open!='tm'&&st.open!='vs'&&st.open!='gd')st.open=''},'f'+q)))]:[],
    ...ser?[headOf('Matches'),...[3,5].map(n=>opt(save.sn==n,n+' matches',()=>save.sn=n,'n'+n))]:[],
    headOf('Level'),threeOf(...LEVELS.map(i=>opt(save.diff==i,DIFFS[i].n,()=>save.diff=i,'d'+i))),
    headOf(solo||ser?'Teams':'Match'),
@@ -2626,7 +2626,7 @@ function pickTeams(title,go,solo,f,ser,own){const st={open:''},box=$('pick');con
  const start=()=>{keep();go(save.team,save.vs<0?rival(save.team):save.vs)},drop=()=>f&&!ser&&!own?[M&&M.ph!='done',save.hold].filter(Boolean).length:0;
  panel(title,solo||ser||'',[[solo?'Make the draw':ser?'Start the series':'Start',()=>{const n=drop();n?sure($('act0'),n>1?'Tap again to drop both matches':'Tap again to drop your current match',start):start()}],[solo||ser||own?'Back':'Main menu',()=>own?own.back():solo||ser?cupsPage():menu(),1]]);box.hidden=false;T()}
 /* ---------- series screens ---------- */
-const serTitle=c=>({t20:'T20',odi:'One-day',test:'Test'})[c.f]+' series';
+const serTitle=c=>({t20:'20 Over',odi:'50 Over',test:'Test'})[c.f]+' series';
 function serStart(){if(!TIMES[save.sf])save.sf='t20';if(![3,5].includes(save.sn))save.sn=3;
  pickTeams('Series',(tm,opp)=>{const f=save.sf;if(save.hold&&save.hold.ser)save.hold=null;if(M&&M.ser){M=null;G=null}save.ser={...newSer(f,save.sn,tm,opp,save.diff,TIMES[f].map(x=>x[0])),id:1+Math.floor(Math.random()*1e9),...(f=='test'?{len:save.len=='full'?'full':'quick',wear:save.wear!==false}:{})};keep();serPage()},
   null,null,'One team, match after match, moving from ground to ground by day and by night.')}
@@ -2645,7 +2645,7 @@ function serPage(){const c=save.ser;if(!c)return serStart();const q=serTally(c),
  box.replaceChildren(...parts);box.hidden=false;if(q.won=='you'&&!still)party(90)}
 /* ---------- tournament screens ---------- */
 const CUP_SVG='<svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><path d="M30 22H12c0 24 10 36 26 38M90 22h18c0 24-10 36-26 38" fill="none" stroke="#e0a92e" stroke-width="7"/><path d="M28 12h64c0 40-8 60-32 64C36 72 28 52 28 12z" fill="#ffd84d"/><path d="M40 18c0 28 4 42 14 50-14-6-20-24-20-50z" fill="#fff3b8"/><path d="M54 74h12l3 18H51z" fill="#e0a92e"/><path d="M38 92h44v14H38z" fill="#a07a4c"/></svg>';
-function cupStart(){pickTeams('Tournament',tm=>{const go=()=>{if(save.hold&&save.hold.cup)save.hold=null;if(M&&M.cup){M=null;G=null}save.cup={...newCup(tm,save.diff),id:1+Math.floor(Math.random()*1e9)};cupOn(save.cup);keep();cupPage()};go()},'Eight teams in two groups of four, all T20. The top two in each group play the semi-finals. Every round is at a different ground, with the final at the Colosseum under lights.')}
+function cupStart(){pickTeams('Tournament',tm=>{const go=()=>{if(save.hold&&save.hold.cup)save.hold=null;if(M&&M.cup){M=null;G=null}save.cup={...newCup(tm,save.diff),id:1+Math.floor(Math.random()*1e9)};cupOn(save.cup);keep();cupPage()};go()},'Eight teams in two groups of four, all 20 over matches. The top two in each group play the semi-finals. Every round is at a different ground, with the final at the Colosseum under lights.')}
 /* your next match: back to one already under way, or a new one */
 function cupPlay(x){const c=save.cup,on=q=>q&&q.cup==c.id&&q.ph!='done',m=cupMine(c);
  if(on(M)){G=null;return flow()}if(on(save.hold))return M&&M.ph!='done'?sure(x,'Tap again to drop your '+(M.live?'live match':'challenge'),()=>{leave();flow()}):(leave(),flow());
@@ -2708,7 +2708,7 @@ $('inv').onclick=()=>save.inv&&invite(save.inv);
  Two phones, one batting at a time. The other sees every ball. The phones talk straight to each other over WebRTC, the way Super Awesome Golf does it: PeerJS's free public server only introduces them, and its relays help when they can't reach each other.
  MP: {host, code, token, k: 0 for the host or 1, room: {o, wear, d, gd, tod, p: the two players}, met: whether they have been in touch since the game was opened, S: the match (see liveNew), line, up: connected, view: 'room' while in the lobby, on: the screen now showing, key: what it was drawn for}
  VER: two phones only play together if this matches. Raise it when the messages, the teams, the grounds or the levels change */
-const VER=8,NET={broker:'wss://0.peerjs.com/peerjs?key=peerjs&version=1.5.5',name:'super-awesome-cricket-',ice:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]},
+const VER=9,NET={broker:'wss://0.peerjs.com/peerjs?key=peerjs&version=1.5.5',name:'super-awesome-cricket-',ice:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]},
  uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),v=>(v%36).toString(36)).join(''),gameCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(4)),v=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[v%32]).join(''),codeOf=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4),
  el=(t,x,k)=>{const e=document.createElement(t);if(x!=null)e.append(x);if(k)e.className=k;return e};
 if(!save.id)save.id=uid();
@@ -2762,12 +2762,12 @@ function dial(){const X=MP;X.since=Date.now();X.tries++;X.first=X.first||X.since
   else if(type=='EXPIRE'){if(X.far<2){if(!X.room)X.misses=(X.misses||0)+1;L?L.end():lost()}} /* a host who has just switched apps is back in a few seconds, so keep looking for a while */
   else if(type=='SHUT'||type=='ERROR'||type=='ID-TAKEN')L?L.end():lost()})}catch(e){X.again=Date.now()+5000}X.br=br}
 function guestHears(L,m){const X=MP;if(!X||X.line!=L)return;if(m.t=='no')return leaveLive(String(m.why).slice(0,120));
- if(m.t=='room'){const r=m.room,ok=(v,a)=>a.includes(v);if(!r||!Array.isArray(r.p)||r.p.length!=2||!ok(r.o,LIVE.overs)||!DIFFS[r.d]||!GROUNDS[r.gd]||!r.p.every(p=>p&&TEAMS[p.tm-OLD])||isW(r.p[0].tm)!=isW(r.p[1].tm))return;
+ if(m.t=='room'){const r=m.room,ok=(v,a)=>a.includes(v);if(!r||!Array.isArray(r.p)||r.p.length!=2||!mayLive(r.o)||!DIFFS[r.d]||!GROUNDS[r.gd]||!r.p.every(p=>p&&TEAMS[p.tm-OLD])||isW(r.p[0].tm)!=isW(r.p[1].tm))return;
   X.room={o:r.o,wear:r.wear?1:0,d:r.d,gd:r.gd,any:r.any?1:0,tod:todOf(r.o,r.tod),p:r.p.map((p,i)=>({n:tidy(p.n)||'Player '+(i+1),tm:p.tm}))};take(m.S);keep();return changed()}
  hears(m)}
 /* ---- both ---- */
 function hears(m){const X=MP;X.quiet=Date.now();if(m.t=='ping'){X.idle=clamp(+m.idle||0,0,3600);const e=X.eyes;X.eyes=!!m.see;if(X.eyes&&!e)showAgain();if(!!m.can!=!!X.can){X.can=!!m.can;changed()}}else if(m.t=='v')viewHears(m);else if(m.t=='s'){X.idle=0;take(m.S);keep()}
- else if(m.t=='later'){const N=mateName();if(!paused)$('pause').onclick();take(m.S);if(MP&&MP.S&&!liveOver(MP.S))leaveLive(N+' has saved your Test for later. Carry on from here when you are both ready.',1)}
+ else if(m.t=='later'){const N=mateName();if(!paused)$('pause').onclick();take(m.S);if(MP&&MP.S&&!liveOver(MP.S))leaveLive(N+' has saved your match for later. Carry on from here when you are both ready.',1)}
  else if(m.t=='bye'){take(m.S);X.line=null;X.up=false;if(X.host){if(!X.S||liveOver(X.S)){if(X.view=='room')X.S=null;X.room.p.length=1}}else{X.gone=1;if(!X.S||X.view=='room')return leaveLive('The host ended the game.')}keep();changed()}}
 const share=()=>{keep();if(MP&&MP.line)MP.line.say({t:'s',S:MP.S})};
 /* takes in the match as the other phone sees it */
@@ -2818,7 +2818,7 @@ setInterval(mpTick,1000);document.addEventListener('visibilitychange',()=>{if(!d
 const liveKey=()=>{const S=MP.S;if(!S||MP.view=='room')return 'room';const k=S.g+' ';if(S.quit!=null)return k+'over quit';if(S.first==null)return k+'toss';const i=liveAt(S);return k+(i==S.inn.length?'over '+S.inn.map(q=>q.end):liveBat(S,i)!=MP.k?'watch'+i:S.inn[i].go?'bat'+i:'ready'+i)};
 /* something has changed. Moves to the right screen, but leaves someone who is batting, or reading a scorecard, alone */
 function changed(){if(!MP)return;if(G&&!G.nets)return strip();const k=liveKey();if(k!=MP.key)liveFlow();else if(MP.on==k&&/room|watch|over/.test(k)){const y=$('menu').scrollTop;liveFlow();$('menu').scrollTop=y}else strip()}
-function liveFlow(){if(MP.mail)return mailFlow();viewStop();const X=MP,S=X.S,key=X.key=liveKey(),N=mateName(),sheet=['Full scorecard',()=>scorePage(()=>liveFlow()),1],out=['Leave the match',()=>sure($('acts').lastChild,'Tap again to leave. '+N+' will win',()=>leaveLive()),1],test=S&&isT(S),later=test?[['Save for later',()=>leaveLive('Saved. When you are both ready, carry on from here.',1),1]]:[],show=()=>{X.on=key;strip()};if(S)syncM();
+function liveFlow(){if(MP.mail)return mailFlow();viewStop();const X=MP,S=X.S,key=X.key=liveKey(),N=mateName(),sheet=['Full scorecard',()=>scorePage(()=>liveFlow()),1],out=['Leave the match',()=>sure($('acts').lastChild,'Tap again to leave. '+N+' will win',()=>leaveLive()),1],test=S&&isT(S),later=S&&long(S)?[['Save for later',()=>leaveLive('Saved. When you are both ready, carry on from here.',1),1]]:[],show=()=>{X.on=key;strip()};if(S)syncM();
  if(G&&!G.nets){panel('Paused','The 2 minute clock keeps running while you are away.',[['Resume innings',()=>go()],sheet,...test&&M.inn.length<4&&G.b?[['Declare innings',()=>{const b=[...$('acts').children].find(x=>x.textContent=='Declare innings'||x.dataset.a);sure(b,'Tap again to declare',declareLive)},1]]:[],...later,['Settings',()=>$('sets').onclick(),1],out]);return show()}
  if(key=='room'){showRoom();return show()}
  if(liveOver(S)){const x=result(M),q=S.inn.findLastIndex(q=>q.end&&q.end!='dec'),who=q<0?'':liveBat(S,q)==X.k?'Your':N+'\u2019s',again=X.gone?[]:[['Play again',()=>{X.view='room';liveFlow()}]];
@@ -2909,10 +2909,10 @@ function showRoom(){const X=MP,r=X.room;if(!r)return panel('Joining game '+X.cod
  if(!X.host)box.replaceChildren(headOf('Your team'),...teams());
  else{const put=(fn,to)=>()=>{fn();if(to)st.open='';tellRoom();draw(to)},o=(on,t,fn,to)=>optBtn(on,t,put(fn,to),to+t);
   box.replaceChildren(headOf('Level'),threeOf(...LEVELS.map(i=>optBtn(r.d==i,DIFFS[i].n,()=>{r.d=i;tellRoom();draw('d'+i)},'d'+i))),headOf('Match'),
-   ...foldRow(st,'o','Length',isT(r)?liveName(r.o):r.o+' overs each',draw,()=>LIVE.overs.map(n=>o(r.o==n,liveName(n),()=>{r.o=n;r.tod=todOf(n,r.tod)},'o'))),
+   ...foldRow(st,'o','Length',liveName(r.o),draw,()=>LIVE.overs.map(n=>o(r.o==n,liveName(n),()=>{r.o=n;r.tod=todOf(n,r.tod)},'o'))),
    ...foldRow(st,'tm','Your team',teamName(me.tm),draw,()=>[...[["Men's",OLD],["Women's",OLD+SIDES]].map(([t,to])=>optBtn(isW(me.tm)==isW(to),t,()=>{for(const q of r.p)q.tm=like(q.tm,to);save.team=me.tm;tellRoom();draw('w'+to)},'w'+to)),...teams()]),
    ...withDie(foldRow(st,'gd','Ground',groundName(r.any?-1:r.gd),draw,()=>groundBtns(r.any?-1:r.gd,i=>put(()=>{r.any=i<0?1:0;if(i>=0)r.gd=i},'gd')())),'ground',r.any,()=>{r.any=1;st.open='';tellRoom();draw('dieground')}),
-   ...foldRow(st,'tod','Time',r.tod=='day'?'Day':isT(r)?'Day into night':'Night',draw,()=>[o(r.tod=='day','Day',()=>r.tod='day','tod'),o(r.tod!='day',isT(r)?'Day into night':'Night',()=>r.tod=todOf(r.o,'night'),'tod')]),
+   ...foldRow(st,'tod','Time',r.tod=='day'?'Day':long(r)?'Day into night':'Night',draw,()=>[o(r.tod=='day','Day',()=>r.tod='day','tod'),o(r.tod!='day',long(r)?'Day into night':'Night',()=>r.tod=todOf(r.o,'night'),'tod')]),
    ...isT(r)?foldRow(st,'wear','Wearing pitch',r.wear?'On':'Off',draw,()=>[o(r.wear,'On',()=>r.wear=1,'wear'),o(!r.wear,'Off',()=>r.wear=0,'wear')]):[])}
  box.hidden=false}
 async function inviteTo(code){const text='Play me live at Super Awesome Cricket. Game code: '+code,url=location.href.split('#')[0]+'#join='+code,say=x=>{$('fnote').textContent=x;$('fnote').hidden=false;$('fnote').scrollIntoView({block:'nearest'})};
@@ -2921,17 +2921,17 @@ async function inviteTo(code){const text='Play me live at Super Awesome Cricket.
 /* leaving part way through gives the other player the match. msg: why, if it wasn't this player's choice. later: keep the match to carry on another time */
 function leaveLive(msg,later){const X=MP;if(!X)return;if(later)stash({...mpSaved(),M});if(X.S&&!liveOver(X.S)&&msg==null)X.S.quit=X.k;const L=X.host?[...X.lines.values()]:X.line?[X.line]:[];for(const l of L)l.say({t:later?'later':'bye',S:X.S});MP=null;setTimeout(()=>L.forEach(l=>l.end()),400);if(X.br)X.br.close();if(X.lock)X.lock.release().catch(()=>{});
  save.mp=null;$('lv').hidden=true;G=null;ph='idle';shot=res=null;note='';if(M&&M.live){M=save.hold||null;save.hold=null}keep();msg?showFriends(msg):menu()}
-/* a live match stays on the phone for a while: LIVE.keep milliseconds for a short one and for a Test. save.mp is the one last played, and save.later holds Tests put aside, each with its M */
-const fresh=o=>o&&Date.now()-o.t<LIVE.keep[o.S&&isT(o.S)?1:0],mpOld=()=>fresh(save.mp)?save.mp:null,laters=()=>save.later=(save.later||[]).filter(fresh),
+/* a live match stays on the phone for a while: LIVE.keep milliseconds for a short one and for a Test or 50 over match (long). save.mp is the one last played, and save.later holds the long ones put aside, each with its M */
+const fresh=o=>o&&Date.now()-o.t<LIVE.keep[o.S&&long(o.S)?1:0],mpOld=()=>fresh(save.mp)?save.mp:null,laters=()=>save.later=(save.later||[]).filter(fresh),
  stash=o=>{save.later=[o,...laters().filter(x=>x.S.g!=o.S.g)].slice(0,4)};
-/* a Test still open in the menu is put aside, not lost, when something else starts */
-function shelve(){if(MP||!M||!M.live)return;const o=mpOld();if(o&&o.S&&o.S.g==M.live&&isT(o.S)&&!liveOver(o.S))stash({...o,M});save.mp=null}
+/* a long match still open in the menu is put aside, not lost, when something else starts */
+function shelve(){if(MP||!M||!M.live)return;const o=mpOld();if(o&&o.S&&o.S.g==M.live&&long(o.S)&&!liveOver(o.S))stash({...o,M});save.mp=null}
 /* old: the match being gone back to, if any */
 function opening(old){const g=old&&old.S&&old.S.g;if(M&&M.live&&M.live!=g){shelve();M=save.hold||null;save.hold=null}if(g)save.later=laters().filter(o=>o.S.g!=g)}
 const goBack=o=>o.host?hostGame(o):joinGame(o.code,o);
 function rejoin(){const o=mpOld();if(!o||!o.S){save.mp=null;return leave()}goBack(o)}
 function showFriends(msg){panel('Play a friend online',msg||'One of you hosts and sends the code. You take turns to bat. While the other player bats, watch them play or follow the ball by ball commentary.',[]);$('acts').hidden=true;$('fr').hidden=false;askName();
- const o=mpOld(),him=o=>o.room&&o.room.p[1-o.k]?' with '+o.room.p[1-o.k].n:'';$('again2').replaceChildren(...[...o?[[o,'Go back to game '+o.code]]:[],...laters().map(o=>[o,'Carry on your Test'+him(o)])].map(([o,t])=>{const x=el('button',t,'quiet');x.onclick=()=>{wake();if(named()){if(save.full)goFull();goBack(o)}};return x}));$('again2').hidden=!$('again2').children.length}
+ const o=mpOld(),him=o=>o.room&&o.room.p[1-o.k]?' with '+o.room.p[1-o.k].n:'';$('again2').replaceChildren(...[...o?[[o,'Go back to game '+o.code]]:[],...laters().map(o=>[o,'Carry on your '+(isT(o.S)?'Test':'50 over match')+him(o)])].map(([o,t])=>{const x=el('button',t,'quiet');x.onclick=()=>{wake();if(named()){if(save.full)goFull();goBack(o)}};return x}));$('again2').hidden=!$('again2').children.length}
 const frSay=x=>{$('fnote').textContent=x;$('fnote').hidden=false},named=()=>{if(myName())return true;frSay('Type your name first, so your friend knows who you are.');$('name').focus();return false};
 $('hostb').onclick=()=>{wake();if(named()){if(save.full)goFull();hostGame()}};
 $('joinb').onclick=()=>{wake();const k=codeOf($('jc').value),o=[mpOld(),...laters()].find(o=>o&&o.code==k);if(!named())return;if(k.length<4){frSay('Game codes have 4 letters or numbers.');$('jc').focus();return}if(save.full)goFull();o?goBack(o):joinGame(k)};
@@ -2946,11 +2946,11 @@ const mails=()=>save.mail=(Array.isArray(save.mail)?save.mail:[]).filter(o=>o&&o
 function mailPut(o){const l=[o,...mails().filter(x=>x.S.g!=o.S.g)];while(l.length>MAIL.most){const i=l.findLastIndex((x,j)=>j&&mailTurn(x.S)==null);l.splice(i<0?l.length-1:i,1)}save.mail=l}
 function mailKeep(){const {k,S,sent}=MP;mailPut({k,S,sent,t:Date.now(),...(M&&M.live==S.g&&!liveOver(S)?{M}:{})})}
 /* a short live match that was dropped out of stays in save.mp, so it can still be gone back to */
-function mailOpen(o){quietNow();const l=save.mp;if(l&&l.S&&isT(l.S))opening();else if(M&&M.live){M=save.hold||null;save.hold=null}MP={mail:1,k:o.k,S:o.S,M:o.M,sent:o.sent,view:'',up:false};keep();mailFlow()}
+function mailOpen(o){quietNow();const l=save.mp;if(l&&l.S&&long(l.S))opening();else if(M&&M.live){M=save.hold||null;save.hold=null}MP={mail:1,k:o.k,S:o.S,M:o.M,sent:o.sent,view:'',up:false};keep();mailFlow()}
 /* back to the rest of the game, with the match kept as it is */
 function mailShut(){if(!MP||!MP.mail)return;keep();MP=null;G=null;ph='idle';shot=res=null;note='';bits=[];if(M&&M.live){M=save.hold||null;save.hold=null}keep()}
 const mailHome=()=>{mailShut();menu()};
-function mailStart(){const set=save.mset=save.mset||{o:10};if(!LIVE.overs.includes(set.o))set.o=10;const fmt=()=>isT(set)?'test':'t20';
+function mailStart(){const set=save.mset=save.mset||{o:20};if(!LIVE.overs.includes(set.o))set.o=20;const fmt=()=>isT(set)?'test':long(set)?'odi':'t20';
  pickTeams('Play a friend offline',(tm,opp)=>{const gd=save.gd<0?save.gl=anyGround():save.gd||0;mailOpen({k:0,S:liveNew({o:set.o,wear:isT(set)&&save.wear!==false,d:save.diff,gd,tod:timeOf(fmt())},[{n:save.name,tm},{n:'',tm:opp}])})},null,1,null,{fmt,back:()=>showOffline(),
   top:(draw,st)=>{const mk=o=>optBtn(set.o==o,liveName(o),()=>{set.o=o;if(st.open=='tod'||st.open=='wear')st.open='';draw('o'+o)},'o'+o,isT({o})?'opt last':'opt'),q=LIVE.overs.map(mk);return [headOf('Format'),threeOf(...q.slice(0,3)),...q.slice(3).map(x=>{x.style.cssText='grid-column:auto';return x})]}})}
 /* an innings in words, for a title or a message */
