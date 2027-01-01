@@ -2083,8 +2083,8 @@ function dusk(c){const [out,grass]=shades(),A=(GR.a+4.1)*K,B=(GR.b+4.1)*K,rope=(
  bike: the motorbike's place, in the middle of the road, which he has to himself. odds: how often a six that comes down on the road is caught by him. The roads aren't all as easy to reach, so the odds make it about 1 in 100 sixes at each ground */
 const PAINT=[['#d8322f','#ffd23f'],['#1f6fc0','#ff8a3c'],['#1f9a57','#ffe27a'],['#7b3fa8','#ff8fb0'],['#e8553f','#5fd0c6'],['#f2b632','#c8324a']],
  ROADS={3:{w:[27.5,33.5],lanes:[{r:28.7,v:9,n:15},{r:32.3,v:11.5,n:13}],bike:30.5,odds:.35,seed:4211,seen:1},
-  7:{w:[27.5,33.5],lanes:[{r:28.8,v:8.5,n:15},{r:32.2,v:11,n:14}],bike:30.5,odds:.35,seed:977,mix:[['truck',.68],['bus',.84],['tuk',1]],col:PAINT},
-  8:{w:[18,24.5],lanes:[{r:19.5,v:8,n:15},{r:23,v:10.5,n:14}],bike:21.25,odds:.35,seed:1453,seen:1,mix:[['tuk',.58],['bus',1]],col:PAINT}},
+  7:{w:[27.5,33.5],lanes:[{r:28.8,v:8.5,n:15},{r:32.2,v:11,n:14}],bike:30.5,odds:.3,seed:977,mix:[['truck',.68],['bus',.84],['tuk',1]],col:PAINT},
+  8:{w:[18,24.5],lanes:[{r:19.5,v:8,n:15},{r:23,v:10.5,n:14}],bike:21.25,odds:.12,seed:1453,seen:1,mix:[['tuk',.58],['bus',1]],col:PAINT}},
 /* slow: how much he slows down after a catch.
  Opening the game with #bike on the end of the address sends every six at these grounds to him, for trying it out */
  BIKE={v:14,slow:.35,size:1.5},bikeTest=()=>location.hash=='#bike';
@@ -2092,14 +2092,15 @@ let driven=0; /* seconds of driving so far */
 const road=()=>ROADS[GROUNDS.indexOf(GR)],around=(u,r)=>[Math.cos(u)*(GR.a+r),GR.c-Math.sin(u)*(GR.b+r)],pace1=q=>q.v/(GR.a+q.r),
  /* half the length of each, in metres. Tuk-tuks are drawn a little larger than life, like the motorbike */
  HALF={car:2.2,van:2.6,bus:5,truck:4.3,tuk:2};
-for(const R of Object.values(ROADS)){let n=R.seed;const rand=()=>(n=n*16807%2147483647)/2147483647;R.cars=R.lanes.flatMap((l,k)=>Array.from({length:l.n},(_,i)=>{const u=(i+(i?rand()*.45:0))/l.n*TAU;if(!R.mix)return {l,k,u,col:['#f4f6f5','#d9483b','#3d7fb0','#ffd84d','#5b6a75','#8fb8a0','#e08a3c'][rand()*7|0],kind:rand()<.2?'van':'car'};const [col,trim]=R.col[rand()*R.col.length|0],x=rand();return {l,k,u,col,trim,kind:R.mix.find(m=>x<m[1])[0]}}))}
+for(const R of Object.values(ROADS)){let n=R.seed;const rand=()=>(n=n*16807%2147483647)/2147483647;R.cars=R.lanes.flatMap((l,k)=>Array.from({length:l.n},(_,i)=>{const u=(i+(i?rand()*.45:0))/l.n*TAU;if(!R.mix)return {l,k,u,col:['#f4f6f5','#d9483b','#3d7fb0','#ffd84d','#5b6a75','#8fb8a0','#e08a3c'][rand()*7|0],kind:rand()<.2?'van':'car'};const [col,trim]=R.col[(k?i*5+3:i)%R.col.length],x=rand();return {l,k,u,col,trim,kind:R.mix.find(m=>x<m[1])[0]}}))}
 /* decided as the ball is hit. The ball is moved a little so that it comes down in the middle of the road, where the motorbike is */
 function luck(r){const R=road();if(!R||r.runs!=6||!r.path)return;const e=r.path[r.end],on=rim(e[0],e[1],R.w[0])>=1&&rim(e[0],e[1],R.w[1])<=1;if(!bikeTest()&&!(on&&Math.random()<R.odds))return;
  const k=toRope(Math.atan2(e[0],e[1]),{a:GR.a+R.bike,b:GR.b+R.bike,c:GR.c})/Math.hypot(e[0],e[1]);r.path=r.path.map(p=>[p[0]*k,p[1]*k,p[2]]);r.bike=1}
 /* how far round the motorbike is, v seconds after a ball he catches was hit, and otherwise wherever he has got to */
-function bikeAt(r,v){const R=road().bike,w=BIKE.v/(GR.a+R);if(!r||!r.bike)return 2+spun()+w*driven;const e=r.path[r.end],d=still?0:v-r.tf;return Math.atan2((GR.c-e[1])/(GR.b+R),e[0]/(GR.a+R))+w*(d<0?d:d*BIKE.slow+(1-BIKE.slow)*.6*(1-Math.exp(-d/.6)))}
+/* another phone could say a ball was caught at a ground with no road, so it falls back on Windy Basin's */
+function bikeAt(r,v){const R=(road()||ROADS[3]).bike,w=BIKE.v/(GR.a+R);if(!r||!r.bike)return 2+spun()+w*driven;const e=r.path[r.end],d=still?0:v-r.tf;return Math.atan2((GR.c-e[1])/(GR.b+R),e[0]/(GR.a+R))+w*(d<0?d:d*BIKE.slow+(1-BIKE.slow)*.6*(1-Math.exp(-d/.6)))}
 /* where the ball is once the rider has it, in the hand nearest the ground */
-const HAND=1.75*BIKE.size,inHand=(r,v)=>[...around(bikeAt(r,v),road().bike-HAND),1];
+const HAND=1.75*BIKE.size,inHand=(r,v)=>[...around(bikeAt(r,v),(road()||ROADS[3]).bike-HAND),1];
 /* when he makes a catch, each lane is moved round so that he has a gap beside him */
 function carAt(q,r,v){let u=q.u+spun()+pace1(q.l)*driven;if(r&&r.bike){const j=r.jam=r.jam||road().lanes.map(l=>{const a=road().cars.filter(c=>c.l==l);return bikeAt(r,r.tf)-spun()-(a[0].u+a[1].u)/2-pace1(l)*(driven+(still?0:r.tf-v))});u+=j[q.k]}return u}
 /* from above. The bodies go under the evening shade and the lights over it */
