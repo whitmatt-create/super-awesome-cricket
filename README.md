@@ -88,7 +88,7 @@ There are nine, listed in `GROUNDS`. You pick one before each match, and it is k
 - **Regent's**: about the size and shape of Lord's in London and loosely based on it, with an old brick pavilion at one end, a white media centre on legs at the other, and a slope.
 - **Table Bay**: about the size of Newlands in Cape Town and loosely based on it. A flat-topped mountain with cloud spilling over it (`tableMountain`) stands above a grass bank with oaks and a white gabled clubhouse. At the other end are a tall stand, a train, painted houses and an old brewery. Its short boundaries make it a good ground for sixes.
 - **Shalimar**: a nearly round ground loosely based on Lahore's stadium, with seats below a red-brick arcade and white domes and minarets behind. At the other end is a brick pavilion with a great arch.
-- **Kolachi**: loosely based on the National Stadium in Karachi, and named after the city's old name. Green terraces between stands with white peaked canopies, below a flyover with painted trucks and the towers of the city. At the other end is a glass pavilion. It has the shortest boundaries to the sides.
+- **Kolachi**: loosely based on the National Stadium in Karachi, and named after the city's old name. Green terraces between stands with white peaked canopies, below a flyover and the towers of the city. At the other end is a glass pavilion. It has the shortest boundaries to the sides.
 - **The Ramparts**: loosely based on the ground at Galle in Sri Lanka. A grass bank and a road with tuk-tuks below the walls and clock tower of an old sea fort, with the sea on both sides. At the other end are a white pavilion with tiled roofs, the town, and a white pagoda on a hill. It has the shortest straight boundary.
 
 A metre or two on the rope changes the number of sixes a lot, because the best normal hit carries 78 metres. `four` and `six` change how often the computer hits them, so its totals suit the ground. The fields are written for Himalaya Park, and `fitField` moves the outfielders with the rope. `LOOKS` draws each ground from the pitch and `stadium` draws it from above.
@@ -106,11 +106,11 @@ The field falls 2.5 metres from one side to the other (`SLOPE`, on for any groun
 
 The boards and the grass at the far end are drawn on a tilt, the high side is lighter from above, and the game says which way it runs in the first over from each end. The computer's innings leave the slope out.
 
-### Traffic at Windy Basin
+### Traffic
 
-Cars drive round the road outside the ground (`ROAD`), and you can see them from the pitch (`passing`) and from above (`traffic`). They have headlights on when the floodlights are on. With Effects off they are parked.
+Windy Basin, Kolachi and The Ramparts each have a road round the outside (`ROADS`), and `traffic` draws what drives on it from above: cars at Windy Basin, painted trucks, buses and tuk-tuks on the flyover at Kolachi, and painted buses and tuk-tuks at The Ramparts. You can also see it from the pitch (`passing`) at Windy Basin from both ends, and at The Ramparts below the walls of the fort. At Kolachi the wall of the flyover hides it. Everything has headlights on when the floodlights are on. With Effects off it is all parked.
 
-One motorbike rides among them (`BIKE`). About 1 in 40 sixes there comes down on the road, and the rider catches 35% of those one-handed (`odds`), so it happens about once in every 100 sixes. The game says **Pakistan motorbike catch!** and it still counts as six. `luck` decides it as the ball is hit. To try it out, open the game with `#bike` on the end of the address and every six at Windy Basin goes to the motorbike.
+One motorbike rides among them (`BIKE`). When a six comes down on the road, he sometimes catches it one-handed. The roads aren't equally easy to reach, so each has its own `odds`, which make it happen about once in every 100 sixes at each ground. The game says **Pakistan motorbike catch!** and it still counts as six. `luck` decides it as the ball is hit. To try it out, open the game with `#bike` on the end of the address and every six at those three grounds goes to the motorbike.
 
 ## Night games
 
