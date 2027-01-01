@@ -1109,6 +1109,10 @@ function coconut(c,x,y,h,rand,k){const l=(rand()-.5)*h*.34,X=x+l,Y=y-h,r=h*.27*M
  for(let i=0;i<9;i++){const a=-Math.PI*(1.12-i*1.24/8)+(rand()-.5)*.16,s=r*(.85+.3*rand()),ex=X+Math.cos(a)*s,ey=Y+Math.sin(a)*s*.62+s*.4,mx=X+Math.cos(a)*s*.62,my=Y+Math.sin(a)*s*.95;c.fillStyle=['#2f6b3a','#3f8246','#569a4c'][i%3];c.beginPath();c.moveTo(X,Y);c.quadraticCurveTo(mx,my-s*.12,ex,ey);c.quadraticCurveTo(mx-Math.cos(a)*s*.1,my+s*.17,X,Y+s*.05);c.fill()}
  for(const o of [-.09,.07])oval(c,X+r*o,Y+r*.09,r*.075,r*.085,'#8a5a2c')}
 /* what stands behind the rope at each ground. hz: the horizon, by: the foot of the fence, back: the other end, which the batter faces in every second over */
+/* the top of the grass bank at Windy Basin and The Ramparts, at x. It is high enough to hide the road behind it, except for a gap or two where you catch a glimpse of what drives past. passing() uses it too, so the bank and the traffic always agree.
+ crest: the top of the bank, dip: the bottom of a gap, at: the middles of the gaps, as parts of the screen. A narrow screen only gets the first */
+const BANKS={3:{crest:.735,dip:.848,at:[[.44,.19,.93],[.9,.1]]},8:{crest:.69,dip:.862,at:[[.72,.24],[]]}};
+function bank(hz){const B=BANKS[GROUNDS.indexOf(GR)],l=B.at[otherWay()?1:0].slice(0,W/hz>3?3:1);return x=>{let u=0;for(const k of l)u=Math.max(u,1-clamp((Math.abs(x-W*k)-hz*.1)/(hz*.13)));return hz*(B.crest+.012*Math.sin(x/hz*2.3+1)+(B.dip-B.crest)*u*u*(3-2*u))}}
 const LOOKS=[
 /* Himalaya Park: snowy mountains, cedars and low open stands, and at the other end a painted pavilion with tiers of curved roofs */
 (c,hz,by,back,rand)=>{himalaya(c,hz,by,back);
@@ -1145,12 +1149,12 @@ const LOOKS=[
  ridge(.4,.07,'#6d9c7c');ridge(.53,.05,'#4d8059');
  for(let i=0;i<34;i++){const x=rand()*W,y=hz*(.56+rand()*.16),w=5+rand()*6,h=4+rand()*3;c.fillStyle=['#fff','#f3e3c3','#e7b7a0','#cfe0e6','#f7d98b'][rand()*5|0];c.fillRect(x,y,w,h);poly(c,[[x-1,y],[x+w/2,y-3.5],[x+w+1,y]],['#a8483a','#5c6a70','#7c4a3a'][rand()*3|0]);if(LT>.45){c.fillStyle='#ffe9a0';c.fillRect(x+w*.3,y+1.4,1.8,1.8)}}
  trees(c,-8,W+8,hz*.79,hz*.075,['#2f6438','#3b7741','#28562f'],rand);for(let i=0;i<70;i++)oval(c,rand()*W*(back?1:.42),hz*(.72+rand()*.09),2.4,2,'#d5352f');
- /* the road runs along the top of the bank. The cars on it are drawn by passing() */
+ /* the road runs behind the bank, and shows only in its gaps. The cars on it are drawn by passing() */
  c.fillStyle='#59646a';c.fillRect(0,hz*.803,W,hz*.08);c.fillStyle='#cfd3c6';c.fillRect(0,hz*.8,W,1.5);
  /* the floodlights stand on the ground's side of the road */
  if(nightGame())for(const x of [.15,.85])mast(c,W*x,hz*.42,hz*.88,.85);
  /* the bank */
- {const y=x=>hz*(.845+.015*Math.sin(x*.02));c.fillStyle='#69ad4b';c.beginPath();c.moveTo(0,by);for(let x=0;x<=W+12;x+=12)c.lineTo(x,y(x));c.lineTo(W,by);c.fill();c.fillStyle='rgba(40,90,30,.16)';for(let k=0;k<2;k++)c.fillRect(0,hz*(.94+k*.07),W,hz*.012);people(c,0,W,x=>y(x)+4,hz*1.08,.27,7.6,rand)}
+ {const y=bank(hz);c.fillStyle='#69ad4b';c.beginPath();c.moveTo(0,by);for(let x=0;x<=W+6;x+=6)c.lineTo(x,y(x));c.lineTo(W,by);c.fill();c.fillStyle='rgba(40,90,30,.16)';for(let k=0;k<2;k++)c.fillRect(0,hz*(.94+k*.07),W,hz*.012);/* in two parts, so that neither counts its rows in a gap */for(const q of [[0,W*.28],[W*.28,W]])people(c,...q,x=>y(x)+hz*.035,hz*1.08,.3,7.6,rand)}
  /* the pavilion, or the little old stand at the other end */
  if(back){const x0=W*.2,x1=W*.8;poly(c,[[x0,hz*.62],[x1,hz*.62],[x1,by],[x0,by]],'#355d50');people(c,x0+3,x1-3,hz*.66,hz*1.02,.8,6.3,rand,9);poly(c,[[x0-9,hz*.63],[x0+8,hz*.5],[x1-8,hz*.5],[x1+9,hz*.63]],'#a8402f');c.fillStyle='#f6f3e8';c.fillRect(x0-9,hz*.62,x1-x0+18,3.5);for(let i=0;i<=4;i++)c.fillRect(x0+(x1-x0)*i/4-1.5,hz*.62,3,by-hz*.62)}
  else{const x=W*.6,w=W*.26,y=hz*.7;c.fillStyle='#fbf8ee';c.fillRect(x,y,w,by-y);poly(c,[[x-7,y+1],[x+6,y-hz*.13],[x+w-6,y-hz*.13],[x+w+7,y+1]],'#b2412f');c.fillStyle='#fbf8ee';c.fillRect(x+w*.4,y-hz*.21,w*.2,hz*.12);poly(c,[[x+w*.37,y-hz*.205],[x+w*.5,y-hz*.29],[x+w*.63,y-hz*.205]],'#b2412f');oval(c,x+w*.5,y-hz*.15,w*.065,w*.065,'#24353d');oval(c,x+w*.5,y-hz*.15,w*.05,w*.05,'#fff');
@@ -1318,13 +1322,13 @@ const LOOKS=[
    const face=()=>{const Y=y+hz*.068,r=w*.34;oval(c,x,Y,r*1.16,r*1.16,'#5b5040');oval(c,x,Y,r,r,'#fdf8e6');for(let i=0;i<12;i++){const a=i*TAU/12;limb(c,[[x+Math.sin(a)*r*.76,Y-Math.cos(a)*r*.76],[x+Math.sin(a)*r*.9,Y-Math.cos(a)*r*.9]],1,'#3a3226')}for(const [a,l] of [[-1.05,.5],[1.05,.74]])limb(c,[[x,Y],[x+Math.sin(a)*r*l,Y-Math.cos(a)*r*l]],1.5,'#2a241a')};face();if(evening)glows.push(face)}
   for(const [q,k] of [[.03,.3],[.68,.4]])stone(L+fw*q,L+fw*q+Math.min(fw*.24,hz*k*1.5),wall+hz*.02,STONE,hz*.065);
   /* after dark lamps at the foot of the walls shine up them */
-  if(evening)glows.push(()=>{c.save();c.beginPath();c.moveTo(L-hz*.05,foot);c.lineTo(L,wall);c.lineTo(R,wall);c.lineTo(R+hz*.05,foot);c.clip();for(let x=L+hz*.1;x<R;x+=hz*.2){const q=c.createRadialGradient(x,hz*.69,2,x,hz*.69,hz*.14);q.addColorStop(0,'rgba(255,196,110,.5)');q.addColorStop(1,'rgba(255,180,90,0)');c.fillStyle=q;c.fillRect(x-hz*.2,wall,hz*.4,hz*.26)}c.restore()});
+  if(evening)glows.push(()=>{c.save();c.beginPath();c.moveTo(L-hz*.05,foot);c.lineTo(L,wall);c.lineTo(R,wall);c.lineTo(R+hz*.05,foot);c.clip();/* not on the grass in front */const y=bank(hz);c.beginPath();c.moveTo(0,0);for(let x=0;x<=W+6;x+=6)c.lineTo(x,y(x));c.lineTo(W+6,0);c.clip();for(let x=L+hz*.1;x<R;x+=hz*.2){const q=c.createRadialGradient(x,hz*.69,2,x,hz*.69,hz*.14);q.addColorStop(0,'rgba(255,196,110,.5)');q.addColorStop(1,'rgba(255,180,90,0)');c.fillStyle=q;c.fillRect(x-hz*.2,wall,hz*.4,hz*.26)}c.restore()});
   if(nightGame())for(const x of [.15,.85])mast(c,W*x,hz*.36,hz*.82,.95);
   for(const x of [W*.045,W*.955])coconut(c,x,hz*.825,hz*.42,rand,1.25);
   /* the road below the walls. What drives on it is drawn by passing() */
   const road=hz*.815;box(0,road,W,hz*.06,'#6b6a66');box(0,road-1,W,2,'#d9d4c2');
   /* the grass bank */
-  const y=x=>hz*(.865+.01*Math.sin(x/hz*2.2+.5));c.fillStyle='#62a646';c.beginPath();c.moveTo(0,by);for(let x=0;x<=W+12;x+=12)c.lineTo(x,y(x));c.lineTo(W,by);c.fill();c.fillStyle='rgba(30,80,24,.17)';for(let k=0;k<2;k++)c.fillRect(0,hz*(.94+k*.07),W,hz*.012);people(c,0,W,x=>y(x)+5,hz*1.08,.42,7.2,seat);
+  const y=bank(hz);c.fillStyle='#62a646';c.beginPath();c.moveTo(0,by);for(let x=0;x<=W+6;x+=6)c.lineTo(x,y(x));c.lineTo(W,by);c.fill();c.fillStyle='rgba(30,80,24,.17)';for(let k=0;k<2;k++)c.fillRect(0,hz*(.94+k*.07),W,hz*.012);people(c,0,W,x=>y(x)+hz*.035,hz*1.08,.42,7.2,seat);
   for(let i=0,n=Math.round(W/hz*1.3);i<n;i++){const x=(i+.2+.6*rand())*W/n,Y=hz*(.955+.05*rand()),r=hz*.055,k=['#1d7ea6','#ff6b4a','#ffd84d'][i%3];box(x-.7,Y-r*.4,1.4,r*1.3,'#e8e4d8');c.fillStyle=k;c.beginPath();c.moveTo(x-r,Y);c.quadraticCurveTo(x-r*.7,Y-r*.9,x,Y-r*.95);c.quadraticCurveTo(x+r*.7,Y-r*.9,x+r,Y);c.fill();box(x-.5,Y-r*.9,1,r*.9,'rgba(255,255,255,.55)')}
   return}
  /* the other end: green hills with the pagoda, then the town */
@@ -2118,14 +2122,14 @@ function traffic(r,v,lights){const seen=(u,q,f)=>{const [x,z]=around(u,q),o=O(x,
   const up=r&&r.bike?ease(clamp((v-r.tf+.45)/.35)):0;oval(g,.2,.3,1.8,.75,'rgba(15,25,30,.35)');limb(g,[[-1.5,0],[-1,0]],.42,'#1b2226');limb(g,[[1.1,0],[1.6,0]],.42,'#1b2226');limb(g,[[-.9,0],[.9,0]],.62,'#d9342b');limb(g,[[1,-.72],[1,.72]],.15,'#30393d');
   /* he rides one-handed to take it */
   limb(g,[[0,-.5],[.55,-.75],[.95,-.6]],.32,'#1f7a4d');limb(g,[[0,.5],[.55-.4*up,.75+.3*up],[.95-.95*up,.6+1.05*up]],.32,'#1f7a4d');oval(g,.95-.95*up,.6+1.1*up,.22,.22,'#c98d63');oval(g,-.1,0,.5,.72,'#25905b');oval(g,.12,0,.42,.4,'#f6f7f2');limb(g,[[.38,-.18],[.38,.18]],.14,'#26363f')})}
-/* from the pitch: the same traffic going past along the top of the bank at Windy Basin, and below the walls at The Ramparts, where the stands hide it at the other end. At Windy Basin the bank, the floodlights, the pavilion and the stand at the other end hide them. flip: the background is drawn the other way round */
+/* from the pitch: the same traffic, glimpsed through the gaps in the bank at Windy Basin and The Ramparts, where the stands hide all of it at the other end. At Windy Basin the bank, the floodlights, the pavilion and the stand at the other end hide them. flip: the background is drawn the other way round */
 let hides={};
-function hide(){const k=[V.s,END,W,H,nightGame(),GROUNDS.indexOf(GR)].join(),fort=GR!=GROUNDS[3];if(hides[V.s]&&hides[V.s].k==k)return hides[V.s].q;const hz=H*V.hz,p=new Path2D,all=[p],cut=q=>{const o=new Path2D;all.push(o);o.rect(-9,0,W+18,H);q.forEach((v,i)=>i?o.lineTo(...v):o.moveTo(...v));o.closePath()};p.moveTo(0,0);for(let x=0;x<=W+12;x+=12)p.lineTo(x,fort?hz*(.865+.01*Math.sin(x/hz*2.2+.5)):hz*(.845+.015*Math.sin(x*.02)));p.lineTo(W+12,0);p.closePath();if(fort)return (hides[V.s]={k,q:all}).q;
+function hide(){const k=[V.s,END,W,H,nightGame(),GROUNDS.indexOf(GR)].join(),fort=GR!=GROUNDS[3];if(hides[V.s]&&hides[V.s].k==k)return hides[V.s].q;const hz=H*V.hz,top=bank(hz),p=new Path2D,all=[p],cut=q=>{const o=new Path2D;all.push(o);o.rect(-9,0,W+18,H);q.forEach((v,i)=>i?o.lineTo(...v):o.moveTo(...v));o.closePath()};p.moveTo(0,0);for(let x=0;x<=W+6;x+=6)p.lineTo(x,top(x));p.lineTo(W+12,0);p.closePath();if(fort)return (hides[V.s]={k,q:all}).q;
  if(nightGame())for(const x of [.15,.85])cut([[W*x-1.9,hz],[W*x-1.1,hz*.42],[W*x+1.1,hz*.42],[W*x+1.9,hz]]);
  if(otherWay())cut([[W*.2-9,hz*.63],[W*.2,hz*.5],[W*.8,hz*.5],[W*.8+9,hz*.63],[W*.8,hz*.65],[W*.8,hz],[W*.2,hz],[W*.2,hz*.65]]);else{const x=W*.6,w=W*.26,y=hz*.7;cut([[x-7,y+1],[x+6,y-hz*.13],[x+w-6,y-hz*.13],[x+w+7,y+1],[x+w,y+2],[x+w,hz],[x,hz],[x,y+2]])}
  return (hides[V.s]={k,q:all}).q}
 function passing(flip){const R=road(),fort=GR!=GROUNDS[3];if(!R||!R.seen||fort&&otherWay()||G&&G.nets)return;const hz=H*V.hz,on=lit(),d=.62*clamp((LT-.35)/.65),dim=h=>{const n=parseInt(h.slice(1),16);return `rgb(${[n>>16,n>>8&255,n&255].map((v,i)=>Math.round(v+([6,10,36][i]-v)*d))})`},turn=()=>{if(flip){g.translate(W,0);g.scale(-1,1)}};g.save();turn();for(const q of hide())g.clip(q,'evenodd');turn();
- const go=(u,r,y,f)=>{const [x,z]=around(u,r);if((z-GR.c)*V.s<20)return;const q=P(x,0,z);if(q[0]<-130||q[0]>W+130)return;g.save();g.translate(q[0],y);const s=q[2]*(fort?.8:.62);g.scale(s,s);f();g.restore()},
+ const go=(u,r,y,f)=>{const [x,z]=around(u,r);if((z-GR.c)*V.s<20)return;const q=P(x,0,z);if(q[0]<-130||q[0]>W+130)return;g.save();g.translate(q[0],y);/* never so big that a roof shows over the top of the bank */const s=Math.min(q[2]*(fort?.8:.62),hz*.035);g.scale(s,s);f();g.restore()},
   lamps=(x,y,l)=>{if(!on)return;const q=g.createLinearGradient(x,0,x+l,0);q.addColorStop(0,'rgba(255,244,196,.7)');q.addColorStop(1,'rgba(255,244,196,0)');poly(g,[[x,y-.12],[x+l,y-.8],[x+l,y+.7],[x,y+.12]],q);oval(g,x,y,.85,.85,'rgba(255,248,214,.3)');oval(g,x,y,.32,.32,'#fffdec')},
   wheel=x=>{oval(g,x,-.38,.42,.42,'#14191c');oval(g,x,-.38,.17,.17,dim('#aab4b6'))};
  for(const k of [1,2,0]){const y=hz*((k==1?.822:k==2?.83:.838)+(fort?.014:0));if(k==2){go(bikeAt(null),R.bike,y,()=>{for(const x of [-.8,.8]){oval(g,x,-.4,.42,.42,'#14191c');oval(g,x,-.4,.2,.2,dim('#7d888b'))}limb(g,[[-.8,-.6],[.1,-.75],[.65,-1]],.34,dim('#d9342b'));limb(g,[[.8,-.4],[.55,-1.2]],.12,dim('#30393d'));limb(g,[[-.35,-1],[.2,-.75],[.05,-.35]],.26,dim('#26363f'));limb(g,[[-.35,-1.05],[-.1,-1.75]],.5,dim('#25905b'));limb(g,[[-.08,-1.65],[.25,-1.3],[.6,-1.25]],.2,dim('#1f7a4d'));oval(g,.02,-2.15,.32,.32,dim('#f6f7f2'));lamps(.85,-1,6);if(on)oval(g,-1.1,-.85,.16,.16,'#ff4a34')});continue}
