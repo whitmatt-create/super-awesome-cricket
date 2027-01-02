@@ -112,6 +112,10 @@ Windy Basin, Kolachi and The Ramparts each have a road round the outside (`ROADS
 
 One motorbike rides among them (`BIKE`). When a six comes down on the road, he sometimes catches it one-handed. The roads aren't equally easy to reach, so each has its own `odds`, which make it happen about once in every 100 sixes at each ground. The game says **Pakistan motorbike catch!** and it still counts as six. `luck` decides it as the ball is hit. To try it out, open the game with `#bike` on the end of the address and every six at those three grounds goes to the motorbike.
 
+### Sight screens
+
+Every ground has one behind the bowler's arm at each end: white in Tests, and black in everything else, including old challenges. Nets have none. `sightScreen` draws it from the pitch, and the end of `stadium` from above, with the sizes in `SIGHT`. Most are a block of seats with a cloth over it, where nobody sits. Where there is a grass bank instead (`wheels` in `SIGHT`) it is a slatted screen on wheels: the first end at Cathedral Oval, Windy Basin, Table Bay and The Ramparts. `PALE` keeps the colour, and `venue` draws the ground again when it changes. Traffic glimpsed through a gap in a grass bank goes behind it (`hide`).
+
 ## Night games
 
 `M.tod` is `day`, `night` (20 over matches) or `dn`, day into night (50 over matches and Tests). `darkness` gives the light at each over from 0 to 1, and `venue` redraws the ground when it changes, only between overs. A 50 over match reaches sunset at the end of the first innings, and the second innings is all at night. In a Test the sun goes down in the second session of each day, and the third is all at night. The floodlights come on at `LAMPS`. They are on four poles outside everything else at each ground, except at Windy Basin, where they stand on the edge of the ground, inside the road: `mast` draws them from the pitch, and `poles` from above, `POLE` metres from the rope. Light changes how the game looks but not how it plays.

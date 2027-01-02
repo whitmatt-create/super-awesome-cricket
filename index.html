@@ -992,13 +992,13 @@ const panelled=fn=>{g.save();g.scale(UI,UI);fn(W/UI);g.restore()};
 function size(){const r=cv.getBoundingClientRect();if(!r.width||!r.height)return;W=r.width;H=r.height;const d=Math.min(devicePixelRatio||1,2,Math.sqrt(PIX/(W*H)));WIDE=wideQ.matches;UI=WIDE?clamp(H/620,1,1.7):1;cv.width=W*d;cv.height=H*d;g.setTransform(cv.width/W,0,0,cv.height/H,0,0);adPics={};
  REV.f=clamp(4.3*W/H,1.5,2.6);REV.near=REV.h*REV.f/(1-REV.hz);REV.x=.55;REV.fk=(REV.x-.4)*H*REV.f/17;paint()}
 /* light: only the light or the end has changed, so the grass and the view from above are kept */
-function paint(light){if(!light){lawns={};ov=null}crowds={};bg=whole(1);bg2=bg3=null;clearTimeout(bgt);bgt=setTimeout(()=>bg2=bg2||reverse(),500);ov=ov||stadium()}
+function paint(light){if(PALE!=whites()){PALE=whites();ov=null}if(!light){lawns={};ov=null}crowds={};bg=whole(1);bg2=bg3=null;clearTimeout(bgt);bgt=setTimeout(()=>bg2=bg2||reverse(),500);ov=ov||stadium()}
 /* draws the ground again when the pitch, the ground, the light or the end changes. wear: how worn the pitch is, dark: how dark it is */
-let LT=0,lawns={};
+let LT=0,lawns={},PALE=null;
 /* play changes ends after every over, as in real cricket. Everything about a ball is measured from the batter, so nothing in the play changes except the slope at Regent's, only what stands round the ground:
  it is turned half way round behind the players. The pitch and the grass look the same from both ends, so they aren't worked out again. otherWay: whether this view looks at what is behind the batter in the first over */
 const endOf=()=>G&&!G.nets?Math.floor(G.b/6)%2:0,otherWay=()=>(V.s<0)!=(END==1),spun=()=>END*Math.PI;
-function venue(wear,dark){if(wear!=null&&dayTest()&&isTest()&&M.wear)wear=TEST.wear[dayTest()-1];const gr=GROUNDS[M&&!M.ch&&!(G&&G.nets)&&M.gd||0]||GROUNDS[0],lt=Math.round(dark*16)/16,all=wear!=WORN||gr!=GR,end=endOf(),[cr,tr]=G&&!G.nets?pitchLook(M,G.b):[0,0];if(!all&&lt==LT&&end==END&&cr==CRACKED&&tr==TROD)return;WORN=wear;CRACKED=cr;TROD=tr;LT=lt;GR=gr;END=end;if(W)paint(!all)}
+function venue(wear,dark){if(wear!=null&&dayTest()&&isTest()&&M.wear)wear=TEST.wear[dayTest()-1];const gr=GROUNDS[M&&!M.ch&&!(G&&G.nets)&&M.gd||0]||GROUNDS[0],lt=Math.round(dark*16)/16,all=wear!=WORN||gr!=GR,end=endOf(),[cr,tr]=G&&!G.nets?pitchLook(M,G.b):[0,0];if(!all&&PALE==whites()&&lt==LT&&end==END&&cr==CRACKED&&tr==TROD)return;WORN=wear;CRACKED=cr;TROD=tr;LT=lt;GR=gr;END=end;if(W)paint(!all)}
 /* the colour at v along a list of [v, r, g, b], and a hump from 0 to 1 and back */
 const tone=(l,v)=>{let i=1;while(i<l.length-1&&v>l[i][0])i++;const a=l[i-1],b=l[i],u=clamp((v-a[0])/(b[0]-a[0]));return `rgb(${[1,2,3].map(k=>Math.round(a[k]+(b[k]-a[k])*u))})`},hump=(v,m,w)=>Math.max(0,1-Math.abs(v-m)/w);
 const SKY_TOP=[[0,53,169,221],[.3,63,140,205],[.5,70,88,160],[.7,30,36,88],[1,7,12,34]],SKY_LOW=[[0,191,234,242],[.3,255,224,164],[.5,255,150,92],[.7,170,82,120],[1,30,44,84]],HILLS=[[0,111,174,146],[.5,120,96,104],[1,16,28,44]];
@@ -1140,7 +1140,7 @@ function coconut(c,x,y,h,rand,k){const l=(rand()-.5)*h*.34,X=x+l,Y=y-h,r=h*.27*M
 /* what stands behind the rope at each ground. hz: the horizon, by: the foot of the fence, back: the other end, which the batter faces in every second over */
 /* the top of the grass bank at Windy Basin and The Ramparts, at x. It is high enough to hide the road behind it, except for a gap or two where you catch a glimpse of what drives past. passing() uses it too, so the bank and the traffic always agree.
  crest: the top of the bank, dip: the bottom of a gap, at: the middles of the gaps, as parts of the screen. A narrow screen only gets the first */
-const BANKS={3:{crest:.735,dip:.848,at:[[.44,.19,.93],[.9,.1]]},8:{crest:.69,dip:.862,at:[[.72,.24],[]]}};
+const BANKS={3:{crest:.735,dip:.848,at:[[.16,.93,.34],[.9,.1]]},8:{crest:.69,dip:.862,at:[[.72,.24],[]]}};
 function bank(hz){const B=BANKS[GROUNDS.indexOf(GR)],l=B.at[otherWay()?1:0].slice(0,W/hz>3?3:1);return x=>{let u=0;for(const k of l)u=Math.max(u,1-clamp((Math.abs(x-W*k)-hz*.1)/(hz*.13)));return hz*(B.crest+.012*Math.sin(x/hz*2.3+1)+(B.dip-B.crest)*u*u*(3-2*u))}}
 const LOOKS=[
 /* Himalaya Park: snowy mountains, cedars and low open stands, and at the other end a painted pavilion with tiers of curved roofs */
@@ -1379,12 +1379,29 @@ const LOOKS=[
   box(g-.8,y-hz*.29,1.6,hz*.13,'#e4e9e6');poly(c,[[g+.8,y-hz*.29],[g+hz*.12,y-hz*.275],[g+hz*.11,y-hz*.25],[g+hz*.12,y-hz*.22],[g+.8,y-hz*.225]],'#1d7ea6')}
  /* the front seats */
  {const top=hz*.83,n=Math.max(4,Math.round(W/hz*1.8)),k=W/n;box(0,top,W,by-top,'#1b5d86');for(let i=0;i<n;i++)box(i*k+2,top+hz*.02,k-4,by,['#2478ab','#f2b632','#2478ab','#e9e4d2'][i%4]);people(c,0,W,top+hz*.03,hz*1.07,.8,6.5,seat);for(let i=0;i<=n;i++)box(i*k-2,top,4,by-top,'#f6f1e2');box(0,top-hz*.01,W,hz*.022,'#f6f1e2')}}];
+/* ---------- sight screens ---------- */
+/* one behind the bowler's arm at each end: white for Tests, black for everything else (PALE, set by paint()). Most are a block of seats with a cloth pulled over it. Where there is a grass bank instead, it is a slatted screen on wheels.
+ half and h: half its width and its height, in metres. wheels: the ends with a slatted one, as [far end, other end] for a place in GROUNDS */
+const SIGHT={half:6,h:7.4,wheels:{2:[1,0],3:[1,0],5:[1,0],8:[1,0]}},slatted=(gi,back)=>!!(SIGHT.wheels[gi]||[])[back?1:0];
+/* its middle, half its width, its height and its foot on the screen. No taller than the lower seats: the buildings behind are drawn smaller than life in the view from the bowler's end */
+function sightAt(){const [m,by,f]=P(0,0,V.s<0?GR.c-GR.b:GR.c+GR.b),k=Math.min(1,(by-H*V.hz*.78)/(SIGHT.h*f));return [m,SIGHT.half*f*k,SIGHT.h*f*k,by]}
+function sightScreen(c,gi,back){const [m,w,h,by]=sightAt(),top=by-h;let main,lit0,dark,edge;
+ const dye=v=>[main,lit0,dark,edge]=(PALE?[[244,245,240,196,204,208],[255,255,255,216,223,226],[205,211,210,158,168,175],[143,153,155,92,103,114]]:[[27,32,36,13,17,23],[52,60,66,30,37,46],[11,14,16,5,7,11],[75,86,92,44,53,64]]).map(q=>tone([[0,...q.slice(0,3)],[1,...q.slice(3)]],v)),
+  draw=slatted(gi,back)?()=>{const foot=by-h*.2,n=9,k=(foot-top)/n,leg=Math.max(2,w*.035);
+    for(const q of [-.8,0,.8]){c.fillStyle=edge;c.fillRect(m+w*q-leg/2,foot-1,leg,by-foot);oval(c,m+w*q,by-h*.1,h*.055,h*.055,'#3a4246')}
+    c.fillStyle=dark;c.fillRect(m-w,top,w*2,foot-top);for(let i=0;i<n;i++){c.fillStyle=main;c.fillRect(m-w,top+i*k,w*2,k*.84);c.fillStyle=lit0;c.fillRect(m-w,top+i*k,w*2,Math.max(.6,k*.12))}
+    c.fillStyle=dark;for(const q of [-1,-1/3,1/3,1])c.fillRect(m+w*q-leg*.35,top-1,leg*.7,foot-top+2)}
+  :()=>{/* the cloth lies over the rows, so each one shows as a step, and it is a little narrower at the back */const n=7,at=v=>w*(1-.07*v),y=v=>by-h*v;
+    poly(c,[[m-w-3,by],[m-at(1)-3,top-3],[m+at(1)+3,top-3],[m+w+3,by]],edge);poly(c,[[m-w,by],[m-at(1),top],[m+at(1),top],[m+w,by]],main);
+    for(let i=0;i<n;i++){const a=i/n,e=(i+.3)/n,t=(i+.38)/n;poly(c,[[m-at(a),y(a)],[m-at(e),y(e)],[m+at(e),y(e)],[m+at(a),y(a)]],dark);poly(c,[[m-at(e),y(e)],[m-at(t),y(t)],[m+at(t),y(t)],[m+at(e),y(e)]],lit0)}
+    /* seams between the strips of cloth */c.strokeStyle=dark;c.lineWidth=1;for(const q of [-.5,0,.5]){c.beginPath();c.moveTo(m+w*q,by);c.lineTo(m+at(1)*q,top);c.stroke()}};
+ dye(0);draw();/* after dark it is drawn again in its night colours, over the lit windows behind it */if(lit())glows.push(()=>{dye(clamp((LT-.35)/.65));draw()})}
 const scene=at=>layer(c=>{const hz=H*V.hz,back=otherWay(),by=P(0,0,V.s<0?GR.c-GR.b:GR.c+GR.b)[1],rand=(n=>()=>(n=n*16807%2147483647)/2147483647)(back?917:4241),gi=GROUNDS.indexOf(GR);let s=c.createLinearGradient(0,0,0,hz);s.addColorStop(0,tone(SKY_TOP,LT));s.addColorStop(1,tone(SKY_LOW,LT));c.fillStyle=s;c.fillRect(0,0,W,H);
   if(LT>.6){for(let i=0;i<90;i++){const a=(LT-.6)*2.4*rand();oval(c,rand()*W,rand()*hz*.75,.5+rand()*.8,.5+rand()*.8,`rgba(255,255,255,${Math.min(1,a)})`)}if(back!=(gi==0)){oval(c,W*.3,hz*.2,hz*.075,hz*.075,'#f3efd9');oval(c,W*.3+hz*.035,hz*.185,hz*.066,hz*.066,tone(SKY_TOP,Math.min(1,LT)))}}
   if(LT<.62&&back==(gi==0))oval(c,W*.82,hz*(.24+LT*1.15),hz*.13,hz*.13,tone([[0,255,224,113],[.5,255,140,70],[1,255,90,60]],LT));
   [[.2,.24,1],[.55,.15,.7]].forEach(([x,y,k])=>{c.globalAlpha=1-.88*clamp((LT-.2)/.6);for(const [a,e,r] of [[-26,4,15],[0,0,21],[26,5,14]])oval(c,W*x+a*k,hz*y+e*k,r*k*1.3,r*k*.8,tone([[0,244,252,255],[.45,255,190,150],[1,60,70,110]],LT));c.globalAlpha=1});
   if(gi==1||gi==2){c.fillStyle=tone(HILLS,LT);c.beginPath();c.moveTo(0,hz);for(let x=0;x<=W;x+=12)c.lineTo(x,hz*(.62+.05*Math.sin(x*.03)+.03*Math.sin(x*.11)));c.lineTo(W,hz);c.fill()}
-  heads=[];glows=[];LOOKS[gi](c,hz,by,back,rand);const sh=shades();
+  heads=[];glows=[];LOOKS[gi](c,hz,by,back,rand);sightScreen(c,gi,back);const sh=shades();
   if(LT)for(const q of sh[0]){c.save();c.globalCompositeOperation='source-atop';const l=c.createLinearGradient(0,hz*(gi==3?.24:.1),0,hz*(gi==3?.4:.5));l.addColorStop(0,q.replace(/[\d.]+\)$/,'0)'));l.addColorStop(1,q);c.fillStyle=l;c.fillRect(0,0,W,by);c.restore()}
   for(const f of glows)f();if(lit())for(const q of heads)lamp(c,...q);
   /* rise: how far the far edge of the grass is above by, x along the screen. field: the outline of all the grass */
@@ -2040,6 +2057,9 @@ function stadium(){K=Math.min(W/54,H/72);const gi=GROUNDS.indexOf(GR),A=GR.a,B=G
   for(let i=0;i<14;i++){const u=UP-1.15+i*.177;if(i%4!=2)leaf(...at(u,15),2.5+rand()*.6)}}
  {const p=B+4.4;for(const s of [-1,1]){c.fillStyle='#fff';c.fillRect(-9,s>0?p:-p-2.2,18,2.2);box(-9,s>0?p:-p-2.2,18,2.2)}}
  /* the space each of them takes up, from the feet to raised hands at the top of the jump */
+ /* the sight screens, one at each end. Nobody sits on them */
+ for(const back of [0,1]){const thin=slatted(gi,back),d=thin?1.5:back&&[3,7,8].includes(gi)?3.4:7.5,/* clear of the roof behind */w=SIGHT.half,m=new DOMMatrix().translate(0,(back?1:-1)*(B+6.2)).rotate(back?0:180);c.save();c.translate(0,(back?1:-1)*(B+6.2));if(!back)c.rotate(Math.PI);box(-w-.6,-1,w*2+1.2,d+2,m);
+  c.fillStyle='rgba(8,20,24,.4)';c.fillRect(-w+.5,.4,w*2+.6,d+.5);c.fillStyle=PALE?'#8f999b':'#4b565c';c.fillRect(-w-.35,-.3,w*2+.7,d+.6);c.fillStyle=PALE?'#f4f5f0':'#1b2024';c.fillRect(-w,0,w*2,d);if(!thin){c.fillStyle=PALE?'#cdd3d2':'#3a4349';for(let i=1;i<5;i++)c.fillRect(-w,i*d/5,w*2,.3)}c.restore()}
  {const e=document.createElement('canvas').getContext('2d');seats=seats.filter(([x,y])=>![-.8,0,.8].some(i=>[.8,0,-1,-2].some(j=>e.isPointInPath(roofs,x+i,y+j))))}
  if(gi==3){ring(0,TAU,3.3,3.7,'#dfe5da');for(let i=0;i<260;i++)ring(i/260*TAU,(i+.6)/260*TAU,3,4.1,'#fff')}else for(let i=0;i<48;i++)ring(i/48*TAU,(i+1)/48*TAU-.012,3,4.1,['#ff6b4a','#12382c','#ffd84d','#1d7ea6','#fff'][i%5]);
  c.save();c.beginPath();c.ellipse(0,0,A+1.4,B+1.4,0,0,TAU);c.clip();const spread=(m,rot,al)=>{const q=c.createPattern(fleck(),'repeat');q.setTransform(new DOMMatrix().rotate(rot).scale(m/TN));c.globalAlpha=al;c.fillStyle=q;c.fillRect(-A-2,-B-2,2*A+4,2*B+4);c.globalAlpha=1};
@@ -2160,7 +2180,7 @@ function traffic(r,v,lights){const seen=(u,q,f)=>{const [x,z]=around(u,q),o=O(x,
   limb(g,[[0,-.5],[.55,-.75],[.95,-.6]],.32,'#1f7a4d');limb(g,[[0,.5],[.55-.4*up,.75+.3*up],[.95-.95*up,.6+1.05*up]],.32,'#1f7a4d');oval(g,.95-.95*up,.6+1.1*up,.22,.22,'#c98d63');oval(g,-.1,0,.5,.72,'#25905b');oval(g,.12,0,.42,.4,'#f6f7f2');limb(g,[[.38,-.18],[.38,.18]],.14,'#26363f')})}
 /* from the pitch: the same traffic, glimpsed through the gaps in the bank at Windy Basin and The Ramparts, where the stands hide all of it at the other end. At Windy Basin the bank, the floodlights, the pavilion and the stand at the other end hide them. flip: the background is drawn the other way round */
 let hides={};
-function hide(){const k=[V.s,END,W,H,nightGame(),GROUNDS.indexOf(GR)].join(),fort=GR!=GROUNDS[3];if(hides[V.s]&&hides[V.s].k==k)return hides[V.s].q;const hz=H*V.hz,top=bank(hz),p=new Path2D,all=[p],cut=q=>{const o=new Path2D;all.push(o);o.rect(-9,0,W+18,H);q.forEach((v,i)=>i?o.lineTo(...v):o.moveTo(...v));o.closePath()};p.moveTo(0,0);for(let x=0;x<=W+6;x+=6)p.lineTo(x,top(x));p.lineTo(W+12,0);p.closePath();if(fort)return (hides[V.s]={k,q:all}).q;
+function hide(){const k=[V.s,END,W,H,nightGame(),GROUNDS.indexOf(GR)].join(),fort=GR!=GROUNDS[3];if(hides[V.s]&&hides[V.s].k==k)return hides[V.s].q;const hz=H*V.hz,top=bank(hz),p=new Path2D,all=[p],cut=q=>{const o=new Path2D;all.push(o);o.rect(-9,0,W+18,H);q.forEach((v,i)=>i?o.lineTo(...v):o.moveTo(...v));o.closePath()};p.moveTo(0,0);for(let x=0;x<=W+6;x+=6)p.lineTo(x,top(x));p.lineTo(W+12,0);p.closePath();{const [m,w,h,by]=sightAt();cut([[m-w-3,by],[m-w-3,by-h-3],[m+w+3,by-h-3],[m+w+3,by]])}if(fort)return (hides[V.s]={k,q:all}).q;
  if(nightGame())for(const x of [.15,.85])cut([[W*x-1.9,hz],[W*x-1.1,hz*.42],[W*x+1.1,hz*.42],[W*x+1.9,hz]]);
  if(otherWay())cut([[W*.2-9,hz*.63],[W*.2,hz*.5],[W*.8,hz*.5],[W*.8+9,hz*.63],[W*.8,hz*.65],[W*.8,hz],[W*.2,hz],[W*.2,hz*.65]]);else{const x=W*.6,w=W*.26,y=hz*.7;cut([[x-7,y+1],[x+6,y-hz*.13],[x+w-6,y-hz*.13],[x+w+7,y+1],[x+w,y+2],[x+w,hz],[x,hz],[x,y+2]])}
  return (hides[V.s]={k,q:all}).q}
