@@ -114,7 +114,7 @@ One motorbike rides among them (`BIKE`). When a six comes down on the road, he s
 
 ### Sight screens
 
-Every ground has one behind the bowler's arm at each end: white in Tests, and black in everything else, including old challenges. Nets have none. `sightScreen` draws it from the pitch, and the end of `stadium` from above, with the sizes in `SIGHT`. Most are a block of seats with a cloth over it, where nobody sits. Where there is a grass bank instead (`wheels` in `SIGHT`) it is a slatted screen on wheels: the first end at Cathedral Oval, Windy Basin, Table Bay and The Ramparts. `PALE` keeps the colour, and `venue` draws the ground again when it changes. Traffic glimpsed through a gap in a grass bank goes behind it (`hide`).
+Every ground except Regent's (`none` in `SIGHT`) has one behind the bowler's arm at each end: white in Tests, and black in everything else, including old challenges. Nets have none. `sightScreen` draws it from the pitch, and the end of `stadium` from above, with the sizes in `SIGHT`. Each is one plain sheet. Most lie over a block of seats, where nobody sits. Where there is a grass bank instead (`wheels`) it stands on wheels: the first end at Cathedral Oval, Windy Basin, Table Bay and The Ramparts. `PALE` keeps the colour, and `venue` draws the ground again when it changes. Traffic glimpsed through a gap in a grass bank goes behind it (`hide`).
 
 ## Night games
 

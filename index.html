@@ -1209,7 +1209,7 @@ const LOOKS=[
 /* Regent's: a Victorian brick pavilion between two towers, and at the other end a white media centre on legs above two new stands */
 (c,hz,by,back,rand)=>{const m=W/2,stone='#ecc9a0',evening=LT>.45,win=evening?'#ffe3a0':'#3b4a52',panes=[],/* a window, drawn again after dark */pane=(...q)=>{panes.push(q);rr(c,...q,win)},box=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
  trees(c,-8,W+8,hz*.6,hz*.09,['#3a6b3c','#2f5b34','#477a43'],rand);if(nightGame())for(const x of [.06,.94])mast(c,W*x,hz*(back?.4:.15),hz*.75,.9);if(evening)glows.push(()=>{for(const q of panes)rr(c,...q,'rgba(255,214,130,.8)')});
- if(back){box(m-hz*.2,hz*.55,hz*.4,by-hz*.55,'#2f5b34');trees(c,m-hz*.16,m+hz*.14,hz*.7,hz*.09,['#3a6b3c','#477a43'],rand);box(m-hz*.17,hz*.82,hz*.34,by-hz*.82,'#f4f6f2');
+ if(back){box(m-hz*.2,hz*.55,hz*.4,by-hz*.55,'#2f5b34');trees(c,m-hz*.16,m+hz*.14,hz*.7,hz*.09,['#3a6b3c','#477a43'],rand);
   /* two decks each side under a pale roof that curls up at the front */
   for(const s of [-1,1]){const at=q=>m+s*q,far=W/2+9,near=Math.min(W*.05,hz*.12),slab=(a,b,col)=>poly(c,[[at(near),a],[at(far),a],[at(far),b],[at(near),b]],col),seats=(a,b,gap)=>people(c,Math.min(at(near),at(far))+3,Math.max(at(near),at(far))-3,a,b,.9,gap,rand,14);
    slab(hz*.56,by,'#3c5560');seats(hz*.6,hz*.745,5.6);slab(hz*.755,hz*.8,'#f4f6f2');slab(hz*.8,hz*.82,'#8c6f4f');seats(hz*.84,hz*1.07,6.5);
@@ -1398,22 +1398,15 @@ const LOOKS=[
  /* the front seats */
  {const top=hz*.83,n=Math.max(4,Math.round(W/hz*1.8)),k=W/n;box(0,top,W,by-top,'#1b5d86');for(let i=0;i<n;i++)box(i*k+2,top+hz*.02,k-4,by,['#2478ab','#f2b632','#2478ab','#e9e4d2'][i%4]);people(c,0,W,top+hz*.03,hz*1.07,.8,6.5,seat);for(let i=0;i<=n;i++)box(i*k-2,top,4,by-top,'#f6f1e2');box(0,top-hz*.01,W,hz*.022,'#f6f1e2')}}];
 /* ---------- sight screens ---------- */
-/* one behind the bowler's arm at each end: white for Tests, black for everything else (PALE, set by paint()). Most are a block of seats with a cloth pulled over it. Where there is a grass bank instead, it is a slatted screen on wheels.
- half and h: half its width and its height, in metres. wheels: the ends with a slatted one, as [far end, other end] for a place in GROUNDS */
-const SIGHT={half:6,h:7.4,wheels:{2:[1,0],3:[1,0],5:[1,0],8:[1,0]}},slatted=(gi,back)=>!!(SIGHT.wheels[gi]||[])[back?1:0];
+/* one behind the bowler's arm at each end: white for Tests, black for everything else (PALE, set by paint()). Each is one plain sheet, over a block of seats, or standing on wheels where there is a grass bank instead.
+ half and h: half its width and its height, in metres. wheels: the ends with one on wheels, as [far end, other end] for a place in GROUNDS. none: the grounds without any, which is only Regent's */
+const SIGHT={half:6,h:7.4,wheels:{2:[1,0],3:[1,0],5:[1,0],8:[1,0]},none:[4]},wheeled=(gi,back)=>!!(SIGHT.wheels[gi]||[])[back?1:0];
 /* its middle, half its width, its height and its foot on the screen. No taller than the lower seats: the buildings behind are drawn smaller than life in the view from the bowler's end */
 function sightAt(){const [m,by,f]=P(0,0,V.s<0?GR.c-GR.b:GR.c+GR.b),k=Math.min(1,(by-H*V.hz*.78)/(SIGHT.h*f));return [m,SIGHT.half*f*k,SIGHT.h*f*k,by]}
-function sightScreen(c,gi,back){const [m,w,h,by]=sightAt(),top=by-h;let main,lit0,dark,edge;
- const dye=v=>[main,lit0,dark,edge]=(PALE?[[244,245,240,196,204,208],[255,255,255,216,223,226],[205,211,210,158,168,175],[143,153,155,92,103,114]]:[[27,32,36,13,17,23],[52,60,66,30,37,46],[11,14,16,5,7,11],[75,86,92,44,53,64]]).map(q=>tone([[0,...q.slice(0,3)],[1,...q.slice(3)]],v)),
-  draw=slatted(gi,back)?()=>{const foot=by-h*.2,n=9,k=(foot-top)/n,leg=Math.max(2,w*.035);
-    for(const q of [-.8,0,.8]){c.fillStyle=edge;c.fillRect(m+w*q-leg/2,foot-1,leg,by-foot);oval(c,m+w*q,by-h*.1,h*.055,h*.055,'#3a4246')}
-    c.fillStyle=dark;c.fillRect(m-w,top,w*2,foot-top);for(let i=0;i<n;i++){c.fillStyle=main;c.fillRect(m-w,top+i*k,w*2,k*.84);c.fillStyle=lit0;c.fillRect(m-w,top+i*k,w*2,Math.max(.6,k*.12))}
-    c.fillStyle=dark;for(const q of [-1,-1/3,1/3,1])c.fillRect(m+w*q-leg*.35,top-1,leg*.7,foot-top+2)}
-  :()=>{/* the cloth lies over the rows, so each one shows as a step, and it is a little narrower at the back */const n=7,at=v=>w*(1-.07*v),y=v=>by-h*v;
-    poly(c,[[m-w-3,by],[m-at(1)-3,top-3],[m+at(1)+3,top-3],[m+w+3,by]],edge);poly(c,[[m-w,by],[m-at(1),top],[m+at(1),top],[m+w,by]],main);
-    for(let i=0;i<n;i++){const a=i/n,e=(i+.3)/n,t=(i+.38)/n;poly(c,[[m-at(a),y(a)],[m-at(e),y(e)],[m+at(e),y(e)],[m+at(a),y(a)]],dark);poly(c,[[m-at(e),y(e)],[m-at(t),y(t)],[m+at(t),y(t)],[m+at(e),y(e)]],lit0)}
-    /* seams between the strips of cloth */c.strokeStyle=dark;c.lineWidth=1;for(const q of [-.5,0,.5]){c.beginPath();c.moveTo(m+w*q,by);c.lineTo(m+at(1)*q,top);c.stroke()}};
- dye(0);draw();/* after dark it is drawn again in its night colours, over the lit windows behind it */if(lit())glows.push(()=>{dye(clamp((LT-.35)/.65));draw()})}
+function sightScreen(c,gi,back){if(SIGHT.none.includes(gi))return;const [m,w,h,by]=sightAt(),top=by-h,on=wheeled(gi,back),foot=on?by-h*.2:by,in2=on?w:w*.93,/* the colours by day and by night */dye=(a,b,v)=>tone([[0,...a],[1,...b]],v),
+  draw=v=>{const edge=PALE?dye([143,153,155],[92,103,114],v):dye([75,86,92],[44,53,64],v);if(on)for(const q of [-.8,0,.8]){c.fillStyle=edge;c.fillRect(m+w*q-w*.02,foot-1,w*.04,by-foot);oval(c,m+w*q,by-h*.1,h*.055,h*.055,'#3a4246')}
+   const sheet=(o,col)=>poly(c,[[m-w-o,foot+(on?o:0)],[m-in2-o,top-o],[m+in2+o,top-o],[m+w+o,foot+(on?o:0)]],col);sheet(1.5,edge);sheet(0,PALE?dye([244,245,240],[196,204,208],v):dye([27,32,36],[13,17,23],v))};
+ draw(0);/* after dark it is drawn again in its night colours, over the lit windows behind it */if(lit())glows.push(()=>draw(clamp((LT-.35)/.65)))}
 const scene=at=>layer(c=>{const hz=H*V.hz,back=otherWay(),by=P(0,0,V.s<0?GR.c-GR.b:GR.c+GR.b)[1],rand=(n=>()=>(n=n*16807%2147483647)/2147483647)(back?917:4241),gi=GROUNDS.indexOf(GR);let s=c.createLinearGradient(0,0,0,hz);s.addColorStop(0,tone(SKY_TOP,LT));s.addColorStop(1,tone(SKY_LOW,LT));c.fillStyle=s;c.fillRect(0,0,W,H);
   if(LT>.6){for(let i=0;i<90;i++){const a=(LT-.6)*2.4*rand();oval(c,rand()*W,rand()*hz*.75,.5+rand()*.8,.5+rand()*.8,`rgba(255,255,255,${Math.min(1,a)})`)}if(back!=(gi==0)){oval(c,W*.3,hz*.2,hz*.075,hz*.075,'#f3efd9');oval(c,W*.3+hz*.035,hz*.185,hz*.066,hz*.066,tone(SKY_TOP,Math.min(1,LT)))}}
   if(LT<.62&&back==(gi==0))oval(c,W*.82,hz*(.24+LT*1.15),hz*.13,hz*.13,tone([[0,255,224,113],[.5,255,140,70],[1,255,90,60]],LT));
@@ -2077,8 +2070,8 @@ function stadium(){K=Math.min(W/54,H/72);const gi=GROUNDS.indexOf(GR),A=GR.a,B=G
  {const p=B+4.4;for(const s of [-1,1]){c.fillStyle='#fff';c.fillRect(-9,s>0?p:-p-2.2,18,2.2);box(-9,s>0?p:-p-2.2,18,2.2)}}
  /* the space each of them takes up, from the feet to raised hands at the top of the jump */
  /* the sight screens, one at each end. Nobody sits on them */
- for(const back of [0,1]){const thin=slatted(gi,back),d=thin?1.5:back&&[3,7,8].includes(gi)?3.4:7.5,/* clear of the roof behind */w=SIGHT.half,m=new DOMMatrix().translate(0,(back?1:-1)*(B+6.2)).rotate(back?0:180);c.save();c.translate(0,(back?1:-1)*(B+6.2));if(!back)c.rotate(Math.PI);box(-w-.6,-1,w*2+1.2,d+2,m);
-  c.fillStyle='rgba(8,20,24,.4)';c.fillRect(-w+.5,.4,w*2+.6,d+.5);c.fillStyle=PALE?'#8f999b':'#4b565c';c.fillRect(-w-.35,-.3,w*2+.7,d+.6);c.fillStyle=PALE?'#f4f5f0':'#1b2024';c.fillRect(-w,0,w*2,d);if(!thin){c.fillStyle=PALE?'#cdd3d2':'#3a4349';for(let i=1;i<5;i++)c.fillRect(-w,i*d/5,w*2,.3)}c.restore()}
+ if(!SIGHT.none.includes(gi))for(const back of [0,1]){const thin=wheeled(gi,back),d=thin?1.5:back&&[3,7,8].includes(gi)?3.4:7.5,/* clear of the roof behind */w=SIGHT.half,m=new DOMMatrix().translate(0,(back?1:-1)*(B+6.2)).rotate(back?0:180);c.save();c.translate(0,(back?1:-1)*(B+6.2));if(!back)c.rotate(Math.PI);box(-w-.6,-1,w*2+1.2,d+2,m);
+  c.fillStyle='rgba(8,20,24,.4)';c.fillRect(-w+.5,.4,w*2+.6,d+.5);c.fillStyle=PALE?'#8f999b':'#4b565c';c.fillRect(-w-.35,-.3,w*2+.7,d+.6);c.fillStyle=PALE?'#f4f5f0':'#1b2024';c.fillRect(-w,0,w*2,d);c.restore()}
  {const e=document.createElement('canvas').getContext('2d');seats=seats.filter(([x,y])=>![-.8,0,.8].some(i=>[.8,0,-1,-2].some(j=>e.isPointInPath(roofs,x+i,y+j))))}
  if(gi==3){ring(0,TAU,3.3,3.7,'#dfe5da');for(let i=0;i<260;i++)ring(i/260*TAU,(i+.6)/260*TAU,3,4.1,'#fff')}else if(GR==LEDS)ring(0,TAU,...LED_R,'#0b141b');else for(let i=0;i<48;i++)ring(i/48*TAU,(i+1)/48*TAU-.012,3,4.1,['#ff6b4a','#12382c','#ffd84d','#1d7ea6','#fff'][i%5]);
  c.save();c.beginPath();c.ellipse(0,0,A+1.4,B+1.4,0,0,TAU);c.clip();const spread=(m,rot,al)=>{const q=c.createPattern(fleck(),'repeat');q.setTransform(new DOMMatrix().rotate(rot).scale(m/TN));c.globalAlpha=al;c.fillStyle=q;c.fillRect(-A-2,-B-2,2*A+4,2*B+4);c.globalAlpha=1};
