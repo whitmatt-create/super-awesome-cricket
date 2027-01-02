@@ -1061,9 +1061,18 @@ function leds(){if(GR!=LEDS||G&&G.nets)return;const h=ledH(),by=P(0,0,V.s<0?GR.c
  g.fillStyle='#0b141b';g.fillRect(-9,y-1,W+18,h+1);run(ledAd()-1,x1,W+9);run(ledAd(),-9,u<1?x1:W+9);if(u<1){g.fillStyle='#fff';g.fillRect(x1-2,y+1,4,h-2)}
  /* their light on the grass after dark */
  if(lit()){const q=g.createLinearGradient(0,by,0,by+h*1.6),c=LED[(ledAd()+LED.length)%LED.length][2];q.addColorStop(0,c+'70');q.addColorStop(1,c+'00');g.fillStyle=q;g.fillRect(-9,by,W+18,h*1.6)}}
-/* and from above, a slice at a time round the rope. The words are the right way up in both halves of the screen. c: the middle of the ground on the screen */
-const LED_R=[2.1,4.3];function ledRing(c){if(GR!=LEDS)return;const [r1,r2]=LED_R,h=(r2-r1)*K,mid=(r1+r2)/2,q=ledPic(ledAd(),h),R=(GR.a+GR.b)/2+mid,n=Math.max(1,Math.round(Math.PI*R*K/(q.width*W/cv.width))),N=Math.ceil(Math.PI*R/.9),s=q.width*n/N,w=Math.PI*R*K/N;
- for(const top of [1,0])for(let i=0;i<N;i++){const v=(i+.5)/N*Math.PI,a=top?v-Math.PI:Math.PI-v,x=c[0]+Math.cos(a)*(GR.a+mid)*K,y=c[1]+Math.sin(a)*(GR.b+mid)*K;if(x<-h||x>W+h||y<-h||y>H+h)continue;const from=i*s%q.width,part=Math.min(s,q.width-from),k=w/s;g.save();g.translate(x,y);g.rotate(a+(top?1:-1)*Math.PI/2);g.drawImage(q,from,0,part,q.height,-w/2,-h/2,part*k+.6,h);if(part<s-.01)g.drawImage(q,0,0,s-part,q.height,-w/2+part*k,-h/2,(s-part)*k+.6,h);g.restore()}}
+/* and from above. Words that follow the rope would end up on their side at the far left and right, and have to turn over somewhere, so they only run along the top and bottom, never tilted more than LED_T. The sides have the advert's logo in badges instead, which are always drawn upright. c: the middle of the ground on the screen */
+const LED_R=[2.1,4.3],LED_T=Math.PI/3;function ledRing(c){if(GR!=LEDS)return;const [r1,r2]=LED_R,h=(r2-r1)*K,mid=(r1+r2)/2,ad=ledAd(),q=ledPic(ad,h),R=(GR.a+GR.b)/2+mid,one=q.width*W/cv.width/(R*K),n=Math.max(1,Math.floor(2*LED_T/one)),half=n*one/2,N=Math.ceil(2*half*R/.9),s=q.width*n/N,w=2*half*R*K/N,A=(GR.a+mid)*K,B=(GR.b+mid)*K,off=(x,y)=>x<-h||x>W+h||y<-h||y>H+h;
+ g.strokeStyle=LED[(ad+LED.length)%LED.length][2];g.lineWidth=h;g.beginPath();g.ellipse(c[0],c[1],A,B,0,0,TAU);g.stroke();
+ /* the words, a slice at a time. v: how far they are tilted */
+ for(const top of [1,-1])for(let i=0;i<N;i++){const v=((i+.5)/N*2-1)*half,x=c[0]+Math.sin(v)*A,y=c[1]-top*Math.cos(v)*B;if(off(x,y))continue;const from=i*s%q.width,part=Math.min(s,q.width-from),k=w/s;g.save();g.translate(x,y);g.rotate(top*v);g.drawImage(q,from,0,part,q.height,-w/2,-h/2,part*k+.6,h);if(part<s-.01)g.drawImage(q,0,0,s-part,q.height,-w/2+part*k,-h/2,(s-part)*k+.6,h);g.restore()}
+ const side=Math.PI-2*half,m=Math.max(1,Math.round(side*R/5)),l=ledLogo(ad,h*.92),d=h*.92;for(const e of [1,-1])for(let i=0;i<m;i++){const v=half+(i+.5)/m*side,x=c[0]+e*Math.sin(v)*A,y=c[1]-Math.cos(v)*B;if(!off(x,y))g.drawImage(l,x-d/2,y-d/2,d,d)}}
+/* an advert's logo in a round badge d across. The two without a picture to borrow get a ball and a pair of trousers */
+function ledLogo(n,d){n=(n+LED.length)%LED.length;const z=Math.max(8,Math.round(d*cv.width/W)),k='badge'+[n,z];if(adPics[k])return adPics[k];const o=document.createElement('canvas'),c=o.getContext('2d'),q=LED[n][5];o.width=o.height=z;c.scale(z/100,z/100);c.beginPath();c.arc(50,50,50,0,TAU);c.clip();
+ if(q){const p=adPic(n,340*d/100,d),u=p.width/340,[x,y,l]=q,t=Math.max(0,y),e=Math.min(100,y+l);c.fillStyle=LED[n][2];c.fillRect(0,0,100,100);c.drawImage(p,x*u,t*u,l*u,(e-t)*u,0,(t-y)/l*100,100,(e-t)/l*100)}
+ else if(n){c.fillStyle='#12382c';c.fillRect(0,0,100,100);poly(c,[[30,16],[70,16],[76,86],[56,86],[50,38],[44,86],[24,86]],'#fffdf6');c.fillStyle='#3fa9d0';c.fillRect(30,14,40,10)}
+ else{c.fillStyle='#fff';c.fillRect(0,0,100,100);oval(c,50,50,42,42,'#d5273d');c.strokeStyle='#fff';c.lineWidth=7;c.beginPath();c.moveTo(38,10);c.quadraticCurveTo(64,50,38,90);c.stroke()}
+ return adPics[k]=o}
 /* the view back past the batter, the other way round for a left-hander */
 function behind(flip){g.save();if(flip){g.translate(W,0);g.scale(-1,1)}g.drawImage(bg2,0,0,W,H);crowdShow(-1);g.restore();screen(flip);leds();passing(flip)}
 let bg2=null,bg3=null,bgt=0;const reverse=()=>{V=REV;try{return whole(-1)}finally{V=CAM}};
